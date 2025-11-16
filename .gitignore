@@ -1,0 +1,13 @@
+# Obsidian cache
+.obsidian/cache/
+
+# UI layout (not needed for sync)
+.obsidian/workspace
+.obsidian/workspace.json
+
+# Local backups (if a plugin creates them)
+.obsidian/backups/
+
+# System trash
+.trash/
+
