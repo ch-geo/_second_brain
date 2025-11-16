@@ -10,4 +10,4 @@
 
 # System trash
 .trash/
-
+.DS_Store
