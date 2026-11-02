@@ -38,7 +38,7 @@ Knowledge compounds instead of being re-derived from raw files on every question
 
 Useful commands:
 ```bash
-python3 scripts/wiki_lint.py --pending     # what's not ingested yet
+python3 scripts/wiki_lint.py --pending     # what's not ingested yet (minus scripts/ingest-skip.txt)
 python3 scripts/wiki_lint.py               # structural health check
 grep "^## \[" wiki/log.md | tail -5        # recent activity
 ```

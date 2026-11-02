@@ -1,0 +1,2 @@
+# Raw files deliberately not ingested. One path per line, relative to the repo root.
+# Each addition gets a `skip` entry in wiki/log.md with the reason.

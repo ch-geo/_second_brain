@@ -8,6 +8,7 @@ Usage:
 
 Errors (exit 1): broken links, index drift, missing/invalid frontmatter.
 Warnings (exit 0): orphan pages, stale pages, pending raw files.
+Raw files listed in scripts/ingest-skip.txt are never pending.
 """
 import argparse
 import datetime as dt
@@ -18,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WIKI = ROOT / "wiki"
 RAW = ROOT / "raw"
+SKIP_FILE = ROOT / "scripts" / "ingest-skip.txt"
 SPECIAL = {"index", "log"}
 TYPES = {"source", "entity", "topic", "phase", "decision", "analysis", "overview"}
 REQUIRED = ("type", "created", "updated", "sources")
@@ -67,8 +69,16 @@ def load_pages():
     return pages
 
 
+def skipped():
+    """Raw paths deliberately not ingested (one per line, # comments allowed)."""
+    if not SKIP_FILE.exists():
+        return set()
+    lines = (l.split("#", 1)[0].strip() for l in SKIP_FILE.read_text(encoding="utf-8").splitlines())
+    return {l for l in lines if l}
+
+
 def pending(pages):
-    ingested = set()
+    ingested = skipped()
     for p in pages.values():
         if p["fm"] and p["fm"].get("type") == "source":
             ingested.update(raw_paths(p["fm"].get("raw")))

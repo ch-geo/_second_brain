@@ -10,6 +10,7 @@ Target: $ARGUMENTS
 2. Read `wiki/index.md` and the last 5 log entries so you know what already exists.
 3. For each source:
    - Read it in full (text first, then the images in `raw/assets/` it references that matter).
+   - If I say to skip it, add its path to `scripts/ingest-skip.txt`, append `## [YYYY-MM-DD] skip | <title>` to the log with the reason, and move on.
    - Give me **3–5 key takeaways** and the pages you plan to create or update. Mark each one *new* or *update* and flag any contradictions. Then **stop and wait for my steer**, unless the arguments include `batch`.
    - Write `wiki/sources/YYYY-MM-DD-<slug>.md` from `_templates/wiki/source.md`, with `raw:` set to the raw path.
    - Create or update the entity, topic, phase and decision pages, using the templates in `_templates/wiki/`. Bump `updated:`, add the source to `sources:`, cite inline, add contradiction callouts and resolve or add open questions.
