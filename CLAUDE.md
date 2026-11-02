@@ -78,17 +78,27 @@ For non-source pages, end the line with `(N sources)`.
 
 ## log.md format
 
-Each entry begins with `## [YYYY-MM-DD] <op> | <title>`, where `<op>` is one of
-`ingest | query | lint | promote | schema`. Under the heading, list the pages
+Each entry begins with `## [YYYY-MM-DD] <op> | <title>`. Under the heading, list the pages
 created and updated, plus anything notable. Append only. Last entries:
 `grep "^## \[" wiki/log.md | tail -5`.
+
+| op | When |
+|---|---|
+| `init` | Wiki scaffolded from the template (once, first entry) |
+| `ingest` | A raw source was summarized and integrated |
+| `skip` | A raw source was deliberately **not** ingested (the human's call). Record the path(s) and the reason, and add the path(s) to `scripts/ingest-skip.txt` |
+| `refactor` | Pages changed without a new source: follow-up answers from the human, resolved open questions, corrections, renames and merges |
+| `query` | An answer was filed into `analyses/` |
+| `lint` | A health-check pass |
+| `promote` | Notes were written to the global KB |
+| `schema` | `CLAUDE.md`, the commands or the templates changed |
 
 ## Workflows
 
 The slash commands in `.claude/commands/` hold the step-by-step version of each workflow.
 
 ### Ingest (`/ingest <path> | pending`)
-1. `pending` gives you the ingest queue from `python3 scripts/wiki_lint.py --pending`.
+1. `pending` gives you the ingest queue from `python3 scripts/wiki_lint.py --pending`. Files listed in `scripts/ingest-skip.txt` are left out of it. If the human says a source isn't worth keeping, add its path there and log it as `skip`.
 2. Read the source in full (text first, then images that matter).
 3. Give the human **3–5 key takeaways** plus the pages you plan to create or update. Wait for their steer, unless they asked for batch mode.
 4. Write `wiki/sources/<date>-<slug>.md`.
@@ -115,6 +125,13 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
    - gaps a web search could fill
 3. Fix the mechanical issues directly. Propose the rest as a list and suggest the next questions and sources.
 4. Log it as `lint`.
+
+### Refactor (`/refactor <answers | correction | rename/merge/split>`)
+When the human answers an open question, corrects a fact or asks for a restructure (rename, merge, split), update every affected page:
+- Bump `updated:`.
+- Strike through the open questions that are now resolved, citing the human as the source ("confirmed by <who>, YYYY-MM-DD").
+- Fix the links and the index.
+- Log it as `refactor`, recording what was resolved and anything still pending.
 
 ### Promote (`/promote [topic]`)
 This copies durable, cross-project knowledge (reusable patterns, lessons learned, decisions with general rationale, engagement status changes) into the **global work KB**.

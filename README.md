@@ -15,7 +15,7 @@ Knowledge compounds instead of being re-derived from raw files on every question
 | `raw/` | you | Immutable sources: `meetings/`, `daily/`, `resources/`, `notes/`, `assets/` |
 | `wiki/` | Claude | `index.md`, `log.md`, `overview.md` plus `sources/`, `phases/`, `topics/`, `entities/`, `decisions/`, `analyses/` |
 | `CLAUDE.md` | both | The schema: conventions and workflows Claude follows. Evolve it as you go. |
-| `.claude/commands/` | both | `/ingest`, `/query`, `/lint`, `/promote` |
+| `.claude/commands/` | both | `/ingest`, `/query`, `/lint`, `/promote`, `/refactor` |
 | `_templates/` | you | Meeting and daily note templates. `_templates/wiki/` holds the page skeletons Claude uses. |
 | `scripts/` | — | `wiki_lint.py` (health check) and `setup-qmd.sh` (search index) |
 | `Progress Board.md` | you | Kanban board |
@@ -33,12 +33,13 @@ Knowledge compounds instead of being re-derived from raw files on every question
 |---|---|
 | Save a meeting note to `raw/meetings/`, clip an article to `raw/resources/`, paste a thread into `raw/notes/` | `/ingest pending` (or `/ingest raw/meetings/<file>.md`) |
 | Have a question about the project | `/query <question>`. Good answers can be filed into `wiki/analyses/`. |
+| Answer open questions, correct a fact, rename or merge pages | `/refactor <what changed>` (no arguments: Claude asks you the open questions) |
 | Every week or so | `/lint` |
 | Hit a milestone or finish the engagement | `/promote` drafts cross-project lessons into the global work KB (`~/Documents/Projects/.memory/raw/notes/`) after you confirm |
 
 Useful commands:
 ```bash
-python3 scripts/wiki_lint.py --pending     # what's not ingested yet
+python3 scripts/wiki_lint.py --pending     # what's not ingested yet (minus scripts/ingest-skip.txt)
 python3 scripts/wiki_lint.py               # structural health check
 grep "^## \[" wiki/log.md | tail -5        # recent activity
 ```
