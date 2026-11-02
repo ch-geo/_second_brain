@@ -126,10 +126,10 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
 3. Fix the mechanical issues directly. Propose the rest as a list and suggest the next questions and sources.
 4. Log it as `lint`.
 
-### Refactor (no command)
+### Refactor (`/refactor <answers | correction | rename/merge/split>`)
 When the human answers an open question, corrects a fact or asks for a restructure (rename, merge, split), update every affected page:
 - Bump `updated:`.
-- Strike through the open questions that are now resolved, citing the human as the source ("confirmed by <name>, YYYY-MM-DD").
+- Strike through the open questions that are now resolved, citing the human as the source ("confirmed by <who>, YYYY-MM-DD").
 - Fix the links and the index.
 - Log it as `refactor`, recording what was resolved and anything still pending.
 

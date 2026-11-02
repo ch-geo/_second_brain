@@ -1,0 +1,33 @@
+---
+description: Apply answers, corrections or restructures to the wiki without a new source
+argument-hint: <answers | correction | rename/merge/split request>
+---
+Update the project wiki without a new raw source, following the **Refactor** workflow in `CLAUDE.md`.
+
+Input: $ARGUMENTS
+
+1. Work out what kind of change this is:
+   - **answers** to open questions
+   - a **correction** of a fact
+   - a **restructure**: rename, merge or split pages
+   If the input is empty, read the `## Open questions` sections across `wiki/` and ask me the most important ones first.
+2. Find every affected page: read `wiki/index.md`, then `grep -rl "<term>" wiki/` (or `qmd query`) for each fact, name or page involved.
+3. Show me the plan: each change per page, with resolved questions marked as resolved, still-open ones marked as still open, and new contradictions flagged. Then **stop and wait for my go**, unless the change is a single, unambiguous fact.
+4. Apply it:
+   - **Answers and corrections:** update the claim on every page that states it. Strike through each resolved open question and append "confirmed by <who>, YYYY-MM-DD" (me, or whoever I say confirmed it). Where a correction overturns something a source said, add a `> [!warning] Contradiction` callout.
+   - **Rename:** `git mv` the page, then rewrite every `[[old-name]]` link across `wiki/` to the new name.
+   - **Merge:** fold the content into the surviving page, take the union of their `sources:`, repoint all links and delete the absorbed page.
+   - **Split:** create the new pages from `_templates/wiki/`, move the content across and update the links.
+   - Bump `updated:` on every touched page.
+   - Update `wiki/overview.md` if the big picture changed.
+5. Update `wiki/index.md` (entries, one-liners, source counts).
+6. Run `python3 scripts/wiki_lint.py` and fix every error you introduced.
+7. Append to `wiki/log.md`:
+   ```
+   ## [YYYY-MM-DD] refactor | <title>
+   - Updated: [[...]]
+   - Resolved: <questions answered>
+   - Pending: <anything still open>
+   ```
+
+Never modify anything under `raw/`.
