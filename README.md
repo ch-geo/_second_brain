@@ -24,13 +24,8 @@ Knowledge compounds instead of being re-derived from raw files on every question
 
 1. Rename the folder to the project, e.g. `acme-data-platform`.
 2. Run `scripts/setup-qmd.sh` (optionally passing a collection name). It registers `wiki/` with [qmd](https://github.com/tobi/qmd) and fills the `{{PROJECT}}` and `{{QMD_COLLECTION}}` placeholders in `CLAUDE.md` and the commands.
-3. Install Dataview, if it isn't vendored yet:
-   ```bash
-   gh release download 0.5.70 -R blacksmithgu/obsidian-dataview -D .obsidian/plugins/dataview
-   ```
-   Alternatively, install it from Obsidian → Community plugins.
-4. Open the folder as an Obsidian vault.
-5. Ask Claude: *"fill in wiki/overview.md with me"* (goal, client, role, dates, scope).
+3. Open the folder as an Obsidian vault. Kanban, Excalidraw and Dataview are vendored, so turn on community plugins if Obsidian asks.
+4. Ask Claude: *"fill in wiki/overview.md with me"* (goal, client, role, dates, scope).
 
 ## Daily use
 
