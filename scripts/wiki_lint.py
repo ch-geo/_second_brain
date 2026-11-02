@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Structural health check for the project wiki.
+
+Usage:
+  python3 scripts/wiki_lint.py                 # full check, exit 1 on errors
+  python3 scripts/wiki_lint.py --pending       # list raw files not yet ingested
+  python3 scripts/wiki_lint.py --stale-days 60 # tune the staleness threshold
+
+Errors (exit 1): broken links, index drift, missing/invalid frontmatter.
+Warnings (exit 0): orphan pages, stale pages, pending raw files.
+"""
+import argparse
+import datetime as dt
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WIKI = ROOT / "wiki"
+RAW = ROOT / "raw"
+SPECIAL = {"index", "log"}
+TYPES = {"source", "entity", "topic", "phase", "decision", "analysis", "overview"}
+REQUIRED = ("type", "created", "updated", "sources")
+LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
+CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def parse_frontmatter(text):
+    """Return a flat dict of top-level frontmatter keys, or None if absent."""
+    if not text.startswith("---\n"):
+        return None
+    end = text.find("\n---", 4)
+    if end == -1:
+        return None
+    fm, key = {}, None
+    for line in text[4:end].splitlines():
+        m = re.match(r"^([A-Za-z_][\w-]*):\s*(.*)$", line)
+        if m:
+            key = m.group(1)
+            fm[key] = m.group(2).strip()
+        elif key and line.startswith((" ", "-")):
+            fm[key] = (fm[key] + "\n" + line).strip()
+    return fm
+
+
+def raw_paths(value):
+    """Extract raw/... paths from a frontmatter `raw:` value (scalar, inline or block list)."""
+    items = []
+    for line in (value or "").splitlines():
+        line = line.strip().removeprefix("- ").strip("[]")
+        items += line.split(",") if line.count("raw/") > 1 else [line]
+    paths = (i.strip().strip("\"'") for i in items)
+    return [p for p in paths if p.startswith("raw/") and "<" not in p]
+
+
+def load_pages():
+    pages = {}
+    for path in sorted(WIKI.rglob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        pages[path.stem] = {
+            "path": path,
+            "text": text,
+            "fm": parse_frontmatter(text),
+            "links": set(LINK_RE.findall(CODE_RE.sub("", text))),
+        }
+    return pages
+
+
+def pending(pages):
+    ingested = set()
+    for p in pages.values():
+        if p["fm"] and p["fm"].get("type") == "source":
+            ingested.update(raw_paths(p["fm"].get("raw")))
+    files = [
+        f.relative_to(ROOT).as_posix()
+        for f in sorted(RAW.rglob("*"))
+        if f.is_file() and not f.name.startswith(".") and "assets" not in f.relative_to(RAW).parts
+    ]
+    return [f for f in files if f not in ingested]
+
+
+def lint(pages, stale_days):
+    errors, warnings = [], []
+    rel = lambda p: p["path"].relative_to(ROOT).as_posix()
+
+    # Duplicate stems break [[name]] resolution.
+    seen = {}
+    for path in WIKI.rglob("*.md"):
+        seen.setdefault(path.stem, []).append(path.relative_to(ROOT).as_posix())
+    for stem, paths in seen.items():
+        if len(paths) > 1:
+            errors.append(f"duplicate page name '{stem}': {', '.join(paths)}")
+
+    inbound = {name: set() for name in pages}
+    for name, p in pages.items():
+        for target in p["links"]:
+            target = target.strip()
+            if target in pages:
+                inbound[target].add(name)
+            else:
+                errors.append(f"{rel(p)}: broken link [[{target}]]")
+
+    index = pages.get("index")
+    indexed = index["links"] if index else set()
+    if not index:
+        errors.append("wiki/index.md is missing")
+
+    today = dt.date.today()
+    for name, p in pages.items():
+        if name in SPECIAL:
+            continue
+        if name not in indexed:
+            errors.append(f"{rel(p)}: not listed in index.md")
+        if name != "overview" and not inbound[name] - {"index"}:
+            warnings.append(f"{rel(p)}: orphan (no inbound links besides index)")
+
+        fm = p["fm"]
+        if fm is None:
+            errors.append(f"{rel(p)}: missing frontmatter")
+            continue
+        for key in REQUIRED:
+            if key not in fm:
+                errors.append(f"{rel(p)}: frontmatter missing '{key}'")
+        if fm.get("type") and fm["type"] not in TYPES:
+            errors.append(f"{rel(p)}: unknown type '{fm['type']}'")
+        if fm.get("type") == "source" and not raw_paths(fm.get("raw")):
+            errors.append(f"{rel(p)}: source page without 'raw:' path")
+        for raw in raw_paths(fm.get("raw")):
+            if not (ROOT / raw).exists():
+                errors.append(f"{rel(p)}: raw file not found: {raw}")
+        updated = fm.get("updated", "")
+        if updated and not DATE_RE.match(updated):
+            errors.append(f"{rel(p)}: 'updated' is not YYYY-MM-DD: {updated!r}")
+        elif updated and (today - dt.date.fromisoformat(updated)).days > stale_days:
+            warnings.append(f"{rel(p)}: stale (updated {updated})")
+
+    for target in sorted(indexed - pages.keys()):
+        errors.append(f"wiki/index.md: entry [[{target}]] has no page")
+
+    return errors, warnings
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--pending", action="store_true", help="only list raw files not yet ingested")
+    ap.add_argument("--stale-days", type=int, default=90)
+    args = ap.parse_args()
+
+    pages = load_pages()
+    queue = pending(pages)
+    if args.pending:
+        print("\n".join(queue) if queue else "No pending raw files.")
+        return 0
+
+    errors, warnings = lint(pages, args.stale_days)
+    warnings += [f"{f}: not ingested yet" for f in queue]
+    for e in errors:
+        print(f"ERROR   {e}")
+    for w in warnings:
+        print(f"WARN    {w}")
+    print(f"\n{len(pages)} pages, {len(errors)} errors, {len(warnings)} warnings")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

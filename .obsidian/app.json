@@ -1,1 +1,7 @@
-{}
+{
+  "attachmentFolderPath": "raw/assets",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "raw/notes",
+  "useMarkdownLinks": false,
+  "newLinkFormat": "shortest"
+}

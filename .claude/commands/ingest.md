@@ -1,0 +1,22 @@
+---
+description: Ingest raw source(s) into the wiki
+argument-hint: <raw/path> | pending [batch]
+---
+Ingest into the project wiki, following the **Ingest** workflow in `CLAUDE.md`.
+
+Target: $ARGUMENTS
+
+1. If the target is `pending` or empty, run `python3 scripts/wiki_lint.py --pending` and take the files in order. Otherwise ingest the given path(s) under `raw/`.
+2. Read `wiki/index.md` and the last 5 log entries so you know what already exists.
+3. For each source:
+   - Read it in full (text first, then the images in `raw/assets/` it references that matter).
+   - Give me **3–5 key takeaways** and the pages you plan to create or update. Mark each one *new* or *update* and flag any contradictions. Then **stop and wait for my steer**, unless the arguments include `batch`.
+   - Write `wiki/sources/YYYY-MM-DD-<slug>.md` from `_templates/wiki/source.md`, with `raw:` set to the raw path.
+   - Create or update the entity, topic, phase and decision pages, using the templates in `_templates/wiki/`. Bump `updated:`, add the source to `sources:`, cite inline, add contradiction callouts and resolve or add open questions.
+   - Update `wiki/overview.md` if status, scope, timeline or risks changed.
+   - Add new pages to `wiki/index.md` and refresh the source counts.
+   - Append `## [YYYY-MM-DD] ingest | <source title>` to `wiki/log.md` with the pages created and updated.
+4. Run `python3 scripts/wiki_lint.py` and fix every error you introduced.
+5. Finish with a short summary: pages created and updated, open questions raised. If anything looks cross-project-worthy, suggest `/promote`.
+
+Never modify anything under `raw/`.

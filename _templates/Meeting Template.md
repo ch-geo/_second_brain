@@ -1,6 +1,9 @@
+---
+kind: meeting
+date: {{date}}
+attendees: []
+---
 # 🗓️ Meeting - {{title}}
-**Date:** {{date}}  
-**Attendees:**  
 
 ## 🧭 Agenda
 - 
@@ -8,8 +11,8 @@
 ## 🗒️ Notes
 - 
 
+## ✅ Decisions
+- 
+
 ## ✅ Action Items
 - [ ] 
-
-## 🔗 Related Projects
-- [[Project - Example]]
