@@ -1,46 +1,51 @@
-# Second Brain
+# Project Wiki Template
 
-A personal knowledge management system for organizing projects.
+A per-project knowledge base, kept up to date by an LLM (Claude Code) and read in Obsidian. It follows the "LLM Wiki" pattern:
+- **You** drop raw material in, ask questions and steer.
+- **Claude** maintains a structured, interlinked wiki on top of that material. It summarizes, cross-references, flags contradictions and keeps the index and log current.
 
-## Structure
+Knowledge compounds instead of being re-derived from raw files on every question.
 
-### 📋 Templates (`_templates/`)
-Reusable templates for consistent note-taking:
-- **Daily Note Template** - Structure for daily logging
-- **Meeting Template** - Standardized meeting notes
-- **Project Template** - Project notes & phase planning
-- **Topic Template** - Deep-dive topic documentation
+> Obsidian is the IDE, Claude is the programmer, the wiki is the codebase.
 
-### 📊 Phases (`1.phases/`)
-Organized by lifecycle stages or time-based phases of work and learning.
+## Layout
 
-### 📚 Topics (`2.topics/`)
-Subject-matter notes and knowledge areas organized by topic.
+| Path | Owner | What |
+|---|---|---|
+| `raw/` | you | Immutable sources: `meetings/`, `daily/`, `resources/`, `notes/`, `assets/` |
+| `wiki/` | Claude | `index.md`, `log.md`, `overview.md` plus `sources/`, `phases/`, `topics/`, `entities/`, `decisions/`, `analyses/` |
+| `CLAUDE.md` | both | The schema: conventions and workflows Claude follows. Evolve it as you go. |
+| `.claude/commands/` | both | `/ingest`, `/query`, `/lint`, `/promote` |
+| `_templates/` | you | Meeting and daily note templates. `_templates/wiki/` holds the page skeletons Claude uses. |
+| `scripts/` | — | `wiki_lint.py` (health check) and `setup-qmd.sh` (search index) |
+| `Progress Board.md` | you | Kanban board |
 
-### 🤝 Meetings (`3.meetings/`)
-Meeting notes, discussions, and action items.
+## After cloning
 
-### 📁 Resources (`4.resources/`)
-Reference materials, links, and supporting documents.
+1. Rename the folder to the project, e.g. `acme-data-platform`.
+2. Run `scripts/setup-qmd.sh` (optionally passing a collection name). It registers `wiki/` with [qmd](https://github.com/tobi/qmd) and fills the `{{PROJECT}}` and `{{QMD_COLLECTION}}` placeholders in `CLAUDE.md` and the commands.
+3. Open the folder as an Obsidian vault. Kanban, Excalidraw and Dataview are vendored, so turn on community plugins if Obsidian asks.
+4. Ask Claude: *"fill in wiki/overview.md with me"* (goal, client, role, dates, scope).
 
-### 📈 Progress Tracking
-- **Progress Board.md** - Overview of current work and goals following Kanban.
+## Daily use
 
-## Usage
+| You do | Then run |
+|---|---|
+| Save a meeting note to `raw/meetings/`, clip an article to `raw/resources/`, paste a thread into `raw/notes/` | `/ingest pending` (or `/ingest raw/meetings/<file>.md`) |
+| Have a question about the project | `/query <question>`. Good answers can be filed into `wiki/analyses/`. |
+| Every week or so | `/lint` |
+| Hit a milestone or finish the engagement | `/promote` drafts cross-project lessons into the global work KB (`~/Documents/Projects/.memory/raw/notes/`) after you confirm |
 
-1. Use templates from `_templates/` to create new notes
-2. Organize notes into appropriate folders based on type
-3. Update `Progress Board.md` regularly to track progress
-4. Link related notes together for better knowledge connectivity
+Useful commands:
+```bash
+python3 scripts/wiki_lint.py --pending     # what's not ingested yet
+python3 scripts/wiki_lint.py               # structural health check
+grep "^## \[" wiki/log.md | tail -5        # recent activity
+```
 
-## Getting Started
-
-Create a new note using one of the templates:
-- Daily notes for journaling and task tracking
-- Meeting notes to document discussions
-- Project notes for planning initiatives
-- Topic notes for building knowledge
-
----
-
-*Last updated: November 16, 2025*
+## Obsidian setup (preconfigured)
+- New notes go to `raw/notes/` and attachments to `raw/assets/`.
+- Templates use the `YYYY-MM-DD` date format.
+- The graph view shows `wiki/` only, color-coded by page type.
+- Plugins: Kanban, Excalidraw and Dataview. `overview.md` uses Dataview tables for recent changes and decisions.
+- Tip: bind *Download attachments for current file* to a hotkey, so clipped images land in `raw/assets/`.

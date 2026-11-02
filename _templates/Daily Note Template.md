@@ -1,3 +1,7 @@
+---
+kind: daily
+date: {{date}}
+---
 # 📅 {{date}}
 
 ## 🧠 Thoughts
