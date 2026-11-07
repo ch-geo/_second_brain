@@ -4,3 +4,35 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 
 ## [2026-11-02] init | Wiki scaffolded from template
 - Created index.md, log.md, overview.md
+
+## [2026-11-07] schema | Ingest-driven TODOs on Kanban board
+- Ingest now appends TODO cards (`#todo`, `#todo/follow-up`, `#todo/open-question`, `#todo/suggested`) to the `## TODO` lane of `Progress Board.md`. Other lanes stay human-only.
+- Changed: CLAUDE.md (TODOs rules, ingest steps 6–9), .claude/commands/ingest.md, _templates/wiki/source.md, scripts/wiki_lint.py (`todos` special page, board link check), README.md
+- Created: wiki/todos.md (Dataview view of open cards)
+
+## [2026-11-07] schema | Lighter TODO cards and auto-complete Done lane
+- Tags renamed: plain actions are untagged, plus `#follow-up`, `#ask` and `#suggested` (replacing the `#todo/*` tags). Source links are aliased (`[[page|label]]`).
+- `Progress Board.md`: the Done lane is marked `**Complete**`, so dragging a card there ticks it. Checkboxes are hidden, tags and dates moved to the footer, dates are relative and colour-coded, and Done is collapsed.
+- Changed: CLAUDE.md, .claude/commands/ingest.md, _templates/wiki/source.md, wiki/todos.md, README.md
+
+## [2026-11-07] schema | TODO details popups and card styling
+- Each TODO now has a details block on its source page (`- TODO: … ^todo-<slug>`, with Why / Done when / From / Related sub-bullets). The board card links to it via `[[page#^todo-<slug>|label]]`, and hovering over the link shows the block in a popup (page preview for Kanban no longer needs ⌘).
+- Added the CSS snippet `.obsidian/snippets/kanban-cards.css` (roomier cards, quiet lanes and links, pill tags) and enabled it in `appearance.json`.
+- `wiki_lint.py` now checks that board block links (`#^id`) point at an existing block. Dedupe now includes the Archive section.
+- Changed: CLAUDE.md, .claude/commands/ingest.md, _templates/wiki/source.md, wiki/todos.md (group by source file), README.md, scripts/wiki_lint.py
+
+## [2026-11-07] schema | Path-qualified board links; tag click filters the board
+- Bare board links like `[[2026-11-05-x#^todo-y]]` resolved to the raw meeting file of the same name, so the popup said "Unable to find". Board cards now link with the full path, `[[wiki/sources/<page>#^todo-<slug>|label]]`. `wiki_lint.py` flags bare links and points to the fix.
+- Board setting `tag-action: kanban`: clicking a tag now filters the board instead of opening global search.
+- Changed: CLAUDE.md, .claude/commands/ingest.md, scripts/wiki_lint.py, Progress Board.md (settings only)
+
+## [2026-11-07] schema | Triage lane, why line on cards, weekly digest
+- Board lanes are now Triage → TODO → Doing → Done ("In Review" dropped, "In Progress" renamed to Doing). The agent appends `#suggested` cards to Triage and all others to TODO.
+- Cards carry a second line, `<br>*why*`, which the CSS snippet shows as a grey caption. `#suggested` cards get a dashed border.
+- `wiki/todos.md` now starts with a This week digest: overdue or due within 7 days, waiting on others, needs triage.
+- Changed: CLAUDE.md, .claude/commands/ingest.md, README.md, wiki/todos.md, .obsidian/snippets/kanban-cards.css, Progress Board.md (lanes only)
+
+## [2026-11-07] schema | Rename Doing to In Progress; drop the why line
+- Renamed the board lane Doing back to In Progress.
+- Removed the `<br>*why*` caption from cards because it made the board look heavy. The why stays in the details block and shows in the hover popup.
+- Changed: CLAUDE.md, .claude/commands/ingest.md, README.md, .obsidian/snippets/kanban-cards.css, Progress Board.md (lane name)

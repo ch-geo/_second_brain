@@ -6,7 +6,7 @@ Usage:
   python3 scripts/wiki_lint.py --pending       # list raw files not yet ingested
   python3 scripts/wiki_lint.py --stale-days 60 # tune the staleness threshold
 
-Errors (exit 1): broken links, index drift, missing/invalid frontmatter.
+Errors (exit 1): broken links (wiki and Progress Board cards), index drift, missing/invalid frontmatter.
 Warnings (exit 0): orphan pages, stale pages, pending raw files.
 Raw files listed in scripts/ingest-skip.txt are never pending.
 """
@@ -20,10 +20,12 @@ ROOT = Path(__file__).resolve().parent.parent
 WIKI = ROOT / "wiki"
 RAW = ROOT / "raw"
 SKIP_FILE = ROOT / "scripts" / "ingest-skip.txt"
-SPECIAL = {"index", "log"}
+SPECIAL = {"index", "log", "todos"}  # todos.md is a Dataview view, not a content page
+BOARD = ROOT / "Progress Board.md"
 TYPES = {"source", "entity", "topic", "phase", "decision", "analysis", "overview"}
 REQUIRED = ("type", "created", "updated", "sources")
 LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
+BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#]+)#\^([\w-]+)")
 CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -108,8 +110,22 @@ def lint(pages, stale_days):
             target = target.strip()
             if target in pages:
                 inbound[target].add(name)
-            else:
+            elif not (name in SPECIAL and (ROOT / f"{target}.md").exists()):
                 errors.append(f"{rel(p)}: broken link [[{target}]]")
+
+    # Board cards link back to their source pages.
+    if BOARD.exists():
+        board = CODE_RE.sub("", BOARD.read_text(encoding="utf-8"))
+        # Cards use path-qualified links (wiki/sources/x): a raw file usually shares the stem.
+        board_page = lambda t: next((p for p in pages.values() if p["path"] == ROOT / f"{t.strip()}.md"), None)
+        for target in sorted(set(LINK_RE.findall(board))):
+            if not board_page(target):
+                hint = " (use the full wiki/sources/... path)" if target.strip() in pages else ""
+                errors.append(f"{BOARD.name}: broken link [[{target.strip()}]]{hint}")
+        for target, block in sorted(set(BLOCK_LINK_RE.findall(board))):
+            page = board_page(target)
+            if page and not re.search(rf"\^{re.escape(block)}\s*$", page["text"], re.M):
+                errors.append(f"{BOARD.name}: [[{target.strip()}#^{block}]] has no such block")
 
     index = pages.get("index")
     indexed = index["links"] if index else set()

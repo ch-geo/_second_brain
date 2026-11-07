@@ -17,6 +17,8 @@ and steers emphasis. You do the summarizing, cross-referencing, filing and bookk
 
 Human-owned files outside these layers: `Progress Board.md` (Kanban) and
 `_templates/*.md` (templates for human notes). Do not edit them unless asked.
+One exception: during ingest you **append** cards to the `## Triage` and `## TODO`
+lanes of `Progress Board.md`, following the TODOs rules below.
 
 ### `raw/`
 - `meetings/`: meeting notes (`_templates/Meeting Template.md`)
@@ -35,6 +37,7 @@ Human-owned files outside these layers: `Progress Board.md` (Kanban) and
 - `entities/`: people, teams, orgs, systems, tools, repos.
 - `decisions/`: ADR-style records of decisions that were made.
 - `analyses/`: answers to queries that are worth keeping (comparisons, deep dives).
+- `todos.md`: Dataview view of the open cards on `Progress Board.md`, grouped by source and type. It's a view, not a content page: no frontmatter, no index entry, and don't edit it during ingest.
 
 Page skeletons for each type live in `_templates/wiki/`. Copy the matching one when you create a page.
 
@@ -100,12 +103,47 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
 ### Ingest (`/ingest <path> | pending`)
 1. `pending` gives you the ingest queue from `python3 scripts/wiki_lint.py --pending`. Files listed in `scripts/ingest-skip.txt` are left out of it. If the human says a source isn't worth keeping, add its path there and log it as `skip`.
 2. Read the source in full (text first, then images that matter).
-3. Give the human **3–5 key takeaways** plus the pages you plan to create or update. Wait for their steer, unless they asked for batch mode.
+3. Give the human **3–5 key takeaways**, the pages you plan to create or update and the TODO cards you'll add. Wait for their steer, unless they asked for batch mode.
 4. Write `wiki/sources/<date>-<slug>.md`.
 5. Create or update every affected entity, topic, phase and decision page. A single source often touches 5–15 pages. Flag contradictions and update open questions.
-6. Update `overview.md` if the big picture changed (status, scope, timeline, risks).
-7. Update `index.md` and append to `log.md`.
-8. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
+6. Extract TODOs (see **TODOs** below): write a details block for each one under the source page's `## Decisions & actions`, then append a card linking to it on the board (`#suggested` cards go to `## Triage`, the rest to `## TODO`). Do this automatically; no steer is needed.
+7. Update `overview.md` if the big picture changed (status, scope, timeline, risks).
+8. Update `index.md` and append to `log.md`, including the cards added.
+9. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
+
+### TODOs (on `Progress Board.md`)
+The owner is `git config user.name` (also first name, initials, or "I" in their own notes); ask if it's unset.
+Add a card only for concrete, still-open work: a verb, a deliverable and a clear done-state.
+
+| Tag | When |
+|---|---|
+| *(none)* | An action the source gives to the owner, or one they volunteered for. |
+| `#follow-up` | Someone owes the owner something they depend on: "Chase <who> for <what>". |
+| `#ask` | The owner must get an answer: "Ask <who> about <X>". Other open questions stay under `## Open questions`. |
+| `#suggested` | Implied work for the owner that the source doesn't state. Goes to Triage. |
+
+**Never a card:** others' actions the owner doesn't depend on, vague ideas, decisions that need no work, FYIs and status updates, wiki upkeep, and anything already done.
+
+**Details block**, under `## Decisions & actions` on the source page:
+```
+- #todo Add retry logic to the ingestion job @{2026-11-14} ^todo-retry-logic
+	- **Why:** nightly loads fail silently when the CRM API times out
+	- **Done when:** failed messages land in a dead-letter topic and alert
+	- **From:** owner's action, agreed with Ravi
+	- **Related:** [[ingestion-pipeline]], [[pubsub-over-dataflow]]
+```
+- Start the line with `#todo` (it's the hook for the `todo-blocks` CSS snippet; keep it a plain bullet, never `- [ ]`). The ID `^todo-<2–4 word slug>` must be unique on the page. Use sub-bullets only, with no blank lines.
+- Fill only the fields the source supports. `**Quote:**` is optional.
+
+**Card**, appended to the bottom of `## Triage` (`#suggested`) or `## TODO` (everything else):
+```
+- [ ] Add retry logic to the ingestion job @{2026-11-14} [[wiki/sources/2026-11-05-arch-review#^todo-retry-logic|arch review]]
+```
+- Keep the title under ~60 characters. Add `@{YYYY-MM-DD}` only for a stated deadline.
+- Always use the full `wiki/sources/…` path, because a bare name resolves to the raw file. This applies on the board only.
+- Dedupe across all lanes, including Archive. If the match is in Triage or TODO, append the new source's link to it. If it's elsewhere, add nothing and mention it.
+- Your only writes are appending cards and source links in Triage or TODO. Never edit, move, tick or delete a card. Never touch the other lanes, the `**Complete**` marker or the settings block.
+- If a source says a card's work is done, report "Looks done: <card> per [[source]]" in the summary.
 
 ### Query (`/query <question>`)
 1. Read `wiki/index.md`.

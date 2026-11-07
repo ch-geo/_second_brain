@@ -18,6 +18,10 @@ tags: []
 
 ## Decisions & actions
 - 
+- #todo <card text, incl. any tag> ^todo-<slug>
+	- **Why:** 
+	- **Done when:** 
+	- **From:** 
 
 ## Pages touched
 - [[...]]
