@@ -112,18 +112,19 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
 9. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
 
 ### TODOs (on `Progress Board.md`)
-The board is the human's to-do list. The **owner** is the person in `git config user.name` for this repo. In sources, they appear by full name, first name or initials, or as "I" in their own notes. If `user.name` is unset or matches no one in the source, ask the human who the owner is before adding cards. A card is added only if it is concrete (a verb plus a deliverable, with a clear done-state), still open, and not already on the board.
+The owner is `git config user.name` (also first name, initials, or "I" in their own notes); ask if it's unset.
+Add a card only for concrete, still-open work: a verb, a deliverable and a clear done-state.
 
 | Tag | When |
 |---|---|
-| *(none)* | An action the source explicitly gives to the owner, or that they volunteered for. Most cards are this kind, so they carry no tag. |
-| `#follow-up` | Someone else owes the owner something they depend on. Write it as "Chase <who> for <what>". |
-| `#ask` | An open question that the owner is expected to get answered. Write it as "Ask <who> about <X>". Every other open question stays under `## Open questions` only. |
-| `#suggested` | Work for the owner that the source implies without stating it, e.g. a decision that needs them to change something. These go to **Triage**, not TODO. The owner accepts one by dragging it to TODO, or rejects it by archiving it. |
+| *(none)* | An action the source gives to the owner, or one they volunteered for. |
+| `#follow-up` | Someone owes the owner something they depend on: "Chase <who> for <what>". |
+| `#ask` | The owner must get an answer: "Ask <who> about <X>". Other open questions stay under `## Open questions`. |
+| `#suggested` | Implied work for the owner that the source doesn't state. Goes to Triage. |
 
-**Never a card:** other people's actions that the owner doesn't depend on, vague ideas ("we might consider…"), decisions that need no work, FYIs and status updates, wiki upkeep, and anything the source says is done.
+**Never a card:** others' actions the owner doesn't depend on, vague ideas, decisions that need no work, FYIs and status updates, wiki upkeep, and anything already done.
 
-**Details block** on the source page, under `## Decisions & actions`. It's what pops up when you hover over the card's link:
+**Details block**, under `## Decisions & actions` on the source page:
 ```
 - TODO: Add retry logic to the ingestion job @{2026-11-14} ^todo-retry-logic
 	- **Why:** nightly loads fail silently when the CRM API times out
@@ -131,21 +132,18 @@ The board is the human's to-do list. The **owner** is the person in `git config 
 	- **From:** owner's action, agreed with Ravi
 	- **Related:** [[ingestion-pipeline]], [[pubsub-over-dataflow]]
 ```
-- The block ID is `^todo-<2–4 word slug>` and must be unique on the page. Use sub-bullets only, with no blank lines, so the whole block previews.
-- Fill only the fields the source supports. Leave out the rest rather than guess. Add `**Quote:**` with a short verbatim line when it helps.
+- The ID `^todo-<2–4 word slug>` must be unique on the page. Use sub-bullets only, with no blank lines.
+- Fill only the fields the source supports. `**Quote:**` is optional.
 
-**Lanes:** `Triage` → `TODO` → `In Progress` → `Done`. Append `#suggested` cards to the bottom of `## Triage` and every other card to the bottom of `## TODO`.
-
-**Card:** one short line (aim for under ~60 characters of title). The details live in the block and show on hover, so keep them off the card:
+**Card**, appended to the bottom of `## Triage` (`#suggested`) or `## TODO` (everything else):
 ```
 - [ ] Add retry logic to the ingestion job @{2026-11-14} [[wiki/sources/2026-11-05-arch-review#^todo-retry-logic|arch review]]
 ```
-- Add `@{YYYY-MM-DD}` only when the source gives a deadline. Never invent one.
-- Always end with a link to the details block: `[[wiki/sources/<source-page>#^todo-slug|2–3 word label]]`. Keep the full path, because a raw file usually shares the source page's name and a bare link resolves to the raw file. (This is an exception to the no-folder-prefix rule, and it applies on the board only.)
-- **Dedupe** against every lane, including `## Archive`. If a matching card is in Triage or TODO, append a link to the new source's block, e.g. `[[wiki/sources/a#^todo-x|kickoff]] [[wiki/sources/b#^todo-y|steerco]]`. If it's in another lane, add nothing and mention it in the summary.
-- **Never** edit, move, tick or delete cards, and never touch `In Progress`, `Done`, `## Archive` or the `%% kanban:settings %%` block. Appending to Triage or TODO and adding source links to cards in those lanes are the only writes allowed.
-- The `## Done` lane carries Kanban's `**Complete**` marker: a card dragged there gets ticked automatically, and one dragged out gets unticked. Keep the marker.
-- If a source says a card's work is done, don't touch the card. Report "Looks done: <card> per [[source]]" in the ingest summary.
+- Keep the title under ~60 characters. Add `@{YYYY-MM-DD}` only for a stated deadline.
+- Always use the full `wiki/sources/…` path, because a bare name resolves to the raw file. This applies on the board only.
+- Dedupe across all lanes, including Archive. If the match is in Triage or TODO, append the new source's link to it. If it's elsewhere, add nothing and mention it.
+- Your only writes are appending cards and source links in Triage or TODO. Never edit, move, tick or delete a card. Never touch the other lanes, the `**Complete**` marker or the settings block.
+- If a source says a card's work is done, report "Looks done: <card> per [[source]]" in the summary.
 
 ### Query (`/query <question>`)
 1. Read `wiki/index.md`.

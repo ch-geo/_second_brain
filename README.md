@@ -47,7 +47,7 @@ grep "^## \[" wiki/log.md | tail -5        # recent activity
 
 ## TODOs
 
-`/ingest` pulls your action items out of each source and appends them as cards to `Progress Board.md`. The lanes are **Triage → TODO → In Progress → Done**. Inferred (`#suggested`) cards land in Triage, and everything else lands in TODO. Each card links back to its source page. Claude never moves, ticks or deletes cards, and never touches the other lanes. Drag cards along yourself. If a later source says something is done, Claude only mentions it in the ingest summary.
+`/ingest` pulls your action items out of each source and appends them as cards to `Progress Board.md`. The lanes are **Triage → TODO → In Progress → Done**. Inferred (`#suggested`) cards land in Triage, and everything else lands in TODO. Each card links back to its source page. Claude never moves, ticks or deletes cards, and never touches the other lanes. Drag cards along yourself: dropping one in Done ticks it automatically, and dragging it out unticks it. If a later source says something is done, Claude only mentions it in the ingest summary.
 
 | Tag | Meaning |
 |---|---|
