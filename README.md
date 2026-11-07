@@ -24,14 +24,15 @@ Knowledge compounds instead of being re-derived from raw files on every question
 
 1. Rename the folder to the project, e.g. `acme-data-platform`.
 2. Run `scripts/setup-qmd.sh` (optionally passing a collection name). It registers `wiki/` with [qmd](https://github.com/tobi/qmd) and fills the `{{PROJECT}}` and `{{QMD_COLLECTION}}` placeholders in `CLAUDE.md` and the commands.
-3. Open the folder as an Obsidian vault. Kanban, Excalidraw and Dataview are vendored, so turn on community plugins if Obsidian asks.
+3. Open the folder as an Obsidian vault. Kanban, Excalidraw, Dataview and Advanced Audio Recorder are vendored, so turn on community plugins if Obsidian asks.
+   Optional: set up local meeting recording and transcription (see [Recording meetings](#recording-meetings)).
 4. Ask Claude: *"fill in wiki/overview.md with me"* (goal, client, role, dates, scope).
 
 ## Daily use
 
 | You do | Then run |
 |---|---|
-| Save a meeting note to `raw/meetings/`, clip an article to `raw/resources/`, paste a thread into `raw/notes/` | `/ingest pending` (or `/ingest raw/meetings/<file>.md`) |
+| Record a call into a meeting note with Advanced Audio Recorder (see [Recording meetings](#recording-meetings)), save a meeting note to `raw/meetings/`, clip an article to `raw/resources/`, paste a thread into `raw/notes/` | `/ingest pending` (or `/ingest raw/meetings/<file>.md`) |
 | Have a question about the project | `/query <question>`. Good answers can be filed into `wiki/analyses/`. |
 | Answer open questions, correct a fact, rename or merge pages | `/refactor <what changed>` (no arguments: Claude asks you the open questions) |
 | Every week or so | `/lint` |
@@ -48,5 +49,52 @@ grep "^## \[" wiki/log.md | tail -5        # recent activity
 - New notes go to `raw/notes/` and attachments to `raw/assets/`.
 - Templates use the `YYYY-MM-DD` date format.
 - The graph view shows `wiki/` only, color-coded by page type.
-- Plugins: Kanban, Excalidraw and Dataview. `overview.md` uses Dataview tables for recent changes and decisions.
+- Plugins: Kanban, Excalidraw, Dataview and Advanced Audio Recorder. `overview.md` uses Dataview tables for recent changes and decisions.
 - Tip: bind *Download attachments for current file* to a hotkey, so clipped images land in `raw/assets/`.
+
+## Recording meetings
+
+[Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder) records your microphone together with the computer's own output, meaning the other participants. No virtual audio driver is needed. The recording is transcribed locally with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), straight into the note you started recording from. Nothing leaves your machine. The settings are preconfigured in `.obsidian/plugins/advanced-audio-recorder/data.json`: English, transcribe after recording, LLM post-processing, chapters and quick notes off.
+
+| What | Where |
+|---|---|
+| Audio (`meeting-YYYY-MM-DD-HHMMSS.webm`), git-ignored | `raw/assets/recordings/` |
+| Timestamped transcript, under `## 📝 Transcript` | the meeting note you recorded from |
+| Speech model | `/Users/Shared/whisper.cpp/` (macOS) |
+
+### One-time setup
+1. **Install whisper.cpp.** The plugin runs its `whisper-cli` binary.
+   | OS | Install |
+   |---|---|
+   | macOS | `brew install whisper-cpp` (Metal-accelerated on Apple Silicon) |
+   | Windows | Download `whisper-bin-x64.zip` (or the BLAS/CUDA build) from the [whisper.cpp releases](https://github.com/ggml-org/whisper.cpp/releases) and unzip it to a folder you keep, e.g. `C:\Tools\whisper.cpp\` |
+   | Linux | Build from source: `git clone https://github.com/ggml-org/whisper.cpp && cd whisper.cpp && cmake -B build && cmake --build build --config Release`. The binary is `build/bin/whisper-cli` |
+2. **Download the model** [`ggml-large-v3-turbo-q5_0.bin`](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin) (~550 MB, multilingual). On macOS put it in `/Users/Shared/whisper.cpp/`, the path the vault's settings expect:
+   ```bash
+   mkdir -p /Users/Shared/whisper.cpp && cd /Users/Shared/whisper.cpp
+   curl -LO https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+   ```
+3. **Update Obsidian** to 1.14.4 or newer (**Settings > General > Check for updates**). The plugin (2.5.0) is vendored and enabled by `community-plugins.json`, and its settings come from the vault's `data.json`.
+4. **Check the engine paths.** `data.json` presets **Settings > Advanced Audio Recorder > Transcription > Engines > Local whisper.cpp** for macOS with Apple Silicon Homebrew, the same for every user:
+   - **whisper.cpp binary path**: `/opt/homebrew/bin/whisper-cli` (Intel Homebrew: `/usr/local/bin/whisper-cli`). It must be absolute: Obsidian does not search your shell `PATH` or expand `~`.
+   - **Model path**: `/Users/Shared/whisper.cpp/ggml-large-v3-turbo-q5_0.bin`.
+   - **Extra arguments**: empty. Anything here is appended after the plugin's own flags, so a `-l` here would override **Language**.
+
+   On Windows or Linux, replace the two paths with your own. The change stays in your copy of `data.json`, so don't commit it.
+5. **macOS only:** allow **Obsidian** under **System Settings > Privacy & Security > Screen & System Audio Recording**, adding it with **+** if it is not listed, then quit and reopen Obsidian. Allow the microphone when asked on the first recording.
+
+System audio (the other participants) is captured on macOS 14.2+ and Windows. On Linux the plugin records the microphone only, unless you select a loopback/monitor input device. If the other participants are missing from a recording, open the plugin's **System info** (in its settings). It says whether system audio can be captured and, if not, why.
+
+Optional: to stop whisper inventing text during long silences, download the [Silero VAD model](https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin) next to the speech model and set Extra arguments to `--vad --vad-model <absolute path to ggml-silero-v5.1.2.bin>`. This needs a recent whisper.cpp: check that `whisper-cli --help` lists `--vad`.
+
+**Language.** Transcription defaults to English (**Settings > Advanced Audio Recorder > Transcription > Language** = `en`). Don't use `auto` with the local engine. whisper.cpp guesses the language once, from the first 30 seconds, and writes the whole transcript in that language. Accented English can come out "translated" into another language that way. For a meeting in another language, open the recording, run **Transcribe audio** and set the language (e.g. `nl`) for that run in the dialog.
+
+### Use
+1. Create a note in `raw/meetings/` from the Meeting Template and put the cursor where the recording should go.
+2. Join the call and press the plugin's mic icon (or **Start/stop recording**). Press it again when the call ends.
+3. The audio embed and then the transcript are inserted into that note. Fill in the attendees and run `/ingest pending`.
+
+Caveats:
+- The transcript has no speaker labels. Mic and call audio are mixed into one file, and the local engine cannot tell speakers apart.
+- Everything the computer plays during the call (notifications, videos) is recorded too.
+- Start recording with the meeting note open in editing view. The transcript goes to the note the recording was embedded in, even if you switch notes meanwhile. Without such a note it is written as a file next to the audio, which is git-ignored and not picked up by `/ingest`.
