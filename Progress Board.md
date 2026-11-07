@@ -4,15 +4,15 @@ kanban-plugin: board
 
 ---
 
+## Triage
+
+
+
 ## TODO
 
 
 
-## In Progress
-
-
-
-## In Review
+## Doing
 
 
 
