@@ -11,7 +11,7 @@ Target: $ARGUMENTS
 3. For each source:
    - Read it in full (text first, then the images in `raw/assets/` it references that matter).
    - If I say to skip it, add its path to `scripts/ingest-skip.txt`, append `## [YYYY-MM-DD] skip | <title>` to the log with the reason, and move on.
-   - Give me **3–5 key takeaways**, the pages you plan to create or update (mark each one *new* or *update*, and flag any contradictions) and the TODO cards you'll add, with their tags. Then **stop and wait for my steer**, unless the arguments include `batch`. The cards are added either way, so the list is just for visibility.
+   - Give me **3–5 key takeaways**, the pages you plan to create or update (mark each one *new* or *update*, and flag any contradictions) and the TODO cards you'll add, with their tags if any. Then **stop and wait for my steer**, unless the arguments include `batch`. The cards are added either way, so the list is just for visibility.
    - Write `wiki/sources/YYYY-MM-DD-<slug>.md` from `_templates/wiki/source.md`, with `raw:` set to the raw path.
    - Create or update the entity, topic, phase and decision pages, using the templates in `_templates/wiki/`. Bump `updated:`, add the source to `sources:`, cite inline, add contradiction callouts and resolve or add open questions.
    - Extract TODOs following **TODOs** in `CLAUDE.md`. Read `Progress Board.md`, dedupe against every lane, and append the new cards to the bottom of `## TODO`. Change nothing else on the board. Mirror each card as a plain bullet (not a checkbox) under the source page's `## Decisions & actions`: `- TODO: <card text> — on board`.

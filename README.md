@@ -51,10 +51,12 @@ grep "^## \[" wiki/log.md | tail -5        # recent activity
 
 | Tag | Meaning |
 |---|---|
-| `#todo` | An action assigned to you, or one you volunteered for |
-| `#todo/follow-up` | Someone owes you something: chase them |
-| `#todo/open-question` | A question you're expected to get answered |
-| `#todo/suggested` | Inferred, not stated. Triage it: keep it or delete it |
+| *(none)* | An action assigned to you, or one you volunteered for |
+| `#follow-up` | Someone owes you something: chase them |
+| `#ask` | A question you're expected to get answered |
+| `#suggested` | Inferred, not stated. Triage it: keep it or delete it |
+
+Dragging a card to **Done** ticks it, because that lane is marked *Complete*. The board is styled to stay light: checkboxes are hidden, tags and dates sit in the card footer, dates show as relative ("in 3 days") with overdue ones in red, and Done is collapsed.
 
 Due dates (`@{YYYY-MM-DD}`) are set only when the source gives one. `wiki/todos.md` is a Dataview view of the open cards, grouped by source and by type. The full rules are under **TODOs** in `CLAUDE.md`.
 

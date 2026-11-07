@@ -1,11 +1,11 @@
 # TODOs
 
-Live view of the open cards on [[Progress Board]], which is maintained by `/ingest` (see **TODOs** in `CLAUDE.md`). Tick or move a card on the board and this page updates. Don't edit this page.
+Live view of the open cards on [[Progress Board]], which is maintained by `/ingest` (see **TODOs** in `CLAUDE.md`). Drag a card to Done or tick it on the board and it drops off this page. Don't edit this page.
 
 ## By source
 ```dataview
 TASK FROM "Progress Board"
-WHERE !completed AND any(tags, (t) => startswith(t, "#todo"))
+WHERE !completed
 GROUP BY choice(length(outlinks) > 0, outlinks[0], "No source") AS Source
 ```
 
@@ -13,23 +13,23 @@ GROUP BY choice(length(outlinks) > 0, outlinks[0], "No source") AS Source
 ### Mine
 ```dataview
 TASK FROM "Progress Board"
-WHERE !completed AND contains(tags, "#todo")
+WHERE !completed AND !contains(tags, "#follow-up") AND !contains(tags, "#ask") AND !contains(tags, "#suggested")
 ```
 
 ### Follow-ups
 ```dataview
 TASK FROM "Progress Board"
-WHERE !completed AND contains(tags, "#todo/follow-up")
+WHERE !completed AND contains(tags, "#follow-up")
 ```
 
-### Open questions to get answered
+### Questions to get answered
 ```dataview
 TASK FROM "Progress Board"
-WHERE !completed AND contains(tags, "#todo/open-question")
+WHERE !completed AND contains(tags, "#ask")
 ```
 
 ### Suggested (triage)
 ```dataview
 TASK FROM "Progress Board"
-WHERE !completed AND contains(tags, "#todo/suggested")
+WHERE !completed AND contains(tags, "#suggested")
 ```

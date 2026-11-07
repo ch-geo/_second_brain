@@ -116,21 +116,22 @@ The board is the human's to-do list. The owner is **George Chrysanthidis** ("Geo
 
 | Tag | When |
 |---|---|
-| `#todo` | An action the source explicitly gives to George, or that he volunteered for. |
-| `#todo/follow-up` | Someone else owes George something he depends on. Write it as "Chase <who> for <what>". |
-| `#todo/open-question` | An open question that George is expected to get answered. Write it as "Ask <who> about <X>". Every other open question stays under `## Open questions` only. |
-| `#todo/suggested` | Work for George that the source implies without stating it, e.g. a decision that needs him to change something. He triages these. |
+| *(none)* | An action the source explicitly gives to George, or that he volunteered for. Most cards are this kind, so they carry no tag. |
+| `#follow-up` | Someone else owes George something he depends on. Write it as "Chase <who> for <what>". |
+| `#ask` | An open question that George is expected to get answered. Write it as "Ask <who> about <X>". Every other open question stays under `## Open questions` only. |
+| `#suggested` | Work for George that the source implies without stating it, e.g. a decision that needs him to change something. He triages these. |
 
 **Never a card:** other people's actions that George doesn't depend on, vague ideas ("we might consider…"), decisions that need no work, FYIs and status updates, wiki upkeep, and anything the source says is done.
 
-**Format:** one line, appended to the bottom of the `## TODO` lane:
+**Format:** one short line (aim for under ~60 characters of title), appended to the bottom of the `## TODO` lane:
 ```
-- [ ] Add retry logic to the ingestion job #todo @{2026-11-14} ([[2026-11-05-arch-review]])
+- [ ] Add retry logic to the ingestion job @{2026-11-14} [[2026-11-05-arch-review|arch review]]
 ```
 - Add `@{YYYY-MM-DD}` only when the source gives a deadline. Never invent one.
-- Always end with a `([[source-page]])` back-link.
-- **Dedupe** against every lane. If a matching card is in TODO, append the new source link to it, e.g. `([[a]], [[b]])`. If it's in another lane, add nothing and mention it in the summary.
+- Always end with an aliased source back-link, `[[source-page|2–3 word label]]`.
+- **Dedupe** against every lane. If a matching card is in TODO, append the new source link to it, e.g. `[[a|kickoff]] [[b|steerco]]`. If it's in another lane, add nothing and mention it in the summary.
 - **Never** edit, move, tick or delete cards, and never touch the other lanes or the `%% kanban:settings %%` block. Appending to TODO and adding source links to TODO cards are the only writes allowed.
+- The `## Done` lane carries Kanban's `**Complete**` marker: a card dragged there gets ticked automatically, and one dragged out gets unticked. Keep the marker.
 - If a source says a card's work is done, don't touch the card. Report "Looks done: <card> per [[source]]" in the ingest summary.
 
 ### Query (`/query <question>`)
