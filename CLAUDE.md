@@ -134,17 +134,16 @@ The board is the human's to-do list. The owner is **George Chrysanthidis** ("Geo
 - The block ID is `^todo-<2–4 word slug>` and must be unique on the page. Use sub-bullets only, with no blank lines, so the whole block previews.
 - Fill only the fields the source supports. Leave out the rest rather than guess. Add `**Quote:**` with a short verbatim line when it helps.
 
-**Lanes:** `Triage` → `TODO` → `Doing` → `Done`. Append `#suggested` cards to the bottom of `## Triage` and every other card to the bottom of `## TODO`.
+**Lanes:** `Triage` → `TODO` → `In Progress` → `Done`. Append `#suggested` cards to the bottom of `## Triage` and every other card to the bottom of `## TODO`.
 
-**Card:** a short title (aim for under ~60 characters), then `<br>`, then the details block's *Why* in italics (aim for under ~70 characters), then the source link:
+**Card:** one short line (aim for under ~60 characters of title). The details live in the block and show on hover, so keep them off the card:
 ```
-- [ ] Add retry logic to the ingestion job @{2026-11-14}<br>*Loads fail silently on CRM timeouts* [[wiki/sources/2026-11-05-arch-review#^todo-retry-logic|arch review]]
+- [ ] Add retry logic to the ingestion job @{2026-11-14} [[wiki/sources/2026-11-05-arch-review#^todo-retry-logic|arch review]]
 ```
-- `<br>` is how Kanban stores a line break inside a card. The italic line shows as small grey text under the title, via the CSS snippet. Leave it out if the block has no *Why*.
 - Add `@{YYYY-MM-DD}` only when the source gives a deadline. Never invent one.
 - Always end with a link to the details block: `[[wiki/sources/<source-page>#^todo-slug|2–3 word label]]`. Keep the full path, because a raw file usually shares the source page's name and a bare link resolves to the raw file. (This is an exception to the no-folder-prefix rule, and it applies on the board only.)
 - **Dedupe** against every lane, including `## Archive`. If a matching card is in Triage or TODO, append a link to the new source's block, e.g. `[[wiki/sources/a#^todo-x|kickoff]] [[wiki/sources/b#^todo-y|steerco]]`. If it's in another lane, add nothing and mention it in the summary.
-- **Never** edit, move, tick or delete cards, and never touch `Doing`, `Done`, `## Archive` or the `%% kanban:settings %%` block. Appending to Triage or TODO and adding source links to cards in those lanes are the only writes allowed.
+- **Never** edit, move, tick or delete cards, and never touch `In Progress`, `Done`, `## Archive` or the `%% kanban:settings %%` block. Appending to Triage or TODO and adding source links to cards in those lanes are the only writes allowed.
 - The `## Done` lane carries Kanban's `**Complete**` marker: a card dragged there gets ticked automatically, and one dragged out gets unticked. Keep the marker.
 - If a source says a card's work is done, don't touch the card. Report "Looks done: <card> per [[source]]" in the ingest summary.
 

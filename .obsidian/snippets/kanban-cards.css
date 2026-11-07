@@ -70,15 +70,6 @@
   opacity: 1;
 }
 
-/* The card's second line, the italic "why", reads as a quiet caption. */
-.kanban-plugin__item-title em {
-  display: block;
-  margin-top: 3px;
-  font-style: normal;
-  font-size: 0.78rem;
-  line-height: 1.35;
-  color: var(--text-muted);
-}
 
 /* Triage holds unconfirmed, agent-inferred cards: keep them visibly tentative. */
 .kanban-plugin__item:has(.kanban-plugin__item-tag[href="#suggested"]) {

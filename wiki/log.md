@@ -31,3 +31,8 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Cards carry a second line, `<br>*why*`, which the CSS snippet shows as a grey caption. `#suggested` cards get a dashed border.
 - `wiki/todos.md` now starts with a This week digest: overdue or due within 7 days, waiting on others, needs triage.
 - Changed: CLAUDE.md, .claude/commands/ingest.md, README.md, wiki/todos.md, .obsidian/snippets/kanban-cards.css, Progress Board.md (lanes only)
+
+## [2026-11-07] schema | Rename Doing to In Progress; drop the why line
+- Renamed the board lane Doing back to In Progress.
+- Removed the `<br>*why*` caption from cards because it made the board look heavy. The why stays in the details block and shows in the hover popup.
+- Changed: CLAUDE.md, .claude/commands/ingest.md, README.md, .obsidian/snippets/kanban-cards.css, Progress Board.md (lane name)
