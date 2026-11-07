@@ -1,0 +1,71 @@
+/* Lighter, roomier cards for Progress Board.md (Kanban plugin). */
+
+.kanban-plugin__lane {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.kanban-plugin__lane-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.kanban-plugin__lane-items {
+  gap: 8px;
+  padding: 6px 2px;
+}
+
+.kanban-plugin__item {
+  font-size: 0.9rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.kanban-plugin__item:hover {
+  border-color: var(--background-modifier-border-hover);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.kanban-plugin__item-title-wrapper {
+  padding: 10px 12px 8px;
+}
+
+.kanban-plugin__item-title {
+  line-height: 1.4;
+}
+
+/* Source links read as quiet labels, not loud accent text. */
+.kanban-plugin__item-title a.internal-link {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+  text-decoration: none;
+}
+.kanban-plugin__item-title a.internal-link:hover {
+  color: var(--text-accent);
+}
+
+.kanban-plugin__item-metadata {
+  padding: 0 12px 10px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.kanban-plugin__item-tags .kanban-plugin__item-tag {
+  font-size: 0.72rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+/* Hide the per-card menu button until hover. */
+.kanban-plugin__item-postfix-button-wrapper {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.kanban-plugin__item:hover .kanban-plugin__item-postfix-button-wrapper {
+  opacity: 1;
+}
