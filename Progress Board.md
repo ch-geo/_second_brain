@@ -12,7 +12,7 @@ kanban-plugin: board
 
 
 
-## Doing
+## In Progress
 
 
 
