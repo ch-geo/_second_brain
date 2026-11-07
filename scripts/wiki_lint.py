@@ -25,6 +25,7 @@ BOARD = ROOT / "Progress Board.md"
 TYPES = {"source", "entity", "topic", "phase", "decision", "analysis", "overview"}
 REQUIRED = ("type", "created", "updated", "sources")
 LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
+BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#]+)#\^([\w-]+)")
 CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -114,9 +115,14 @@ def lint(pages, stale_days):
 
     # Board cards link back to their source pages.
     if BOARD.exists():
-        for target in sorted(set(LINK_RE.findall(CODE_RE.sub("", BOARD.read_text(encoding="utf-8"))))):
+        board = CODE_RE.sub("", BOARD.read_text(encoding="utf-8"))
+        for target in sorted(set(LINK_RE.findall(board))):
             if target.strip() not in pages:
                 errors.append(f"{BOARD.name}: broken link [[{target.strip()}]]")
+        for target, block in sorted(set(BLOCK_LINK_RE.findall(board))):
+            page = pages.get(target.strip())
+            if page and not re.search(rf"\^{re.escape(block)}\s*$", page["text"], re.M):
+                errors.append(f"{BOARD.name}: [[{target.strip()}#^{block}]] has no such block")
 
     index = pages.get("index")
     indexed = index["links"] if index else set()
