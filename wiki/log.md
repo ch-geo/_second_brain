@@ -1,6 +1,6 @@
 # Log
 
-Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <title>`, where op is init, ingest, skip, refactor, query, lint, promote or schema (see CLAUDE.md).
+Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <title>`, where op is init, ingest, skip, refactor, query, lint or schema (see CLAUDE.md).
 
 ## [2026-11-02] init | Wiki scaffolded from template
 - Created index.md, log.md, overview.md
@@ -36,3 +36,7 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Renamed the board lane Doing back to In Progress.
 - Removed the `<br>*why*` caption from cards because it made the board look heavy. The why stays in the details block and shows in the hover popup.
 - Changed: CLAUDE.md, .claude/commands/ingest.md, README.md, .obsidian/snippets/kanban-cards.css, Progress Board.md (lane name)
+
+## [2026-11-07] schema | Remove global work KB and /promote
+- Removed `/promote` (`.claude/commands/promote.md`), the Promote workflow, the `promote` log op and the global KB pointer from CLAUDE.md
+- Dropped the `/promote` suggestion from `/ingest` and the README rows
