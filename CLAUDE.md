@@ -17,8 +17,8 @@ and steers emphasis. You do the summarizing, cross-referencing, filing and bookk
 
 Human-owned files outside these layers: `Progress Board.md` (Kanban) and
 `_templates/*.md` (templates for human notes). Do not edit them unless asked.
-One exception: during ingest you **append** cards to the `## TODO` lane of
-`Progress Board.md`, following the TODOs rules below.
+One exception: during ingest you **append** cards to the `## Triage` and `## TODO`
+lanes of `Progress Board.md`, following the TODOs rules below.
 
 ### `raw/`
 - `meetings/`: meeting notes (`_templates/Meeting Template.md`)
@@ -106,7 +106,7 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
 3. Give the human **3–5 key takeaways**, the pages you plan to create or update and the TODO cards you'll add. Wait for their steer, unless they asked for batch mode.
 4. Write `wiki/sources/<date>-<slug>.md`.
 5. Create or update every affected entity, topic, phase and decision page. A single source often touches 5–15 pages. Flag contradictions and update open questions.
-6. Extract TODOs (see **TODOs** below): write a details block for each one under the source page's `## Decisions & actions`, then append a card linking to it in the board's `## TODO` lane. Do this automatically; no steer is needed.
+6. Extract TODOs (see **TODOs** below): write a details block for each one under the source page's `## Decisions & actions`, then append a card linking to it on the board (`#suggested` cards go to `## Triage`, the rest to `## TODO`). Do this automatically; no steer is needed.
 7. Update `overview.md` if the big picture changed (status, scope, timeline, risks).
 8. Update `index.md` and append to `log.md`, including the cards added.
 9. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
@@ -119,7 +119,7 @@ The board is the human's to-do list. The owner is **George Chrysanthidis** ("Geo
 | *(none)* | An action the source explicitly gives to George, or that he volunteered for. Most cards are this kind, so they carry no tag. |
 | `#follow-up` | Someone else owes George something he depends on. Write it as "Chase <who> for <what>". |
 | `#ask` | An open question that George is expected to get answered. Write it as "Ask <who> about <X>". Every other open question stays under `## Open questions` only. |
-| `#suggested` | Work for George that the source implies without stating it, e.g. a decision that needs him to change something. He triages these. |
+| `#suggested` | Work for George that the source implies without stating it, e.g. a decision that needs him to change something. These go to **Triage**, not TODO. George accepts one by dragging it to TODO, or rejects it by archiving it. |
 
 **Never a card:** other people's actions that George doesn't depend on, vague ideas ("we might consider…"), decisions that need no work, FYIs and status updates, wiki upkeep, and anything the source says is done.
 
@@ -134,14 +134,17 @@ The board is the human's to-do list. The owner is **George Chrysanthidis** ("Geo
 - The block ID is `^todo-<2–4 word slug>` and must be unique on the page. Use sub-bullets only, with no blank lines, so the whole block previews.
 - Fill only the fields the source supports. Leave out the rest rather than guess. Add `**Quote:**` with a short verbatim line when it helps.
 
-**Card:** one short line (aim for under ~60 characters of title), appended to the bottom of the `## TODO` lane:
+**Lanes:** `Triage` → `TODO` → `Doing` → `Done`. Append `#suggested` cards to the bottom of `## Triage` and every other card to the bottom of `## TODO`.
+
+**Card:** a short title (aim for under ~60 characters), then `<br>`, then the details block's *Why* in italics (aim for under ~70 characters), then the source link:
 ```
-- [ ] Add retry logic to the ingestion job @{2026-11-14} [[wiki/sources/2026-11-05-arch-review#^todo-retry-logic|arch review]]
+- [ ] Add retry logic to the ingestion job @{2026-11-14}<br>*Loads fail silently on CRM timeouts* [[wiki/sources/2026-11-05-arch-review#^todo-retry-logic|arch review]]
 ```
+- `<br>` is how Kanban stores a line break inside a card. The italic line shows as small grey text under the title, via the CSS snippet. Leave it out if the block has no *Why*.
 - Add `@{YYYY-MM-DD}` only when the source gives a deadline. Never invent one.
 - Always end with a link to the details block: `[[wiki/sources/<source-page>#^todo-slug|2–3 word label]]`. Keep the full path, because a raw file usually shares the source page's name and a bare link resolves to the raw file. (This is an exception to the no-folder-prefix rule, and it applies on the board only.)
-- **Dedupe** against every lane, including `## Archive`. If a matching card is in TODO, append a link to the new source's block, e.g. `[[wiki/sources/a#^todo-x|kickoff]] [[wiki/sources/b#^todo-y|steerco]]`. If it's in another lane, add nothing and mention it in the summary.
-- **Never** edit, move, tick or delete cards, and never touch the other lanes or the `%% kanban:settings %%` block. Appending to TODO and adding source links to TODO cards are the only writes allowed.
+- **Dedupe** against every lane, including `## Archive`. If a matching card is in Triage or TODO, append a link to the new source's block, e.g. `[[wiki/sources/a#^todo-x|kickoff]] [[wiki/sources/b#^todo-y|steerco]]`. If it's in another lane, add nothing and mention it in the summary.
+- **Never** edit, move, tick or delete cards, and never touch `Doing`, `Done`, `## Archive` or the `%% kanban:settings %%` block. Appending to Triage or TODO and adding source links to cards in those lanes are the only writes allowed.
 - The `## Done` lane carries Kanban's `**Complete**` marker: a card dragged there gets ticked automatically, and one dragged out gets unticked. Keep the marker.
 - If a source says a card's work is done, don't touch the card. Report "Looks done: <card> per [[source]]" in the ingest summary.
 

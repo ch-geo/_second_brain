@@ -25,3 +25,9 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Bare board links like `[[2026-11-05-x#^todo-y]]` resolved to the raw meeting file of the same name, so the popup said "Unable to find". Board cards now link with the full path, `[[wiki/sources/<page>#^todo-<slug>|label]]`. `wiki_lint.py` flags bare links and points to the fix.
 - Board setting `tag-action: kanban`: clicking a tag now filters the board instead of opening global search.
 - Changed: CLAUDE.md, .claude/commands/ingest.md, scripts/wiki_lint.py, Progress Board.md (settings only)
+
+## [2026-11-07] schema | Triage lane, why line on cards, weekly digest
+- Board lanes are now Triage → TODO → Doing → Done ("In Review" dropped, "In Progress" renamed to Doing). The agent appends `#suggested` cards to Triage and all others to TODO.
+- Cards carry a second line, `<br>*why*`, which the CSS snippet shows as a grey caption. `#suggested` cards get a dashed border.
+- `wiki/todos.md` now starts with a This week digest: overdue or due within 7 days, waiting on others, needs triage.
+- Changed: CLAUDE.md, .claude/commands/ingest.md, README.md, wiki/todos.md, .obsidian/snippets/kanban-cards.css, Progress Board.md (lanes only)
