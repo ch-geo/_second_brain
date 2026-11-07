@@ -126,13 +126,13 @@ Add a card only for concrete, still-open work: a verb, a deliverable and a clear
 
 **Details block**, under `## Decisions & actions` on the source page:
 ```
-- TODO: Add retry logic to the ingestion job @{2026-11-14} ^todo-retry-logic
+- #todo Add retry logic to the ingestion job @{2026-11-14} ^todo-retry-logic
 	- **Why:** nightly loads fail silently when the CRM API times out
 	- **Done when:** failed messages land in a dead-letter topic and alert
 	- **From:** owner's action, agreed with Ravi
 	- **Related:** [[ingestion-pipeline]], [[pubsub-over-dataflow]]
 ```
-- The ID `^todo-<2–4 word slug>` must be unique on the page. Use sub-bullets only, with no blank lines.
+- Start the line with `#todo` (it's the hook for the `todo-blocks` CSS snippet; keep it a plain bullet, never `- [ ]`). The ID `^todo-<2–4 word slug>` must be unique on the page. Use sub-bullets only, with no blank lines.
 - Fill only the fields the source supports. `**Quote:**` is optional.
 
 **Card**, appended to the bottom of `## Triage` (`#suggested`) or `## TODO` (everything else):

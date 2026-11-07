@@ -1,3 +1,6 @@
 {
-  "enabledCssSnippets": ["kanban-cards"]
+  "enabledCssSnippets": [
+    "kanban-cards",
+    "todo-blocks"
+  ]
 }

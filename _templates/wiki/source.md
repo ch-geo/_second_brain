@@ -18,7 +18,7 @@ tags: []
 
 ## Decisions & actions
 - 
-- TODO: <card text, incl. any tag> ^todo-<slug>
+- #todo <card text, incl. any tag> ^todo-<slug>
 	- **Why:** 
 	- **Done when:** 
 	- **From:** 

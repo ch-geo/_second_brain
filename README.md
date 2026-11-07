@@ -47,7 +47,7 @@ grep "^## \[" wiki/log.md | tail -5        # recent activity
 
 ## TODOs
 
-`/ingest` pulls your action items out of each source and appends them as cards to `Progress Board.md`. The lanes are **Triage → TODO → In Progress → Done**. Inferred (`#suggested`) cards land in Triage, and everything else lands in TODO. Each card links back to its source page. Claude never moves, ticks or deletes cards, and never touches the other lanes. Drag cards along yourself: dropping one in Done ticks it automatically, and dragging it out unticks it. If a later source says something is done, Claude only mentions it in the ingest summary.
+`/ingest` pulls your action items out of each source and appends them as cards to `Progress Board.md`. The lanes are **Triage → TODO → In Progress → Done**. Inferred (`#suggested`) cards land in Triage, and everything else lands in TODO. Each card links back to its source page. Claude never moves, ticks or deletes cards, and never touches the other lanes. Drag cards along yourself. If a later source says something is done, Claude only mentions it in the ingest summary.
 
 | Tag | Meaning |
 |---|---|
@@ -56,7 +56,7 @@ grep "^## \[" wiki/log.md | tail -5        # recent activity
 | `#ask` | A question you're expected to get answered |
 | `#suggested` | Inferred, not stated. It lands in Triage: drag it to TODO to accept it, or archive it to reject it |
 
-Hover over a card's source link to see a popup with the details: why it matters, when it's done, who it came from and related pages. Click the link to open the source page at that spot. Dragging a card to **Done** ticks it, because that lane is marked *Complete*. The board is styled to stay light: checkboxes are hidden, tags and dates sit in the card footer, dates show as relative ("in 3 days") with overdue ones in red, and Done is collapsed. Card spacing and type come from the CSS snippet `.obsidian/snippets/kanban-cards.css`.
+Hover over a card's source link to see a popup with the details: why it matters, when it's done, who it came from and related pages. Click the link to open the source page at that spot. Dragging a card to **Done** ticks it, because that lane is marked *Complete*. The board is styled to stay light: checkboxes are hidden, tags and dates sit in the card footer, dates show as relative ("in 3 days") with overdue ones in red, and Done is collapsed. Card spacing and type come from the CSS snippet `.obsidian/snippets/kanban-cards.css`. On source pages, each details block starts with `#todo`, which `.obsidian/snippets/todo-blocks.css` renders as an accent pill with its details set off below, so TODOs stand out from the other bullets without becoming a second checkbox.
 
 Due dates (`@{YYYY-MM-DD}`) are set only when the source gives one. `wiki/todos.md` is a Dataview view of the open cards. It starts with a **This week** digest (overdue, due within 7 days, waiting on others, needs triage), then lists cards by source and by type. The full rules are under **TODOs** in `CLAUDE.md`.
 
