@@ -11,3 +11,9 @@
 # System trash
 .trash/
 .DS_Store
+
+# Meeting recordings (Advanced Audio Recorder); transcripts in raw/meetings/ stay tracked
+raw/assets/recordings/
+
+# Plugin settings backups
+.obsidian/plugins/*/data.json.bak
