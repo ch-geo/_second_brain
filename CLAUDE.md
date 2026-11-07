@@ -112,23 +112,23 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
 9. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
 
 ### TODOs (on `Progress Board.md`)
-The board is the human's to-do list. The owner is **George Chrysanthidis** ("George", "GC", or "I" in his own notes). A card is added only if it is concrete (a verb plus a deliverable, with a clear done-state), still open, and not already on the board.
+The board is the human's to-do list. The **owner** is the person in `git config user.name` for this repo. In sources, they appear by full name, first name or initials, or as "I" in their own notes. If `user.name` is unset or matches no one in the source, ask the human who the owner is before adding cards. A card is added only if it is concrete (a verb plus a deliverable, with a clear done-state), still open, and not already on the board.
 
 | Tag | When |
 |---|---|
-| *(none)* | An action the source explicitly gives to George, or that he volunteered for. Most cards are this kind, so they carry no tag. |
-| `#follow-up` | Someone else owes George something he depends on. Write it as "Chase <who> for <what>". |
-| `#ask` | An open question that George is expected to get answered. Write it as "Ask <who> about <X>". Every other open question stays under `## Open questions` only. |
-| `#suggested` | Work for George that the source implies without stating it, e.g. a decision that needs him to change something. These go to **Triage**, not TODO. George accepts one by dragging it to TODO, or rejects it by archiving it. |
+| *(none)* | An action the source explicitly gives to the owner, or that they volunteered for. Most cards are this kind, so they carry no tag. |
+| `#follow-up` | Someone else owes the owner something they depend on. Write it as "Chase <who> for <what>". |
+| `#ask` | An open question that the owner is expected to get answered. Write it as "Ask <who> about <X>". Every other open question stays under `## Open questions` only. |
+| `#suggested` | Work for the owner that the source implies without stating it, e.g. a decision that needs them to change something. These go to **Triage**, not TODO. The owner accepts one by dragging it to TODO, or rejects it by archiving it. |
 
-**Never a card:** other people's actions that George doesn't depend on, vague ideas ("we might consider…"), decisions that need no work, FYIs and status updates, wiki upkeep, and anything the source says is done.
+**Never a card:** other people's actions that the owner doesn't depend on, vague ideas ("we might consider…"), decisions that need no work, FYIs and status updates, wiki upkeep, and anything the source says is done.
 
 **Details block** on the source page, under `## Decisions & actions`. It's what pops up when you hover over the card's link:
 ```
 - TODO: Add retry logic to the ingestion job @{2026-11-14} ^todo-retry-logic
 	- **Why:** nightly loads fail silently when the CRM API times out
 	- **Done when:** failed messages land in a dead-letter topic and alert
-	- **From:** George's action, agreed with Ravi
+	- **From:** owner's action, agreed with Ravi
 	- **Related:** [[ingestion-pipeline]], [[pubsub-over-dataflow]]
 ```
 - The block ID is `^todo-<2–4 word slug>` and must be unique on the page. Use sub-bullets only, with no blank lines, so the whole block previews.
