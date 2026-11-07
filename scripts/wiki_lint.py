@@ -6,7 +6,7 @@ Usage:
   python3 scripts/wiki_lint.py --pending       # list raw files not yet ingested
   python3 scripts/wiki_lint.py --stale-days 60 # tune the staleness threshold
 
-Errors (exit 1): broken links, index drift, missing/invalid frontmatter.
+Errors (exit 1): broken links (wiki and Progress Board cards), index drift, missing/invalid frontmatter.
 Warnings (exit 0): orphan pages, stale pages, pending raw files.
 Raw files listed in scripts/ingest-skip.txt are never pending.
 """
@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 WIKI = ROOT / "wiki"
 RAW = ROOT / "raw"
 SKIP_FILE = ROOT / "scripts" / "ingest-skip.txt"
-SPECIAL = {"index", "log"}
+SPECIAL = {"index", "log", "todos"}  # todos.md is a Dataview view, not a content page
+BOARD = ROOT / "Progress Board.md"
 TYPES = {"source", "entity", "topic", "phase", "decision", "analysis", "overview"}
 REQUIRED = ("type", "created", "updated", "sources")
 LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
@@ -108,8 +109,14 @@ def lint(pages, stale_days):
             target = target.strip()
             if target in pages:
                 inbound[target].add(name)
-            else:
+            elif not (name in SPECIAL and (ROOT / f"{target}.md").exists()):
                 errors.append(f"{rel(p)}: broken link [[{target}]]")
+
+    # Board cards link back to their source pages.
+    if BOARD.exists():
+        for target in sorted(set(LINK_RE.findall(CODE_RE.sub("", BOARD.read_text(encoding="utf-8"))))):
+            if target.strip() not in pages:
+                errors.append(f"{BOARD.name}: broken link [[{target.strip()}]]")
 
     index = pages.get("index")
     indexed = index["links"] if index else set()
