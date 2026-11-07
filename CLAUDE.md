@@ -17,6 +17,8 @@ and steers emphasis. You do the summarizing, cross-referencing, filing and bookk
 
 Human-owned files outside these layers: `Progress Board.md` (Kanban) and
 `_templates/*.md` (templates for human notes). Do not edit them unless asked.
+One exception: during ingest you **append** cards to the `## TODO` lane of
+`Progress Board.md`, following the TODOs rules below.
 
 ### `raw/`
 - `meetings/`: meeting notes (`_templates/Meeting Template.md`)
@@ -35,6 +37,7 @@ Human-owned files outside these layers: `Progress Board.md` (Kanban) and
 - `entities/`: people, teams, orgs, systems, tools, repos.
 - `decisions/`: ADR-style records of decisions that were made.
 - `analyses/`: answers to queries that are worth keeping (comparisons, deep dives).
+- `todos.md`: Dataview view of the open cards on `Progress Board.md`, grouped by source and type. It's a view, not a content page: no frontmatter, no index entry, and don't edit it during ingest.
 
 Page skeletons for each type live in `_templates/wiki/`. Copy the matching one when you create a page.
 
@@ -100,12 +103,35 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
 ### Ingest (`/ingest <path> | pending`)
 1. `pending` gives you the ingest queue from `python3 scripts/wiki_lint.py --pending`. Files listed in `scripts/ingest-skip.txt` are left out of it. If the human says a source isn't worth keeping, add its path there and log it as `skip`.
 2. Read the source in full (text first, then images that matter).
-3. Give the human **3–5 key takeaways** plus the pages you plan to create or update. Wait for their steer, unless they asked for batch mode.
+3. Give the human **3–5 key takeaways**, the pages you plan to create or update and the TODO cards you'll add. Wait for their steer, unless they asked for batch mode.
 4. Write `wiki/sources/<date>-<slug>.md`.
 5. Create or update every affected entity, topic, phase and decision page. A single source often touches 5–15 pages. Flag contradictions and update open questions.
-6. Update `overview.md` if the big picture changed (status, scope, timeline, risks).
-7. Update `index.md` and append to `log.md`.
-8. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
+6. Extract TODOs (see **TODOs** below): append the cards to the board's `## TODO` lane and list them as `TODO:` bullets under the source page's `## Decisions & actions`. Do this automatically; no steer is needed.
+7. Update `overview.md` if the big picture changed (status, scope, timeline, risks).
+8. Update `index.md` and append to `log.md`, including the cards added.
+9. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
+
+### TODOs (on `Progress Board.md`)
+The board is the human's to-do list. The owner is **George Chrysanthidis** ("George", "GC", or "I" in his own notes). A card is added only if it is concrete (a verb plus a deliverable, with a clear done-state), still open, and not already on the board.
+
+| Tag | When |
+|---|---|
+| `#todo` | An action the source explicitly gives to George, or that he volunteered for. |
+| `#todo/follow-up` | Someone else owes George something he depends on. Write it as "Chase <who> for <what>". |
+| `#todo/open-question` | An open question that George is expected to get answered. Write it as "Ask <who> about <X>". Every other open question stays under `## Open questions` only. |
+| `#todo/suggested` | Work for George that the source implies without stating it, e.g. a decision that needs him to change something. He triages these. |
+
+**Never a card:** other people's actions that George doesn't depend on, vague ideas ("we might consider…"), decisions that need no work, FYIs and status updates, wiki upkeep, and anything the source says is done.
+
+**Format:** one line, appended to the bottom of the `## TODO` lane:
+```
+- [ ] Add retry logic to the ingestion job #todo @{2026-11-14} ([[2026-11-05-arch-review]])
+```
+- Add `@{YYYY-MM-DD}` only when the source gives a deadline. Never invent one.
+- Always end with a `([[source-page]])` back-link.
+- **Dedupe** against every lane. If a matching card is in TODO, append the new source link to it, e.g. `([[a]], [[b]])`. If it's in another lane, add nothing and mention it in the summary.
+- **Never** edit, move, tick or delete cards, and never touch the other lanes or the `%% kanban:settings %%` block. Appending to TODO and adding source links to TODO cards are the only writes allowed.
+- If a source says a card's work is done, don't touch the card. Report "Looks done: <card> per [[source]]" in the ingest summary.
 
 ### Query (`/query <question>`)
 1. Read `wiki/index.md`.
