@@ -20,3 +20,8 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Added the CSS snippet `.obsidian/snippets/kanban-cards.css` (roomier cards, quiet lanes and links, pill tags) and enabled it in `appearance.json`.
 - `wiki_lint.py` now checks that board block links (`#^id`) point at an existing block. Dedupe now includes the Archive section.
 - Changed: CLAUDE.md, .claude/commands/ingest.md, _templates/wiki/source.md, wiki/todos.md (group by source file), README.md, scripts/wiki_lint.py
+
+## [2026-11-07] schema | Path-qualified board links; tag click filters the board
+- Bare board links like `[[2026-11-05-x#^todo-y]]` resolved to the raw meeting file of the same name, so the popup said "Unable to find". Board cards now link with the full path, `[[wiki/sources/<page>#^todo-<slug>|label]]`. `wiki_lint.py` flags bare links and points to the fix.
+- Board setting `tag-action: kanban`: clicking a tag now filters the board instead of opening global search.
+- Changed: CLAUDE.md, .claude/commands/ingest.md, scripts/wiki_lint.py, Progress Board.md (settings only)
