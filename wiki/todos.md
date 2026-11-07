@@ -6,7 +6,7 @@ Live view of the open cards on [[Progress Board]], which is maintained by `/inge
 ```dataview
 TASK FROM "Progress Board"
 WHERE !completed
-GROUP BY choice(length(outlinks) > 0, outlinks[0], "No source") AS Source
+GROUP BY choice(length(outlinks) > 0, link(meta(outlinks[0]).path), "No source") AS Source
 ```
 
 ## By type

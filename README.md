@@ -56,7 +56,7 @@ grep "^## \[" wiki/log.md | tail -5        # recent activity
 | `#ask` | A question you're expected to get answered |
 | `#suggested` | Inferred, not stated. Triage it: keep it or delete it |
 
-Dragging a card to **Done** ticks it, because that lane is marked *Complete*. The board is styled to stay light: checkboxes are hidden, tags and dates sit in the card footer, dates show as relative ("in 3 days") with overdue ones in red, and Done is collapsed.
+Hover over a card's source link to see a popup with the details: why it matters, when it's done, who it came from and related pages. Click the link to open the source page at that spot. Dragging a card to **Done** ticks it, because that lane is marked *Complete*. The board is styled to stay light: checkboxes are hidden, tags and dates sit in the card footer, dates show as relative ("in 3 days") with overdue ones in red, and Done is collapsed. Card spacing and type come from the CSS snippet `.obsidian/snippets/kanban-cards.css`.
 
 Due dates (`@{YYYY-MM-DD}`) are set only when the source gives one. `wiki/todos.md` is a Dataview view of the open cards, grouped by source and by type. The full rules are under **TODOs** in `CLAUDE.md`.
 

@@ -106,7 +106,7 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
 3. Give the human **3–5 key takeaways**, the pages you plan to create or update and the TODO cards you'll add. Wait for their steer, unless they asked for batch mode.
 4. Write `wiki/sources/<date>-<slug>.md`.
 5. Create or update every affected entity, topic, phase and decision page. A single source often touches 5–15 pages. Flag contradictions and update open questions.
-6. Extract TODOs (see **TODOs** below): append the cards to the board's `## TODO` lane and list them as `TODO:` bullets under the source page's `## Decisions & actions`. Do this automatically; no steer is needed.
+6. Extract TODOs (see **TODOs** below): write a details block for each one under the source page's `## Decisions & actions`, then append a card linking to it in the board's `## TODO` lane. Do this automatically; no steer is needed.
 7. Update `overview.md` if the big picture changed (status, scope, timeline, risks).
 8. Update `index.md` and append to `log.md`, including the cards added.
 9. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
@@ -123,13 +123,24 @@ The board is the human's to-do list. The owner is **George Chrysanthidis** ("Geo
 
 **Never a card:** other people's actions that George doesn't depend on, vague ideas ("we might consider…"), decisions that need no work, FYIs and status updates, wiki upkeep, and anything the source says is done.
 
-**Format:** one short line (aim for under ~60 characters of title), appended to the bottom of the `## TODO` lane:
+**Details block** on the source page, under `## Decisions & actions`. It's what pops up when you hover over the card's link:
 ```
-- [ ] Add retry logic to the ingestion job @{2026-11-14} [[2026-11-05-arch-review|arch review]]
+- TODO: Add retry logic to the ingestion job @{2026-11-14} ^todo-retry-logic
+	- **Why:** nightly loads fail silently when the CRM API times out
+	- **Done when:** failed messages land in a dead-letter topic and alert
+	- **From:** George's action, agreed with Ravi
+	- **Related:** [[ingestion-pipeline]], [[pubsub-over-dataflow]]
+```
+- The block ID is `^todo-<2–4 word slug>` and must be unique on the page. Use sub-bullets only, with no blank lines, so the whole block previews.
+- Fill only the fields the source supports. Leave out the rest rather than guess. Add `**Quote:**` with a short verbatim line when it helps.
+
+**Card:** one short line (aim for under ~60 characters of title), appended to the bottom of the `## TODO` lane:
+```
+- [ ] Add retry logic to the ingestion job @{2026-11-14} [[2026-11-05-arch-review#^todo-retry-logic|arch review]]
 ```
 - Add `@{YYYY-MM-DD}` only when the source gives a deadline. Never invent one.
-- Always end with an aliased source back-link, `[[source-page|2–3 word label]]`.
-- **Dedupe** against every lane. If a matching card is in TODO, append the new source link to it, e.g. `[[a|kickoff]] [[b|steerco]]`. If it's in another lane, add nothing and mention it in the summary.
+- Always end with a link to the details block: `[[source-page#^todo-slug|2–3 word label]]`.
+- **Dedupe** against every lane, including `## Archive`. If a matching card is in TODO, append a link to the new source's block, e.g. `[[a#^todo-x|kickoff]] [[b#^todo-y|steerco]]`. If it's in another lane, add nothing and mention it in the summary.
 - **Never** edit, move, tick or delete cards, and never touch the other lanes or the `%% kanban:settings %%` block. Appending to TODO and adding source links to TODO cards are the only writes allowed.
 - The `## Done` lane carries Kanban's `**Complete**` marker: a card dragged there gets ticked automatically, and one dragged out gets unticked. Keep the marker.
 - If a source says a card's work is done, don't touch the card. Report "Looks done: <card> per [[source]]" in the ingest summary.

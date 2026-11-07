@@ -14,3 +14,9 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Tags renamed: plain actions are untagged, plus `#follow-up`, `#ask` and `#suggested` (replacing the `#todo/*` tags). Source links are aliased (`[[page|label]]`).
 - `Progress Board.md`: the Done lane is marked `**Complete**`, so dragging a card there ticks it. Checkboxes are hidden, tags and dates moved to the footer, dates are relative and colour-coded, and Done is collapsed.
 - Changed: CLAUDE.md, .claude/commands/ingest.md, _templates/wiki/source.md, wiki/todos.md, README.md
+
+## [2026-11-07] schema | TODO details popups and card styling
+- Each TODO now has a details block on its source page (`- TODO: … ^todo-<slug>`, with Why / Done when / From / Related sub-bullets). The board card links to it via `[[page#^todo-<slug>|label]]`, and hovering over the link shows the block in a popup (page preview for Kanban no longer needs ⌘).
+- Added the CSS snippet `.obsidian/snippets/kanban-cards.css` (roomier cards, quiet lanes and links, pill tags) and enabled it in `appearance.json`.
+- `wiki_lint.py` now checks that board block links (`#^id`) point at an existing block. Dedupe now includes the Archive section.
+- Changed: CLAUDE.md, .claude/commands/ingest.md, _templates/wiki/source.md, wiki/todos.md (group by source file), README.md, scripts/wiki_lint.py
