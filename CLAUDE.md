@@ -5,7 +5,6 @@ You (Claude) are the wiki's maintainer. The human curates sources, asks question
 and steers emphasis. You do the summarizing, cross-referencing, filing and bookkeeping.
 
 - qmd collection: `{{QMD_COLLECTION}}` (set by `scripts/setup-qmd.sh`)
-- Global work KB: `~/Documents/Projects/.memory/` (see `/promote`)
 
 ## Layers
 
@@ -93,7 +92,6 @@ created and updated, plus anything notable. Append only. Last entries:
 | `refactor` | Pages changed without a new source: follow-up answers from the human, resolved open questions, corrections, renames and merges |
 | `query` | An answer was filed into `analyses/` |
 | `lint` | A health-check pass |
-| `promote` | Notes were written to the global KB |
 | `schema` | `CLAUDE.md`, the commands or the templates changed |
 
 ## Workflows
@@ -170,13 +168,6 @@ When the human answers an open question, corrects a fact or asks for a restructu
 - Strike through the open questions that are now resolved, citing the human as the source ("confirmed by <who>, YYYY-MM-DD").
 - Fix the links and the index.
 - Log it as `refactor`, recording what was resolved and anything still pending.
-
-### Promote (`/promote [topic]`)
-This copies durable, cross-project knowledge (reusable patterns, lessons learned, decisions with general rationale, engagement status changes) into the **global work KB**.
-1. Find candidates in `topics/`, `decisions/`, `analyses/` and `overview.md`.
-2. Draft each candidate as a self-contained note, without client-confidential detail beyond what the global KB already holds: `~/Documents/Projects/.memory/raw/notes/YYYY-MM-DD-{{PROJECT}}-<slug>.md`.
-3. **Show the drafts and get explicit confirmation before writing.** This is the only write you ever make outside this repo.
-4. Log it as `promote`, with the filenames written.
 
 ## Session start
 For a non-trivial request:

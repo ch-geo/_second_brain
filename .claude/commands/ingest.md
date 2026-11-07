@@ -19,6 +19,6 @@ Target: $ARGUMENTS
    - Add new pages to `wiki/index.md` and refresh the source counts.
    - Append `## [YYYY-MM-DD] ingest | <source title>` to `wiki/log.md` with the pages created and updated, plus `Cards added: N` and their titles.
 4. Run `python3 scripts/wiki_lint.py` and fix every error you introduced.
-5. Finish with a short summary: pages created and updated, open questions raised, TODO cards added or deduped, and any "Looks done: <card> per [[source]]" notices. If anything looks cross-project-worthy, suggest `/promote`.
+5. Finish with a short summary: pages created and updated, open questions raised, TODO cards added or deduped, and any "Looks done: <card> per [[source]]" notices.
 
 Never modify anything under `raw/`.
