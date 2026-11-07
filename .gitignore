@@ -17,3 +17,6 @@ raw/assets/recordings/
 
 # Plugin settings backups
 .obsidian/plugins/*/data.json.bak
+
+# Plugin caches
+.obsidian/plugins/advanced-audio-recorder/media-kinds.json

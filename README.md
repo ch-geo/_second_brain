@@ -54,7 +54,7 @@ grep "^## \[" wiki/log.md | tail -5        # recent activity
 
 ## Recording meetings
 
-[Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder) records your microphone together with the computer's own output, meaning the other participants. No virtual audio driver is needed. The recording is transcribed locally with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), straight into the note you started recording from. Nothing leaves your machine. The settings are preconfigured in `.obsidian/plugins/advanced-audio-recorder/data.json`: language auto-detect, transcribe after recording, LLM post-processing, chapters and quick notes off.
+[Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder) records your microphone together with the computer's own output, meaning the other participants. No virtual audio driver is needed. The recording is transcribed locally with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), straight into the note you started recording from. Nothing leaves your machine. The settings are preconfigured in `.obsidian/plugins/advanced-audio-recorder/data.json`: English, transcribe after recording, LLM post-processing, chapters and quick notes off.
 
 | What | Where |
 |---|---|
@@ -78,14 +78,16 @@ grep "^## \[" wiki/log.md | tail -5        # recent activity
 4. **Check the engine paths.** `data.json` presets **Settings > Advanced Audio Recorder > Transcription > Engines > Local whisper.cpp** for macOS with Apple Silicon Homebrew, the same for every user:
    - **whisper.cpp binary path**: `/opt/homebrew/bin/whisper-cli` (Intel Homebrew: `/usr/local/bin/whisper-cli`). It must be absolute: Obsidian does not search your shell `PATH` or expand `~`.
    - **Model path**: `/Users/Shared/whisper.cpp/ggml-large-v3-turbo-q5_0.bin`.
-   - **Extra arguments**: `-l auto`. With Language on auto the plugin passes no language, and `whisper-cli` would then assume English.
+   - **Extra arguments**: empty. Anything here is appended after the plugin's own flags, so a `-l` here would override **Language**.
 
    On Windows or Linux, replace the two paths with your own. The change stays in your copy of `data.json`, so don't commit it.
 5. **macOS only:** allow **Obsidian** under **System Settings > Privacy & Security > Screen & System Audio Recording**, adding it with **+** if it is not listed, then quit and reopen Obsidian. Allow the microphone when asked on the first recording.
 
 System audio (the other participants) is captured on macOS 14.2+ and Windows. On Linux the plugin records the microphone only, unless you select a loopback/monitor input device. If the other participants are missing from a recording, open the plugin's **System info** (in its settings). It says whether system audio can be captured and, if not, why.
 
-Optional: to stop whisper inventing text during long silences, download the [Silero VAD model](https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin) next to the speech model and set Extra arguments to `-l auto --vad --vad-model <absolute path to ggml-silero-v5.1.2.bin>`. This needs a recent whisper.cpp: check that `whisper-cli --help` lists `--vad`.
+Optional: to stop whisper inventing text during long silences, download the [Silero VAD model](https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin) next to the speech model and set Extra arguments to `--vad --vad-model <absolute path to ggml-silero-v5.1.2.bin>`. This needs a recent whisper.cpp: check that `whisper-cli --help` lists `--vad`.
+
+**Language.** Transcription defaults to English (**Settings > Advanced Audio Recorder > Transcription > Language** = `en`). Don't use `auto` with the local engine. whisper.cpp guesses the language once, from the first 30 seconds, and writes the whole transcript in that language. Accented English can come out "translated" into another language that way. For a meeting in another language, open the recording, run **Transcribe audio** and set the language (e.g. `nl`) for that run in the dialog.
 
 ### Use
 1. Create a note in `raw/meetings/` from the Meeting Template and put the cursor where the recording should go.
