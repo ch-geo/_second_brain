@@ -18,7 +18,7 @@ Knowledge compounds instead of being re-derived from raw files on every question
 | `.claude/commands/` | both | `/ingest`, `/query`, `/lint`, `/promote`, `/refactor` |
 | `_templates/` | you | Meeting and daily note templates. `_templates/wiki/` holds the page skeletons Claude uses. |
 | `scripts/` | — | `wiki_lint.py` (health check) and `setup-qmd.sh` (search index) |
-| `Progress Board.md` | you | Kanban board |
+| `Progress Board.md` | you (Claude appends to TODO) | Kanban board. Ingest adds TODO cards here; see [TODOs](#todos). |
 
 ## After cloning
 
@@ -44,6 +44,19 @@ python3 scripts/wiki_lint.py --pending     # what's not ingested yet (minus scri
 python3 scripts/wiki_lint.py               # structural health check
 grep "^## \[" wiki/log.md | tail -5        # recent activity
 ```
+
+## TODOs
+
+`/ingest` pulls your action items out of each source and appends them as cards to the **TODO** lane of `Progress Board.md`. Each card links back to its source page. Claude never moves, ticks or deletes cards, and never touches the other lanes. Drag cards along yourself. If a later source says something is done, Claude only mentions it in the ingest summary.
+
+| Tag | Meaning |
+|---|---|
+| `#todo` | An action assigned to you, or one you volunteered for |
+| `#todo/follow-up` | Someone owes you something: chase them |
+| `#todo/open-question` | A question you're expected to get answered |
+| `#todo/suggested` | Inferred, not stated. Triage it: keep it or delete it |
+
+Due dates (`@{YYYY-MM-DD}`) are set only when the source gives one. `wiki/todos.md` is a Dataview view of the open cards, grouped by source and by type. The full rules are under **TODOs** in `CLAUDE.md`.
 
 ## Obsidian setup (preconfigured)
 - New notes go to `raw/notes/` and attachments to `raw/assets/`.
