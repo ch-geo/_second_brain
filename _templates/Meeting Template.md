@@ -1,6 +1,6 @@
 ---
 kind: meeting
-date: {{date}}
+date: <% tp.date.now("YYYY-MM-DD") %>
 attendees: []
 ---
 # 🗓️ Meeting - {{title}}
@@ -9,7 +9,7 @@ attendees: []
 - 
 
 ## 🗒️ Notes
-- 
+- <% tp.file.cursor() %>
 
 ## ✅ Decisions
 - 

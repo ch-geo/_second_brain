@@ -16,7 +16,7 @@ Knowledge compounds instead of being re-derived from raw files on every question
 | `wiki/` | Claude | `index.md`, `log.md`, `overview.md` plus `sources/`, `phases/`, `topics/`, `entities/`, `decisions/`, `analyses/` |
 | `CLAUDE.md` | both | The schema: conventions and workflows Claude follows. Evolve it as you go. |
 | `.claude/commands/` | both | `/ingest`, `/query`, `/lint`, `/refactor` |
-| `_templates/` | you | Meeting and daily note templates. `_templates/wiki/` holds the page skeletons Claude uses. |
+| `_templates/` | you | Note templates: `New Note` (the Cmd+N router), Meeting, Standup, Note, Resource and Daily. `_templates/wiki/` holds the page skeletons Claude uses. |
 | `scripts/` | — | `wiki_lint.py` (health check) and `setup-qmd.sh` (search index) |
 | `Progress Board.md` | you (Claude appends to Triage/TODO) | Kanban board. Ingest adds TODO cards here; see [TODOs](#todos). |
 
@@ -24,7 +24,8 @@ Knowledge compounds instead of being re-derived from raw files on every question
 
 1. Rename the folder to the project, e.g. `acme-data-platform`.
 2. Run `scripts/setup-qmd.sh` (optionally passing a collection name). It registers `wiki/` with [qmd](https://github.com/tobi/qmd) and fills the `{{PROJECT}}` and `{{QMD_COLLECTION}}` placeholders in `CLAUDE.md` and the commands.
-3. Open the folder as an Obsidian vault. Kanban, Excalidraw, Dataview and Advanced Audio Recorder are vendored, so turn on community plugins if Obsidian asks.
+3. Open the folder as an Obsidian vault. Kanban, Excalidraw, Dataview, Advanced Audio Recorder and Templater are vendored, so turn on community plugins if Obsidian asks.
+   Then turn on **Settings > Templater > Trigger Templater on new file creation**. Templater stores this switch per device (in Obsidian's local storage, not `data.json`), so it can't ship with the vault: repeat it on every machine. Without it, Cmd+N creates a plain `Untitled` note (see [New notes](#new-notes)).
    Optional: set up local meeting recording and transcription (see [Recording meetings](#recording-meetings)).
 4. Ask Claude: *"fill in wiki/overview.md with me"* (goal, client, role, dates, scope).
 
@@ -59,11 +60,27 @@ Hover over a card's source link to see a popup with the details: why it matters,
 
 Due dates (`@{YYYY-MM-DD}`) are set only when the source gives one. `wiki/todos.md` is a Dataview view of the open cards. It starts with a **This week** digest (overdue, due within 7 days, waiting on others, needs triage), then lists cards by source and by type. The full rules are under **TODOs** in `CLAUDE.md`.
 
+## New notes
+
+Press **Cmd+N**, pick **Meeting**, **Standup**, **Note** or **Resource**, and type a title (Standup skips the title). Templater files the note with a date prefix and fills in the matching template:
+
+| Type | Lands in | Template |
+|---|---|---|
+| Meeting | `raw/meetings/YYYY-MM-DD-<title>.md` | `_templates/Meeting Template.md` |
+| Standup | `raw/meetings/YYYY-MM-DD-standup.md` | `_templates/Standup Template.md` |
+| Note | `raw/notes/YYYY-MM-DD-<title>.md` | `_templates/Note Template.md` |
+| Resource | `raw/resources/YYYY-MM-DD-<title>.md` | `_templates/Resource Template.md` |
+| Daily (*Open today's daily note*) | `raw/daily/YYYY-MM-DD.md` | `_templates/Daily Note Template.md` |
+
+How it works: Cmd+N creates an empty note in `raw/notes/`, and Templater's folder template for that folder runs `_templates/New Note.md`. It asks for the type and title (a type with a fixed `title` in `types`, like Standup, skips the prompt), moves the note, and inserts the type's template with `{{title}}` replaced. It only runs on empty new files, so pasted or recorded notes are left alone. Templater's *Automatic jump to cursor* is on, so the cursor lands at `tp.file.cursor()`: under **Notes** for Meeting and Standup (where a recording's transcript goes) and the first bullet for Note and Resource. *Jump to note content after creating note* is also on, so focus moves from the title to the body. Don't put a cursor marker in frontmatter: Live Preview renders it as Properties and the marker is left behind. To add a type, add a line to `types` in `New Note.md` and create its template. The ISO date prefix sorts chronologically and matches the wiki's `YYYY-MM-DD-<slug>` source pages. For a meeting written up on a later day, fix the date in the file name and in `date:`.
+
+Requires the per-device trigger from [After cloning](#after-cloning) step 3. Cancelling the prompts leaves an empty `Untitled` note in `raw/notes/`: delete it.
+
 ## Obsidian setup (preconfigured)
-- New notes go to `raw/notes/` and attachments to `raw/assets/`.
+- New notes go to `raw/notes/` (then routed, see [New notes](#new-notes)), daily notes to `raw/daily/` and attachments to `raw/assets/`.
 - Templates use the `YYYY-MM-DD` date format.
 - The graph view shows `wiki/` only, color-coded by page type.
-- Plugins: Kanban, Excalidraw, Dataview and Advanced Audio Recorder. `overview.md` uses Dataview tables for recent changes and decisions.
+- Plugins: Kanban, Excalidraw, Dataview, Advanced Audio Recorder and Templater. `overview.md` uses Dataview tables for recent changes and decisions.
 - Tip: bind *Download attachments for current file* to a hotkey, so clipped images land in `raw/assets/`.
 
 ## Recording meetings
@@ -104,7 +121,7 @@ Optional: to stop whisper inventing text during long silences, download the [Sil
 **Language.** Transcription defaults to English (**Settings > Advanced Audio Recorder > Transcription > Language** = `en`). Don't use `auto` with the local engine. whisper.cpp guesses the language once, from the first 30 seconds, and writes the whole transcript in that language. Accented English can come out "translated" into another language that way. For a meeting in another language, open the recording, run **Transcribe audio** and set the language (e.g. `nl`) for that run in the dialog.
 
 ### Use
-1. Create a note in `raw/meetings/` from the Meeting Template and put the cursor where the recording should go.
+1. Press Cmd+N and pick **Meeting** (see [New notes](#new-notes)), then put the cursor where the recording should go.
 2. Join the call and press the plugin's mic icon (or **Start/stop recording**). Press it again when the call ends.
 3. The audio embed and then the transcript are inserted into that note. Fill in the attendees and run `/ingest pending`.
 
