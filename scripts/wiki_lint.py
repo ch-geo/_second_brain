@@ -5,9 +5,12 @@ Usage:
   python3 scripts/wiki_lint.py                 # full check, exit 1 on errors
   python3 scripts/wiki_lint.py --pending       # list raw files not yet ingested
   python3 scripts/wiki_lint.py --stale-days 60 # tune the staleness threshold
+  python3 scripts/wiki_lint.py --style         # add writing-style warnings
 
 Errors (exit 1): broken links (wiki and Progress Board cards), index drift, missing/invalid frontmatter.
 Warnings (exit 0): orphan pages, stale pages, pending raw files.
+Style warnings (--style, exit 0): sentences over 25 words, vague words in sentences with no number.
+Quotes, tables, headings and code are not checked.
 Raw files listed in scripts/ingest-skip.txt are never pending.
 """
 import argparse
@@ -28,6 +31,13 @@ LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#]+)#\^([\w-]+)")
 CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+MAX_WORDS = 25  # ASD-STE100 limit for descriptions (procedures: 20)
+VAGUE_RE = re.compile(
+    r"\b(significantly|substantially|considerably|greatly|drastically|dramatically|hugely|massively"
+    r"|various|numerous|a lot|lots of|very|improved|enhanced|optimi[sz]ed|robust|seamless(?:ly)?)\b",
+    re.I,
+)
+SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\[`*\"(])")
 
 
 def parse_frontmatter(text):
@@ -167,10 +177,50 @@ def lint(pages, stale_days):
     return errors, warnings
 
 
+def prose_lines(text):
+    """Yield (line number, plain text) for prose lines: no frontmatter, code, quotes, tables or headings."""
+    in_fm = text.startswith("---\n")
+    in_code = False
+    for n, line in enumerate(text.splitlines(), 1):
+        if in_fm:
+            in_fm = not (n > 1 and line == "---")
+            continue
+        if line.lstrip().startswith("```"):
+            in_code = not in_code
+            continue
+        s = line.strip()
+        if in_code or not s or s.startswith(("#", ">", "|", "<", "%%")) or "**Quote:**" in s:
+            continue
+        s = re.sub(r"^(?:[-*+]|\d+\.)\s+(?:\[.\]\s+)?", "", s)
+        s = re.sub(r"\[\[(?:[^\]|]+\|)?([^\]]+)\]\]", r"\1", s)  # [[page|alias]] -> alias
+        s = re.sub(r"`[^`]*`|\^[\w-]+$|@\{[^}]*\}", "", s).strip()
+        if s:
+            yield n, s
+
+
+def style(pages):
+    """Writing-style warnings (see CLAUDE.md > Writing style)."""
+    warnings = []
+    for name, p in pages.items():
+        if name in SPECIAL:
+            continue
+        rel = p["path"].relative_to(ROOT).as_posix()
+        for n, line in prose_lines(p["text"]):
+            for sentence in SENTENCE_RE.split(line):
+                words = len(sentence.split())
+                if words > MAX_WORDS:
+                    warnings.append(f"{rel}:{n}: sentence has {words} words (max {MAX_WORDS})")
+                vague = VAGUE_RE.search(sentence)
+                if vague and not re.search(r"\d", sentence):
+                    warnings.append(f"{rel}:{n}: vague word '{vague.group(0)}' with no number")
+    return warnings
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pending", action="store_true", help="only list raw files not yet ingested")
     ap.add_argument("--stale-days", type=int, default=90)
+    ap.add_argument("--style", action="store_true", help="also warn on long sentences and vague words")
     args = ap.parse_args()
 
     pages = load_pages()
@@ -181,6 +231,8 @@ def main():
 
     errors, warnings = lint(pages, args.stale_days)
     warnings += [f"{f}: not ingested yet" for f in queue]
+    if args.style:
+        warnings += [f"style   {w}" for w in style(pages)]
     for e in errors:
         print(f"ERROR   {e}")
     for w in warnings:

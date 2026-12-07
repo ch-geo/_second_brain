@@ -9,11 +9,13 @@ date:
 ---
 # {{title}}
 
-## Context
-- 
-
 ## Decision
 - 
+
+## Context
+- **Situation:** 
+- **Complication:** 
+- **Question:** 
 
 ## Alternatives considered
 - 
