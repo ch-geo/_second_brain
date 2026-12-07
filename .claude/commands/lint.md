@@ -4,7 +4,7 @@ argument-hint: [--stale-days N]
 ---
 Run a wiki health check, following the **Lint** workflow in `CLAUDE.md`.
 
-1. Run `python3 scripts/wiki_lint.py $ARGUMENTS`.
+1. Run `python3 scripts/wiki_lint.py --style $ARGUMENTS`.
 2. Fix the mechanical errors directly: broken links, index drift, frontmatter. Add links to orphan pages from the pages they belong with.
 3. Do a semantic pass over the wiki. Look for:
    - contradictions between pages
@@ -14,5 +14,6 @@ Run a wiki health check, following the **Lint** workflow in `CLAUDE.md`.
    - open questions that a later source already answers
    - stale pages
    - gaps a web search could fill
+   - **Writing style** breaks (see `CLAUDE.md`): pages that don't open with their main point, outcomes without numbers, synonyms for an existing page name. Treat the `--style` warnings as candidates, not verdicts; rewrite in place only where the meaning stays the same.
 4. Report two lists: **Fixed** and **Proposed**, the latter needing my call. Then add 3–5 suggested next questions or sources to look for.
 5. Append `## [YYYY-MM-DD] lint | <one-line summary>` to `wiki/log.md`.

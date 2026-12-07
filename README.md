@@ -42,6 +42,7 @@ Useful commands:
 ```bash
 python3 scripts/wiki_lint.py --pending     # what's not ingested yet (minus scripts/ingest-skip.txt)
 python3 scripts/wiki_lint.py               # structural health check
+python3 scripts/wiki_lint.py --style       # plus writing-style warnings (long sentences, vague words)
 grep "^## \[" wiki/log.md | tail -5        # recent activity
 ```
 

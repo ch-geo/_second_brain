@@ -40,3 +40,10 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 ## [2026-11-07] schema | Remove global work KB and /promote
 - Removed `/promote` (`.claude/commands/promote.md`), the Promote workflow, the `promote` log op and the global KB pointer from CLAUDE.md
 - Dropped the `/promote` suggestion from `/ingest` and the README rows
+
+## [2026-12-07] schema | Writing style: Minto Pyramid + ASD-STE100
+- Added `## Writing style` to CLAUDE.md. Minto sets the structure: answer first, SCQ context, pyramid grouping, logical order, numbers in outcomes. ASD-STE100 governs sentences: ≤20/25 words, active voice, one term per meaning, specific words. Quotes and `raw/` are exempt.
+- Templates: `decision.md` puts Decision before Context (now Situation / Complication / Question); `phase.md` gains `## Outcome` at the top; `source.md` Summary leads with the main point.
+- `wiki_lint.py --style` warns on sentences over 25 words and on vague words in sentences with no number. `/lint` runs it; `/ingest` and `/refactor` apply the style to pages they touch.
+- Existing pages are not rewritten; they adopt the style as they are edited.
+- Changed: CLAUDE.md, .claude/commands/{ingest,lint,refactor}.md, _templates/wiki/{decision,phase,source}.md, scripts/wiki_lint.py, README.md

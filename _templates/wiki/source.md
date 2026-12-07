@@ -11,7 +11,7 @@ tags: []
 **Kind:** meeting | doc | article | note | export · **Date:** YYYY-MM-DD · **Author/attendees:** 
 
 ## Summary
-2–5 sentences: what this source is and why it matters.
+2–5 sentences. Lead with the main point, then why it matters.
 
 ## Key points
 - 

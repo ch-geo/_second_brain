@@ -10,6 +10,9 @@ end:
 ---
 # {{title}}
 
+## Outcome
+- 
+
 ## Goal
 - 
 

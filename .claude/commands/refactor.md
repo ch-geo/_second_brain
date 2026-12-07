@@ -19,6 +19,7 @@ Input: $ARGUMENTS
    - **Merge:** fold the content into the surviving page, take the union of their `sources:`, repoint all links and delete the absorbed page.
    - **Split:** create the new pages from `_templates/wiki/`, move the content across and update the links.
    - Bump `updated:` on every touched page.
+   - Apply **Writing style** from `CLAUDE.md` to the text you write or rewrite.
    - Update `wiki/overview.md` if the big picture changed.
 5. Update `wiki/index.md` (entries, one-liners, source counts).
 6. Run `python3 scripts/wiki_lint.py` and fix every error you introduced.

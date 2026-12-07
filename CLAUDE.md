@@ -65,7 +65,30 @@ Page skeletons for each type live in `_templates/wiki/`. Copy the matching one w
 - **Uncertainty**: anything unconfirmed goes under `## Open questions` on the relevant page. Resolve these (strike through or remove, and cite the source) on later ingests.
 - **`updated:`**: bump it on every substantive edit.
 - **No secrets**: never write credentials, tokens, connection strings or personal data that isn't needed. If a raw source contains them, summarize around them.
-- Write tersely. Facts, decisions and reasons. No filler.
+- Write tersely. Facts, decisions and reasons. No filler. Follow **Writing style** below.
+
+## Writing style
+
+Two frameworks apply to every page you write. Minto's Pyramid Principle sets the structure and ASD-STE100 Simplified Technical English governs the sentences.
+
+**Structure (Minto Pyramid)**
+- **Answer first.** Open every page and section with its main point: what it says, decides or concludes. Then give the support.
+- **SCQ for context.** Give context as Situation, then Complication, then the implied Question. The Answer comes first, as above. Use it on decision pages and analyses.
+- **Pyramid grouping.** A parent bullet summarises its children. Sibling bullets don't overlap and together cover the parent.
+- **Logical order.** Order siblings by time, by structure (e.g. architecture layers) or by importance.
+- **Numbers in outcomes.** Consequences, Deliverables, Outcome and results carry a number. If the source gives none, add an open question instead of a vague claim.
+
+**Sentences (ASD-STE100)**
+- **Length.** One idea per sentence. At most 20 words in procedures and 25 in descriptions.
+- **Paragraphs.** At most 6 sentences, starting with the topic sentence.
+- **Voice.** Active, naming who does the action ("Ravi moved the job to BigQuery", not "the job was moved").
+- **Procedures.** Imperative commands, one action per step.
+- **Terms.** One word per meaning, used the same way everywhere. A wiki page name is the term for its concept: link it, don't use a synonym.
+- **Grammar.** Simple tenses and articles included. Avoid unclear -ing forms, phrasal verbs, and strings of more than three nouns.
+- **Word choice.** Specific, not vague. Write "40 min → 6 min", not "significantly improved".
+- **Exempt.** Quotes (`> …`, `**Quote:**`) and anything in `raw/` keep their original wording.
+
+`python3 scripts/wiki_lint.py --style` flags long sentences and vague words as warnings.
 
 ## index.md format
 
@@ -103,7 +126,7 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
 2. Read the source in full (text first, then images that matter).
 3. Give the human **3–5 key takeaways**, the pages you plan to create or update and the TODO cards you'll add. Wait for their steer, unless they asked for batch mode.
 4. Write `wiki/sources/<date>-<slug>.md`.
-5. Create or update every affected entity, topic, phase and decision page. A single source often touches 5–15 pages. Flag contradictions and update open questions.
+5. Create or update every affected entity, topic, phase and decision page. A single source often touches 5–15 pages. Flag contradictions and update open questions. Apply **Writing style** to every page you write or touch.
 6. Extract TODOs (see **TODOs** below): write a details block for each one under the source page's `## Decisions & actions`, then append a card linking to it on the board (`#suggested` cards go to `## Triage`, the rest to `## TODO`). Do this automatically; no steer is needed.
 7. Update `overview.md` if the big picture changed (status, scope, timeline, risks).
 8. Update `index.md` and append to `log.md`, including the cards added.
@@ -159,6 +182,7 @@ Add a card only for concrete, still-open work: a verb, a deliverable and a clear
    - missing cross-links
    - open questions that a later source already answers
    - gaps a web search could fill
+   - **Writing style** breaks: pages that don't open with their main point, outcomes without numbers, synonyms for an existing page name, and the `--style` warnings
 3. Fix the mechanical issues directly. Propose the rest as a list and suggest the next questions and sources.
 4. Log it as `lint`.
 
