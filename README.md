@@ -81,7 +81,7 @@ Requires the per-device trigger from [After cloning](#after-cloning) step 3. Can
 - Templates use the `YYYY-MM-DD` date format.
 - The graph view shows `wiki/` only, color-coded by page type.
 - Plugins: Kanban, Excalidraw, Dataview, Advanced Audio Recorder, Templater, Smart Connections and Smart Lookup. `overview.md` uses Dataview tables for recent changes and decisions.
-- Semantic search: [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) shows notes related to the open one, and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian) finds notes by meaning from a natural-language query. Both use a local embedding model (`TaylorAI/bge-micro-v2`). The model downloads once from Hugging Face; after that, no note content leaves your machine. The index lives in `.smart-env/`, which is git-ignored and rebuilt on each machine on first open.
+- Semantic search: [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) shows notes related to the open one, and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian) finds notes by meaning from a natural-language query. Both use a local embedding model (`TaylorAI/bge-micro-v2`). The model downloads once from Hugging Face; after that, no note content leaves your machine. The index lives in `.smart-env/`, which is git-ignored and rebuilt on each machine on first open. The settings file `.smart-env/smart_env.json` is tracked; it excludes `_templates/` from the index. Don't add an API-based model or chat key in the plugin settings: the key would land in that tracked file.
 - Tip: bind *Download attachments for current file* to a hotkey, so clipped images land in `raw/assets/`.
 
 ## Recording meetings
