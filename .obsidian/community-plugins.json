@@ -3,5 +3,7 @@
   "obsidian-excalidraw-plugin",
   "dataview",
   "advanced-audio-recorder",
-  "templater-obsidian"
+  "templater-obsidian",
+  "smart-connections",
+  "smart-lookup"
 ]

@@ -20,3 +20,10 @@ raw/assets/recordings/
 
 # Plugin caches
 .obsidian/plugins/advanced-audio-recorder/media-kinds.json
+
+# Smart Connections / Smart Lookup: embedding index, rebuilt per machine.
+# smart_env.json (settings, e.g. folder exclusions) is tracked. Keep API keys out of it.
+.smart-env/*
+!.smart-env/smart_env.json
+.obsidian/plugins/smart-connections/data.json
+.obsidian/plugins/smart-lookup/data.json
