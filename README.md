@@ -24,7 +24,7 @@ Knowledge compounds instead of being re-derived from raw files on every question
 
 1. Rename the folder to the project, e.g. `acme-data-platform`.
 2. Run `scripts/setup-qmd.sh` (optionally passing a collection name). It registers `wiki/` with [qmd](https://github.com/tobi/qmd) and fills the `{{PROJECT}}` and `{{QMD_COLLECTION}}` placeholders in `CLAUDE.md` and the commands.
-3. Open the folder as an Obsidian vault. Kanban, Excalidraw, Dataview, Advanced Audio Recorder and Templater are vendored, so turn on community plugins if Obsidian asks.
+3. Open the folder as an Obsidian vault. Kanban, Excalidraw, Dataview, Advanced Audio Recorder, Templater, Smart Connections and Smart Lookup are vendored, so turn on community plugins if Obsidian asks.
    Then turn on **Settings > Templater > Trigger Templater on new file creation**. Templater stores this switch per device (in Obsidian's local storage, not `data.json`), so it can't ship with the vault: repeat it on every machine. Without it, Cmd+N creates a plain `Untitled` note (see [New notes](#new-notes)).
    Optional: set up local meeting recording and transcription (see [Recording meetings](#recording-meetings)).
 4. Ask Claude: *"fill in wiki/overview.md with me"* (goal, client, role, dates, scope).
@@ -80,7 +80,8 @@ Requires the per-device trigger from [After cloning](#after-cloning) step 3. Can
 - New notes go to `raw/notes/` (then routed, see [New notes](#new-notes)), daily notes to `raw/daily/` and attachments to `raw/assets/`.
 - Templates use the `YYYY-MM-DD` date format.
 - The graph view shows `wiki/` only, color-coded by page type.
-- Plugins: Kanban, Excalidraw, Dataview, Advanced Audio Recorder and Templater. `overview.md` uses Dataview tables for recent changes and decisions.
+- Plugins: Kanban, Excalidraw, Dataview, Advanced Audio Recorder, Templater, Smart Connections and Smart Lookup. `overview.md` uses Dataview tables for recent changes and decisions.
+- Semantic search: [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) shows notes related to the open one, and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian) finds notes by meaning from a natural-language query. Both use a local embedding model (`TaylorAI/bge-micro-v2`). The model downloads once from Hugging Face; after that, no note content leaves your machine. The index lives in `.smart-env/`, which is git-ignored and rebuilt on each machine on first open.
 - Tip: bind *Download attachments for current file* to a hotkey, so clipped images land in `raw/assets/`.
 
 ## Recording meetings
