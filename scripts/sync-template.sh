@@ -13,13 +13,14 @@
 #   4. You review the changes with `git diff --staged`, and then commit them.
 #
 # Schema paths: CLAUDE.md, .claude/commands, .claude/hooks, .claude/settings.json, _templates/wiki, scripts,
-#   tests, .githooks, .github.
+#   tests, .githooks, .github, .obsidian/core-plugins.json, .obsidian/backlink.json.
+#   The sync overwrites a core plugin that you turned on or off in your own vault.
 # .gitignore: the script adds the template lines that your .gitignore does not have. It never removes a line.
 # The script never touches .claude/project.md, wiki/, raw/, "Progress Board.md" or scripts/ingest-skip.txt.
 # It does not delete files: a file that the template removed stays in your repo.
 set -euo pipefail
 
-SCHEMA_PATHS="CLAUDE.md .claude/commands .claude/hooks .claude/settings.json _templates/wiki scripts tests .githooks .github"
+SCHEMA_PATHS="CLAUDE.md .claude/commands .claude/hooks .claude/settings.json _templates/wiki scripts tests .githooks .github .obsidian/core-plugins.json .obsidian/backlink.json"
 DRY=0
 BRANCH=main
 while [ $# -gt 0 ]; do
@@ -116,4 +117,6 @@ echo "Done. Git staged the template versions of the schema paths. Nothing is com
 echo "Next:"
 echo "  1. Review the changes: git diff --staged"
 echo "  2. Undo a file that you want to keep as it was: git restore --staged --worktree --source=HEAD -- <file>"
-echo "  3. Commit: git commit -m \"Sync the schema from the template\""
+echo "  3. Run python3 scripts/wiki_lint.py. New lint rules can fail on existing pages (for example a missing aliases:)."
+echo "     Run /lint in Claude Code to fix them. The pre-commit hook blocks a commit with lint errors."
+echo "  4. Commit: git commit -m \"Sync the schema from the template\""

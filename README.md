@@ -85,9 +85,9 @@ Do these steps once for each new project.
 
 | Synced (schema) | Merged | Never synced (your project) |
 |---|---|---|
-| `CLAUDE.md`, `.claude/commands/`, `.claude/hooks/`, `.claude/settings.json`, `_templates/wiki/`, `scripts/`, `tests/`, `.githooks/`, `.github/` | `.gitignore`: the script adds the template lines that your file does not have. It keeps your own lines. | `.claude/project.md`, `wiki/`, `raw/`, `Progress Board.md`, `scripts/ingest-skip.txt`, the note templates in `_templates/` |
+| `CLAUDE.md`, `.claude/commands/`, `.claude/hooks/`, `.claude/settings.json`, `_templates/wiki/`, `scripts/`, `tests/`, `.githooks/`, `.github/`, `.obsidian/core-plugins.json`, `.obsidian/backlink.json` | `.gitignore`: the script adds the template lines that your file does not have. It keeps your own lines. | `.claude/project.md`, `wiki/`, `raw/`, `Progress Board.md`, `scripts/ingest-skip.txt`, the note templates in `_templates/` |
 
-The script stops if a schema path has uncommitted changes. It does not delete files that the template removed. Delete them yourself after you read the diffstat. If you changed `CLAUDE.md` or `.claude/settings.json` for your project, merge your changes again after the sync. Put personal permissions in `.claude/settings.local.json`, which the sync never touches.
+The script stops if a schema path has uncommitted changes. It does not delete files that the template removed. Delete them yourself after you read the diffstat. The sync resets the core plugins that you turned on or off in Obsidian. New lint rules can fail on existing pages: run `/lint` before you commit. If you changed `CLAUDE.md` or `.claude/settings.json` for your project, merge your changes again after the sync. Put personal permissions in `.claude/settings.local.json`, which the sync never touches.
 
 ## Daily use
 
@@ -222,6 +222,9 @@ The vault includes these settings. You do not have to change them.
 - **Folders.** New notes go to `raw/notes/`, and the router then moves them (see [New notes](#new-notes)). Daily notes go to `raw/daily/`, and attachments go to `raw/assets/`. Excalidraw keeps drawings, its template and its scripts in `raw/assets/excalidraw/`.
 - **Dates.** Templates use the `YYYY-MM-DD` date format.
 - **Graph view.** The graph shows only `wiki/`, with one color for each page type.
+- **Properties and backlinks.** The Properties core plugin is on. Each note shows its backlinks at the bottom, so an entity page lists every page that links to it.
+- **Aliases.** Each wiki page has plain names in `aliases:`. Quick Switcher (Cmd/Ctrl+O) finds a page by these names.
+- **Local graph (one-time step).** Obsidian keeps the sidebar layout in `.obsidian/workspace.json`, which Git ignores. Open the command palette and run *Graph view: Open local graph*. Drag the tab into the right sidebar and set the depth to 1.
 - **Plugins.** The vault includes [Kanban](https://github.com/community-archive/obsidian-kanban), [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin), [Dataview](https://github.com/blacksmithgu/obsidian-dataview), [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder), [Templater](https://github.com/SilentVoid13/Templater), [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian). `overview.md` uses Dataview tables to show recent changes and decisions.
 - **Semantic search.** Smart Connections shows the notes that are related to the open note. Smart Lookup finds notes that match the meaning of a question. Both plugins use a local embedding model (`TaylorAI/bge-micro-v2`). Obsidian downloads the model once from Hugging Face. After that, no note content leaves your computer.
 - **Search index.** The index is in `.smart-env/`. Git ignores this folder, and each computer builds its own index when it first opens the vault. Git tracks the settings file `.smart-env/smart_env.json`, which excludes `_templates/` from the index.

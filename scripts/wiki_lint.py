@@ -15,7 +15,8 @@ Usage:
 Errors (exit 1): broken links and missing attachments (wiki and Progress Board cards), index drift,
   missing '(N sources)' on index lines, missing/invalid frontmatter (dates, status values, superseded_by,
   sources: links to non-source pages, raw_hash length), duplicate ^todo- IDs, Triage/TODO cards whose
-  block does not exist, files that are not valid UTF-8.
+  block does not exist, files that are not valid UTF-8, missing or empty 'aliases:', an alias with
+  | # [ ] or ^, an alias that matches another page's file name or alias (case does not matter).
 Warnings (exit 0): orphan pages (links from index, log and todos do not count), stale pages, pending or
   changed raw files, no raw_hash, case mismatches, wrong '(N sources)' count, index section order,
   #todo blocks without a card, cards in the wrong lane, file names that are not kebab-case,
@@ -27,6 +28,7 @@ Raw files listed in scripts/ingest-skip.txt are never pending.
 A raw file is pending as "(changed)" when its hash differs from the raw_hash on its source page.
 """
 import argparse
+import csv
 import datetime as dt
 import hashlib
 import os
@@ -83,6 +85,7 @@ VAGUE_RE = re.compile(
     r"|various|numerous|a lot|lots of|very|improved|enhanced|optimi[sz]ed|robust|seamless(?:ly)?)\b",
     re.I,
 )
+ALIAS_BAD_RE = re.compile(r"[|#\[\]^]")  # These characters break [[links]].
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\[`*\"(])")
 
 
@@ -281,6 +284,47 @@ def source_links(fm):
     return [t.strip() for t in LINK_RE.findall(fm.get("sources", ""))]
 
 
+def yaml_list(value):
+    """Return the items of a frontmatter list: inline [a, "b, c"] or block '- a' lines. Drop a trailing # comment."""
+    value = (value or "").strip()
+    if not value:
+        return []
+    if value.startswith("["):
+        inner = value[1:value.rfind("]")] if "]" in value else value[1:]
+        rows = list(csv.reader([inner], skipinitialspace=True, quotechar='"'))
+        items = rows[0] if rows else []
+    else:
+        items = [line.strip().removeprefix("- ") for line in value.splitlines() if line.strip().startswith("- ")]
+        if not items:  # A scalar: aliases: Plukon
+            items = [re.sub(r"\s+#.*$", "", value)]
+    return [unquote(i.strip()) for i in items if i.strip()]
+
+
+def check_aliases(pages, errors):
+    """Each content page needs 1+ aliases. An alias must not name another page (file name or alias)."""
+    owners = {}  # casefolded name -> page stems that claim it
+    for name in pages:
+        owners.setdefault(name.casefold(), []).append(name)
+    claims = []
+    for name, p in pages.items():
+        if name in SPECIAL or p["error"] or p["fm"] is None:
+            continue
+        where = p["path"].relative_to(ROOT).as_posix()
+        aliases = yaml_list(p["fm"].get("aliases"))
+        if not aliases:
+            errors.append(f"{where}: frontmatter missing 'aliases' (give the page's plain name)")
+        for alias in dict.fromkeys(aliases):
+            if ALIAS_BAD_RE.search(alias):
+                errors.append(f"{where}: alias '{alias}' has a character that breaks links (| # [ ] ^)")
+            elif alias.casefold() != name.casefold():
+                claims.append((alias, name, where))
+                owners.setdefault(alias.casefold(), []).append(name)
+    for alias, name, where in claims:
+        others = sorted({o for o in owners[alias.casefold()] if o != name})
+        if others:
+            errors.append(f"{where}: alias '{alias}' also names {', '.join(others)}")
+
+
 def check_index(pages, errors, warnings):
     """Check the section order of index.md and the '(N sources)' count on each line."""
     index = pages.get("index")
@@ -386,6 +430,7 @@ def lint(pages, stale_days):
     check_board(pages, errors, warnings)
     check_index(pages, errors, warnings)
     check_series(pages, errors, warnings)
+    check_aliases(pages, errors)
 
     index = pages.get("index")
     indexed = {t.lower() for t in index["links"]} if index else set()
