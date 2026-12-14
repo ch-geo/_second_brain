@@ -81,6 +81,7 @@ python3 scripts/wiki_lint.py --pending     # raw files not ingested, or (changed
 python3 scripts/wiki_lint.py               # structural health check
 python3 scripts/wiki_lint.py --style       # health check plus writing-style warnings
 python3 scripts/wiki_lint.py --root <dir>  # check a wiki repo in another folder
+python3 scripts/wiki_lint.py --hash <path>  # raw_hash value for a source page (ingest writes it)
 grep "^## \[" wiki/log.md | tail -5        # 5 most recent log entries
 ```
 
