@@ -58,6 +58,20 @@ def parse_frontmatter(text):
     return fm
 
 
+def parse_date(fm, key, where, errors):
+    """Return the date in fm[key], or None. Record an error for a value that is not a real date."""
+    value = fm.get(key, "")
+    if not value:
+        return None
+    if DATE_RE.match(value):
+        try:
+            return dt.date.fromisoformat(value)
+        except ValueError:  # For example 2026-13-45: the shape is correct, the date does not exist.
+            pass
+    errors.append(f"{where}: '{key}' is not a valid YYYY-MM-DD date: {value!r}")
+    return None
+
+
 def raw_paths(value):
     """Extract raw/... paths from a frontmatter `raw:` value (scalar, inline or block list)."""
     items = []
@@ -166,11 +180,12 @@ def lint(pages, stale_days):
         for raw in raw_paths(fm.get("raw")):
             if not (ROOT / raw).exists():
                 errors.append(f"{rel(p)}: raw file not found: {raw}")
-        updated = fm.get("updated", "")
-        if updated and not DATE_RE.match(updated):
-            errors.append(f"{rel(p)}: 'updated' is not YYYY-MM-DD: {updated!r}")
-        elif updated and (today - dt.date.fromisoformat(updated)).days > stale_days:
+        created = parse_date(fm, "created", rel(p), errors)
+        updated = parse_date(fm, "updated", rel(p), errors)
+        if updated and (today - updated).days > stale_days:
             warnings.append(f"{rel(p)}: stale (updated {updated})")
+        if created and updated and updated < created:
+            warnings.append(f"{rel(p)}: 'updated' ({updated}) is earlier than 'created' ({created})")
 
     for target in sorted(indexed - pages.keys()):
         errors.append(f"wiki/index.md: entry [[{target}]] has no page")
