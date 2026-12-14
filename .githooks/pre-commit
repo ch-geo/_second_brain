@@ -1,0 +1,15 @@
+#!/bin/sh
+# Git pre-commit hook. Enable it once per clone: git config core.hooksPath .githooks
+# It blocks the commit when a staged file holds a secret value (scripts/check_secrets.py).
+# To skip it for one commit, run: git commit --no-verify
+set -eu
+
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT"
+
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "pre-commit: python3 not found. Install Python 3.9 or newer." >&2
+  exit 1
+fi
+
+python3 scripts/check_secrets.py --staged
