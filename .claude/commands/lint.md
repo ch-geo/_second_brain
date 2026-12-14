@@ -2,7 +2,7 @@
 description: Health-check the wiki (structure + semantics)
 argument-hint: [--stale-days N]
 ---
-Run a wiki health check, following the **Lint** workflow in `CLAUDE.md`.
+Run a wiki health check. Follow the conventions in `CLAUDE.md` and the steps below.
 
 1. Run `python3 scripts/wiki_lint.py --style $ARGUMENTS`.
 2. Fix the mechanical errors directly: broken links, index drift, frontmatter. Add links to orphan pages from the pages they belong with.

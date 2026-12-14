@@ -94,3 +94,10 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Recorded meetings have transcripts without speaker labels, so the owner of an action can be unclear. Ingest now lists those actions in the takeaways step and asks the human who owns each one. It adds their cards only after the answer and does not default to `#suggested`.
 - Batch mode holds these cards and asks at the end of the batch.
 - Changed: CLAUDE.md (Ingest step 3, TODOs), .claude/commands/ingest.md
+
+## [2026-12-14] schema | Shorten CLAUDE.md; command files hold the steps
+- CLAUDE.md: 16,477 → 7,794 bytes. It keeps the layers, page conventions, frontmatter spec, writing style, the index and log formats, a TODOs summary, one pointer line per command and session start.
+- Moved to `.claude/commands/ingest.md`: the full TODOs rules (owner, tags, never-a-card list, details block, card, dedupe, board rules, "Looks done"), the re-ingest steps, "a source touches 5–15 pages" and "extract TODOs without a steer".
+- Removed from CLAUDE.md: the Ingest, Query, Lint and Refactor step lists. Each command file already held them.
+- Fixed the pointers to the moved sections in the commands, README.md (TODOs) and wiki/todos.md.
+- Changed: CLAUDE.md, .claude/commands/{ingest,query,lint,refactor}.md, README.md, wiki/todos.md

@@ -1,6 +1,6 @@
 # TODOs
 
-Live view of the open cards on [[Progress Board]], which is maintained by `/ingest` (see **TODOs** in `CLAUDE.md`). To close a card, drag it to Done on the board. The card then drops off this page. Don't edit this page.
+Live view of the open cards on [[Progress Board]], which `/ingest` maintains (see **TODOs** in `.claude/commands/ingest.md`). To close a card, drag it to Done on the board. The card then drops off this page. Don't edit this page.
 
 ## This week
 Kanban stores dates as `@{YYYY-MM-DD}` in the card text, so these queries pull the date out with a regex.

@@ -2,7 +2,7 @@
 description: Apply answers, corrections or restructures to the wiki without a new source
 argument-hint: <answers | correction | rename/merge/split request>
 ---
-Update the project wiki without a new raw source, following the **Refactor** workflow in `CLAUDE.md`.
+Update the project wiki without a new raw source. Follow the conventions in `CLAUDE.md` and the steps below.
 
 Input: $ARGUMENTS
 
@@ -14,7 +14,7 @@ Input: $ARGUMENTS
 2. Find every affected page: read `wiki/index.md`, then `grep -rl "<term>" wiki/` (or `qmd query`) for each fact, name or page involved.
 3. Show me the plan: each change per page, with resolved questions marked as resolved, still-open ones marked as still open, and new contradictions flagged. Then **stop and wait for my go**, unless the change is a single, unambiguous fact.
 4. Apply it:
-   - **Answers and corrections:** update the claim on every page that states it. Strike through each resolved open question and append "confirmed by <who>, YYYY-MM-DD" (me, or whoever I say confirmed it). Cite the updated claim inline the same way: `(confirmed by <who>, YYYY-MM-DD)`. This citation satisfies the traceability rule, so no source page is needed. Where a correction overturns something a source said, add a `> [!warning] Contradiction` callout.
+   - **Answers and corrections:** update the claim on every page that states it. Resolve each open question that the answer settles. Strike through each resolved open question and append "confirmed by <who>, YYYY-MM-DD" (me, or whoever I say confirmed it). Cite the updated claim inline the same way: `(confirmed by <who>, YYYY-MM-DD)`. This citation satisfies the traceability rule, so no source page is needed. Where a correction overturns something a source said, add a `> [!warning] Contradiction` callout.
    - **Rename:** `git mv` the page, then rewrite every `[[old-name]]` link across `wiki/` to the new name.
    - **Merge:** fold the content into the surviving page, take the union of their `sources:`, repoint all links and delete the absorbed page. For a source page, move its `^todo-` details blocks to the surviving page with their IDs. If an ID clashes with one on the surviving page, give the moved block a new ID.
    - **Board links (rename or merge of a source page only):** in `Progress Board.md`, rewrite each `[[wiki/sources/<old>#^todo-…|…]]` target to the new page. Do this in every lane. Change only the page path, plus the anchor if the merge gave the block a new ID. Keep the label, and change nothing else on the card. This is the only edit to existing cards that you may make.
