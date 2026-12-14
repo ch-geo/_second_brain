@@ -3,8 +3,9 @@ type: entity
 created: {{date}}
 updated: {{date}}
 sources: []
-tags: []          # one of: person, team, org, system, tool, repo
+tags: []         # namespaced, from .claude/tags.md: client/, tech/, theme/, process/
 aliases: []      # 1+ plain names for Quick Switcher, unique across the wiki
+kind:            # person | team | org | client | system | tool | repo
 status: active    # active | inactive
 ---
 # {{title}}

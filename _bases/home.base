@@ -78,3 +78,43 @@ views:
     sort:
       - property: start
         direction: ASC
+  - type: table
+    name: Engagements
+    filters:
+      and:
+        - 'kind == "client"'
+    order:
+      - file.name
+      - aliases
+      - status
+      - tags
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+  - type: table
+    name: Patterns
+    filters:
+      and:
+        - 'kind == "pattern"'
+    order:
+      - file.name
+      - aliases
+      - tags
+      - updated
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Lessons
+    filters:
+      and:
+        - 'kind == "lesson"'
+    order:
+      - file.name
+      - aliases
+      - tags
+      - updated
+    sort:
+      - property: updated
+        direction: DESC

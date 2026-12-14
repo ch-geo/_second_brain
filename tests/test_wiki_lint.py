@@ -17,6 +17,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 LINTER = REPO / "scripts" / "wiki_lint.py"
 TODAY = dt.date.today().isoformat()
+TAGS = "# Tags\n\n## client\n\n## tech\n{tech}\n## theme\n\n## process\n"
+RELATED = "\n## Related\n```base\nviews:\n  - type: table\n    name: Related\n```\n"
 ALIAS_IDS = itertools.count(1)  # Default aliases must be unique across a fixture wiki.
 
 INDEX = """# Index
@@ -81,6 +83,7 @@ class Wiki:
             (self.root / "raw" / folder).mkdir(parents=True)
         (self.root / "scripts").mkdir()
         self.write("wiki/log.md", "# Log\n")
+        self.write(".claude/tags.md", TAGS.format(tech=""))
         self.write("wiki/todos.md", "# TODOs\n\nView of [[Progress Board]].\n")
         self.write("wiki/overview.md", self.frontmatter("overview", status="active") + "# Overview\n")
 
@@ -99,6 +102,7 @@ class Wiki:
         lines.append("sources: [" + ", ".join(f'"[[{s}]]"' for s in sources) + "]")
         lines.append("tags: []")
         extra.setdefault("aliases", f'["Page {next(ALIAS_IDS)}"]')  # aliases=None leaves it out.
+        extra.setdefault("kind", {"entity": "system", "topic": "concept"}.get(type_))  # kind=None leaves it out.
         lines += [f"{k}: {v}" for k, v in extra.items() if v is not None]
         return "---\n" + "\n".join(lines) + "\n---\n"
 
@@ -121,7 +125,7 @@ class Wiki:
         if index:
             self.index["sources"].append(f"- [[{name}]] — summary (meeting; Dec 2026)")
 
-    def page(self, name, type_="topic", sources=(), body="See [[overview]].\n", count=None, fm=None, index=True):
+    def page(self, name, type_="topic", sources=(), body="See [[overview]].\n", count=None, fm=None, index=True, related=True):
         """Add a non-source page. count overrides the '(N sources)' text on its index line."""
         folder = {"topic": "topics", "entity": "entities", "decision": "decisions"}.get(type_, "topics")
         if fm is None:
@@ -129,7 +133,8 @@ class Wiki:
             if type_ == "decision":
                 extra = {"status": "accepted"}
             fm = self.frontmatter(type_, sources, **extra)
-        self.write(f"wiki/{folder}/{name}.md", fm + f"# {name}\n" + body)
+        related = RELATED if type_ == "topic" and related else ""
+        self.write(f"wiki/{folder}/{name}.md", fm + f"# {name}\n" + body + related)
         if index:
             n = len(sources) if count is None else count
             suffix = f" ({n} sources)" if n != "" else ""
@@ -212,7 +217,7 @@ class OrphanTest(LintTestCase):  # item 5
 
 class ParsingTest(LintTestCase):  # item 6
     def topic(self, created=TODAY, updated=TODAY, type_="topic"):
-        fm = f"---\ntype: {type_}\ncreated: {created}\nupdated: {updated}\nsources: []\ntags: []\naliases: [Dated]\n---\n"
+        fm = f"---\ntype: {type_}\ncreated: {created}\nupdated: {updated}\nsources: []\ntags: []\naliases: [Dated]\nkind: concept\n---\n"
         self.wiki.page("dated", fm=fm)
         self.wiki.write("wiki/overview.md", Wiki.frontmatter("overview", status="active") + "[[dated]]\n")
 
@@ -777,13 +782,101 @@ class HomeBasesTest(unittest.TestCase):
             names = re.findall(r"^\s+name:\s*(.+?)\s*$", path.read_text(encoding="utf-8"), re.M)
             self.assertIn(view, names, f"{base} has no view named '{view}'")
 
-    def test_home_base_has_five_table_views(self):
+    def test_home_base_has_eight_table_views(self):
         text = (REPO / "_bases/home.base").read_text(encoding="utf-8")
         self.assertRegex(text, r"(?m)^views:\s*$")
-        self.assertEqual(len(re.findall(r"(?m)^\s+- type: table\s*$", text)), 5)
+        self.assertEqual(len(re.findall(r"(?m)^\s+- type: table\s*$", text)), 8)
 
     def test_home_and_bases_are_synced(self):
         text = (REPO / "scripts/sync-template.sh").read_text(encoding="utf-8")
         paths = re.search(r'^SCHEMA_PATHS="([^"]+)"', text, re.M).group(1).split()
         self.assertIn("Home.md", paths)
         self.assertIn("_bases", paths)
+
+
+class TagTest(LintTestCase):
+    def topic(self, name="pipeline", tags="[]", **extra):
+        self.wiki.page(name, fm=Wiki.frontmatter("topic", tags=tags, **extra))
+
+    def tag_list(self, *tech):
+        self.wiki.write(".claude/tags.md", TAGS.format(tech="".join(f"- {t} — meaning\n" for t in tech)))
+
+    def test_missing_tag_list_is_an_error(self):
+        (self.wiki.root / ".claude/tags.md").unlink()
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, ".claude/tags.md is missing")
+
+    def test_unknown_heading_is_an_error(self):
+        self.wiki.write(".claude/tags.md", "# Tags\n\n## tools\n- gcp\n")
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "heading 'tools' is not a namespace")
+
+    def test_listed_tag_is_clean(self):
+        self.tag_list("gcp")
+        self.topic(tags='["tech/gcp"]')
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHasNot(warns, "tag")
+
+    def test_hash_prefix_is_allowed(self):
+        self.tag_list("gcp")
+        self.topic(tags='["#tech/gcp"]')
+        code, errors, _ = self.lint()
+        self.assertEqual((code, errors), (0, []))
+
+    def test_tag_without_namespace_is_an_error_with_a_hint(self):
+        self.tag_list("gcp")
+        self.topic(tags="[gcp]")
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "pipeline.md", "tag 'gcp' has no namespace", "use tech/gcp")
+
+    def test_unknown_namespace_is_an_error(self):
+        self.topic(tags="[tool/gcp]")
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "tag 'tool/gcp' has an unknown namespace")
+
+    def test_unlisted_value_is_an_error(self):
+        self.tag_list("gcp")
+        self.topic(tags="[tech/gcp, tech/aws]")
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "tag 'tech/aws' is not in .claude/tags.md")
+        self.assertHasNot(errors, "tech/gcp")
+
+    def test_unused_listed_tag_is_a_warning(self):
+        self.tag_list("gcp")
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHas(warns, "tag 'tech/gcp' is not used")
+
+
+class KindTest(LintTestCase):
+    def test_missing_kind_on_topic_is_an_error(self):
+        self.wiki.page("pipeline", fm=Wiki.frontmatter("topic", kind=None))
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "pipeline.md", "missing 'kind'", "pattern | lesson | concept")
+
+    def test_wrong_kind_on_entity_is_an_error(self):
+        self.wiki.page("acme", type_="entity", fm=Wiki.frontmatter("entity", status="active", kind="pattern"))
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "acme.md", "kind 'pattern' is not one of")
+
+    def test_kind_on_source_is_an_error(self):
+        self.wiki.source("2026-12-01-kickoff", kind="concept")
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "2026-12-01-kickoff.md", "only for entity and topic")
+
+    def test_topic_without_related_view_is_a_warning(self):
+        self.wiki.page("pipeline", related=False)
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHas(warns, "pipeline.md", "'## Related' Base view")
+
+
+class TagSyncTest(unittest.TestCase):
+    def test_sync_creates_a_missing_tag_list_only(self):
+        text = (REPO / "scripts/sync-template.sh").read_text(encoding="utf-8")
+        self.assertIn('if [ ! -e .claude/tags.md ]', text)
+        self.assertIn('git show "$REF:.claude/tags.md" > .claude/tags.md', text)
+        self.assertTrue((REPO / ".claude/tags.md").exists())

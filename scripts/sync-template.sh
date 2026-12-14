@@ -16,6 +16,7 @@
 #   tests, .githooks, .github, .obsidian/core-plugins.json, .obsidian/backlink.json, Home.md, _bases.
 #   The sync overwrites a core plugin that you turned on or off in your own vault, and your edits to Home.md.
 # .gitignore: the script adds the template lines that your .gitignore does not have. It never removes a line.
+# .claude/tags.md: the script copies the template's starter file only if you have none. It never overwrites yours.
 # The script never touches .claude/project.md, wiki/, raw/, "Progress Board.md" or scripts/ingest-skip.txt.
 # It does not delete files: a file that the template removed stays in your repo.
 set -euo pipefail
@@ -78,10 +79,16 @@ if git cat-file -e "$REF:.gitignore" 2>/dev/null; then
   rm -f "$LOCAL_IGNORE"
 fi
 
+# .claude/tags.md: the project's tag list. Copy the template's starter file only when there is none.
+TAGS_NEW=0
+if [ ! -e .claude/tags.md ] && git cat-file -e "$REF:.claude/tags.md" 2>/dev/null; then
+  TAGS_NEW=1
+fi
+
 echo "Changes from HEAD to $REF in: $SCHEMA_PATHS"
 SCHEMA_SAME=0
 git diff --quiet HEAD "$REF" -- "${PATHS[@]}" && SCHEMA_SAME=1
-if [ "$SCHEMA_SAME" -eq 1 ] && [ -z "$GITIGNORE_ADD" ]; then
+if [ "$SCHEMA_SAME" -eq 1 ] && [ -z "$GITIGNORE_ADD" ] && [ "$TAGS_NEW" -eq 0 ]; then
   echo "No changes. The schema matches $REF."
   exit 0
 fi
@@ -90,9 +97,10 @@ if [ -n "$GITIGNORE_ADD" ]; then
   echo ".gitignore: $(printf '%s\n' "$GITIGNORE_ADD" | wc -l | tr -d ' ') template line(s) to add:"
   printf '%s\n' "$GITIGNORE_ADD" | sed 's/^/  + /'
 fi
+[ "$TAGS_NEW" -eq 0 ] || echo ".claude/tags.md: missing, the starter file from $REF will be added."
 
 if [ "$DRY" -eq 1 ]; then
-  echo "[dry-run] would check out these paths from $REF and add the .gitignore lines. No files changed."
+  echo "[dry-run] would check out these paths from $REF, add the .gitignore lines and any missing .claude/tags.md. No files changed."
   exit 0
 fi
 
@@ -110,6 +118,11 @@ if [ -n "$GITIGNORE_ADD" ]; then
   fi
   printf '\n# Added by scripts/sync-template.sh from %s\n%s\n' "$REF" "$GITIGNORE_ADD" >> .gitignore
   git add .gitignore
+fi
+if [ "$TAGS_NEW" -eq 1 ]; then
+  mkdir -p .claude
+  git show "$REF:.claude/tags.md" > .claude/tags.md
+  git add .claude/tags.md
 fi
 
 echo
