@@ -35,6 +35,7 @@ BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#\\]+)#\^([\w-]+)")
 # Text that Obsidian does not render as links: code fences, inline code, %% %% and <!-- --> comments.
 CODE_RE = re.compile(r"```.*?```|~~~.*?~~~|%%.*?%%|<!--.*?-->|`[^`\n]*`", re.S)
 ATTACHMENT_RE = re.compile(r"\.[A-Za-z0-9]{1,5}$")  # [[file.png]]: a file extension that is not .md
+TODO_ID_RE = re.compile(r"\^(todo-[\w-]+)\s*$", re.M)  # block ID at the end of a line
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COMMENT_RE = re.compile(r"(?:^|\s)#.*")  # a # inside a path is not a comment
 MAX_WORDS = 25  # ASD-STE100 limit for descriptions (procedures: 20)
@@ -226,6 +227,9 @@ def lint(pages, stale_days):
         if p["error"]:
             errors.append(f"{rel(p)}: {p['error']}")
             continue
+        ids = TODO_ID_RE.findall(CODE_RE.sub("", p["text"]))
+        for block in sorted({b for b in ids if ids.count(b) > 1}):
+            errors.append(f"{rel(p)}: block ID ^{block} is not unique ({ids.count(block)} times)")
         if name in SPECIAL:
             continue
         if name.lower() not in indexed:
