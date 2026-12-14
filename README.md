@@ -63,7 +63,7 @@ Add sources to `raw/`, then run a slash command in Claude Code. Each row shows o
 
 | When you | Run |
 |---|---|
-| Add a source. For example, record a call (see [Recording meetings](#recording-meetings)) or clip an article to `raw/resources/`. | `/ingest pending`. To ingest one file, run `/ingest raw/meetings/<file>.md`. |
+| Add a source to `raw/`. For example, record a call (see [Recording meetings](#recording-meetings)). Or save a meeting note, an article or a thread. | `/ingest pending`. To ingest one file, run `/ingest raw/meetings/<file>.md`. |
 | Have a question about the project | `/query <question>`. Claude can save good answers in `wiki/analyses/`. |
 | Answer open questions, correct a fact, or rename or merge pages | `/refactor <what changed>`. Without an argument, Claude asks you the open questions. |
 | Want a health check (once a week) | `/lint` |
