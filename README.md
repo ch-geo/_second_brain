@@ -100,7 +100,7 @@ Add sources to `raw/`, then run a slash command in Claude Code. Each row shows o
 | Answer open questions, correct a fact, or rename or merge pages | `/refactor <what changed>`. Without an argument, Claude asks you the open questions. |
 | Want a health check (once a week) | `/lint` |
 | Want a digest of the last days: changes, open questions, cards and pending files | `/status`, or `/status 30` for 30 days. Claude can save the digest in `wiki/analyses/`. |
-| Prepare for a meeting | `/brief <meeting series, entity or topic>`, for example `/brief steerco`. Without an argument, Claude uses the most recent meeting series. |
+| Prepare for a meeting | `/brief <meeting series, entity or topic>`, for example `/brief steerco`. Without an argument, Claude uses the most recent meeting series. `/ingest` sets the series of each meeting (see [Meeting series](#meeting-series)). |
 | Have cards in the Triage lane | `/triage`. Claude shows each card and its details. You accept, reject or edit it, and then you drag it. |
 
 Useful commands:
@@ -110,6 +110,8 @@ python3 scripts/wiki_lint.py               # structural health check
 python3 scripts/wiki_lint.py --style       # health check plus writing-style warnings
 python3 scripts/wiki_lint.py --root <dir>  # check a wiki repo in another folder
 python3 scripts/wiki_lint.py --hash <path>  # raw_hash value for a source page (ingest writes it)
+python3 scripts/wiki_lint.py --series       # meeting series: count, last date, last page
+python3 scripts/wiki_lint.py --series <name> # meeting pages of one series, oldest first
 grep "^## \[" wiki/log.md | tail -5        # 5 most recent log entries
 ```
 
@@ -198,6 +200,13 @@ The router needs the Templater trigger from step 6 of [After cloning](#after-clo
 6. The Templater setting *Jump to note content after creating note* moves the focus from the title to the body.
 
 The router runs only on empty new files. Thus it does not change pasted or recorded notes.
+
+### Meeting series
+
+A meeting series is a recurring meeting, for example a weekly architecture review. `/brief` uses the series to find where the last meeting of the series left off.
+- **Meeting note.** The Meeting template asks for the series. Pick an existing series, **+ New series** or **One-off meeting**. The Standup template always sets `series: standup`.
+- **Ingest.** `/ingest` copies the series to the source page as `series:`. A note without a series gets one from its title, or from its attendees and date. Claude asks you to confirm an inferred series, and asks you for the series when nothing matches.
+- **Checks.** The linter warns on a meeting source page without `series:`, and on two series names that look like one series, such as `arch-review` and `arch-reviews`. Use `/refactor` to merge them.
 
 **Rules**
 - Do not put a cursor marker in frontmatter. Live Preview shows frontmatter as Properties, and the marker stays in the note.
