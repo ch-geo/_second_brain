@@ -34,6 +34,14 @@ Install these tools before you do the steps in [After cloning](#after-cloning). 
 | [Obsidian](https://obsidian.md/download) 1.14.4 or newer | Reads the vault. Advanced Audio Recorder needs 1.14.4; the other vendored plugins need less. | [obsidian.md/download](https://obsidian.md/download) |
 | whisper.cpp and a speech model (optional) | Local transcription of recorded meetings only | See [Recording meetings](#recording-meetings) |
 
+### Platforms
+
+The template is tested on macOS. On Windows and Linux, these points differ:
+- **New-note hotkey.** Press Ctrl+N where this README says Cmd+N.
+- **Setup script.** `scripts/setup-qmd.sh` is a bash script. On Windows, run it in WSL or Git Bash. Install qmd in the same environment.
+- **whisper.cpp paths.** The vault presets macOS paths for the binary and the model. Replace them as step 4 of [One-time setup](#one-time-setup) describes.
+- **System audio on Linux.** The recorder captures only the microphone, unless you select a loopback input device. See the note after [One-time setup](#one-time-setup).
+
 ## After cloning
 
 1. Rename the folder to the project, e.g. `acme-data-platform`.
