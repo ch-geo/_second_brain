@@ -115,9 +115,9 @@ grep "^## \[" wiki/log.md | tail -5        # 5 most recent log entries
 
 ## New notes
 
-Press **Cmd+N**, pick **Meeting**, **Standup**, **Note** or **Resource**, and type a title (Standup skips the title). Templater files the note with a date prefix and fills in the matching template:
+Press **Cmd+N**, select **Meeting**, **Standup**, **Note** or **Resource**, and type a title. Standup does not ask for a title. Templater adds a date prefix to the file name, moves the note to its folder and inserts the matching template:
 
-| Type | Lands in | Template |
+| Type | File | Template |
 |---|---|---|
 | Meeting | `raw/meetings/YYYY-MM-DD-<title>.md` | `_templates/Meeting Template.md` |
 | Standup | `raw/meetings/YYYY-MM-DD-standup.md` | `_templates/Standup Template.md` |
@@ -125,9 +125,24 @@ Press **Cmd+N**, pick **Meeting**, **Standup**, **Note** or **Resource**, and ty
 | Resource | `raw/resources/YYYY-MM-DD-<title>.md` | `_templates/Resource Template.md` |
 | Daily (*Open today's daily note*) | `raw/daily/YYYY-MM-DD.md` | `_templates/Daily Note Template.md` |
 
-How it works: Cmd+N creates an empty note in `raw/notes/`, and Templater's folder template for that folder runs `_templates/New Note.md`. It asks for the type and title (a type with a fixed `title` in `types`, like Standup, skips the prompt), moves the note, and inserts the type's template with `{{title}}` replaced. It only runs on empty new files, so pasted or recorded notes are left alone. Templater's *Automatic jump to cursor* is on, so the cursor lands at `tp.file.cursor()`: under **Notes** for Meeting and Standup (where a recording's transcript goes) and the first bullet for Note and Resource. *Jump to note content after creating note* is also on, so focus moves from the title to the body. Don't put a cursor marker in frontmatter: Live Preview renders it as Properties and the marker is left behind. To add a type, add a line to `types` in `New Note.md` and create its template. The ISO date prefix sorts chronologically and matches the wiki's `YYYY-MM-DD-<slug>` source pages. For a meeting written up on a later day, fix the date in the file name and in `date:`.
+The router needs the Templater trigger from step 4 of [After cloning](#after-cloning). If you cancel the prompts, an empty `Untitled` note stays in `raw/notes/`. Delete it.
 
-Requires the per-device trigger from [After cloning](#after-cloning) step 3. Cancelling the prompts leaves an empty `Untitled` note in `raw/notes/`: delete it.
+**How the router works**
+1. Cmd+N creates an empty note in `raw/notes/`.
+2. Templater has a folder template for `raw/notes/`. It runs `_templates/New Note.md` on the new note.
+3. `New Note.md` asks for the type and the title. It does not ask for a title when the type has a fixed `title` in `types`, as Standup has.
+4. `New Note.md` moves the note and inserts the template of the type. It replaces `{{title}}` with the title.
+5. The Templater setting *Automatic jump to cursor* puts the cursor at the `tp.file.cursor()` marker. For Meeting and Standup, the marker is under **Notes**, where the transcript of a recording goes. For Note and Resource, it is the first bullet.
+6. The Templater setting *Jump to note content after creating note* moves the focus from the title to the body.
+
+The router runs only on empty new files. Thus it does not change pasted or recorded notes.
+
+**Rules**
+- Do not put a cursor marker in frontmatter. Live Preview shows frontmatter as Properties, and the marker stays in the note.
+- To add a type, add a line to `types` in `New Note.md`. Then create the template for that type.
+- If you write a meeting note on a later day, correct the date in the file name and in `date:`.
+
+The ISO date prefix sorts the notes by date. It also matches the `YYYY-MM-DD-<slug>` names of the source pages in the wiki.
 
 ## Obsidian setup (preconfigured)
 - New notes go to `raw/notes/` (then routed, see [New notes](#new-notes)), daily notes to `raw/daily/` and attachments to `raw/assets/`.
