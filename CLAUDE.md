@@ -103,6 +103,7 @@ Each command in `.claude/commands/` holds the steps. Read it before you start, a
 - `/lint`: structural and semantic health check.
 - `/refactor`: apply answers, corrections, renames and merges without a new source.
 - `/status [days]`: digest of the log, open questions, cards, stale pages and pending files.
+- `/triage`: walk the Triage cards with the human. Claude edits details blocks only, never cards.
 
 ## Session start
 For a non-trivial request:

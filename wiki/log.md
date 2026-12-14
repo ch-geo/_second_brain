@@ -106,3 +106,10 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - `/status [days=7]` gives a digest in chat: log entries in the period, pages created and updated, open questions added and resolved, open cards by lane and tag, stale pages and pending raw files. It is read-only and offers to file the digest as an analysis.
 - Changed: CLAUDE.md (Workflows), README.md (Layout, Daily use)
 - Created: .claude/commands/status.md
+
+## [2026-12-14] schema | Add /triage
+- `/triage` walks the Triage cards one at a time. It shows each card and its details block, and the human says accept, reject or edit.
+- Claude never moves, ticks, edits or deletes a card. It tells the human what to do on the board. It updates the details block on accept (removes `#suggested`) and on edit, and keeps the `^todo-` ID.
+- Reject means archive, so ingest dedupes against the card later.
+- Changed: CLAUDE.md (Workflows), README.md (Layout, Daily use)
+- Created: .claude/commands/triage.md
