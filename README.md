@@ -297,3 +297,6 @@ The template's own files use the MIT licence (see [`LICENSE`](LICENSE)). The ven
 | Smart Lookup | [brianpetro/smart-lookup-obsidian](https://github.com/brianpetro/smart-lookup-obsidian) | Smart Plugins License Agreement |
 
 The Smart Plugins licence allows private use, internal use within one organization and client-specific work. It forbids one use only: a general-purpose product for Obsidian-like apps that competes with the licensor's commercial offering.
+
+> [!NOTE]
+> **Smart Connections and Smart Lookup in forks.** Clause 2 of their licence restricts one use. The plugins must not be a substantial part of a general-purpose product for Obsidian, or a similar app, that competes with a commercial offering of the licensor. This template includes the two plugins as optional extras. If your fork makes them a core feature, or if you sell the template, read clause 2 in `.obsidian/plugins/smart-connections/LICENSE` first. This note is not legal advice.
