@@ -32,8 +32,8 @@ Install these tools before you do the steps in [After cloning](#after-cloning). 
 | [Python](https://www.python.org/) 3.9 or newer | `scripts/wiki_lint.py`, which `/ingest`, `/lint` and `/refactor` run. It uses the standard library only. | [python.org](https://www.python.org/downloads/) or your package manager |
 | [Node.js](https://nodejs.org/) with [npm](https://www.npmjs.com/) | Installs [qmd](https://github.com/tobi/qmd), the search index for `wiki/` | [nodejs.org](https://nodejs.org/), then `npm i -g @tobilu/qmd` |
 | [Perl](https://www.perl.org/) | `scripts/setup-qmd.sh` uses it to fill the placeholders in `CLAUDE.md` and the commands | Preinstalled on macOS |
-| [Obsidian](https://obsidian.md/download) 1.14.4 or newer | Reads the vault. Advanced Audio Recorder needs 1.14.4; the other vendored plugins need less. | [obsidian.md/download](https://obsidian.md/download) |
-| [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and a speech model (optional) | Local transcription of recorded meetings only | See [Recording meetings](#recording-meetings) |
+| [Obsidian](https://obsidian.md/download) 1.14.4 or newer | Shows the vault. Advanced Audio Recorder needs 1.14.4. The other plugins need an older version. | [obsidian.md/download](https://obsidian.md/download) |
+| [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and a speech model (optional) | Transcribes recorded meetings on your computer | See [Recording meetings](#recording-meetings) |
 
 ### Platforms
 
@@ -42,7 +42,7 @@ The template is tested on macOS. On Windows and Linux, these points differ:
 - **Setup script.** `scripts/setup-qmd.sh` is a bash script. On Windows, run it in [WSL](https://learn.microsoft.com/windows/wsl/install) or [Git Bash](https://gitforwindows.org/). Install qmd in the same environment.
 - **Python command.** The commands call `python3`. On Windows, this name can open the Microsoft Store instead of Python. Run Claude Code in WSL, or make sure `python3` starts Python.
 - **whisper.cpp paths.** The vault presets macOS paths for the binary and the model. Replace them as step 4 of [One-time setup](#one-time-setup) describes.
-- **System audio on Linux.** The recorder captures only the microphone, unless you select a loopback input device. See the note after [One-time setup](#one-time-setup).
+- **System audio on Linux.** The recorder captures only the microphone, unless you select a loopback input device. See **System audio** after [One-time setup](#one-time-setup).
 
 ## After cloning
 
