@@ -3,8 +3,8 @@ type: entity
 created: {{date}}
 updated: {{date}}
 sources: []
-tags: [person | team | org | system | tool | repo]
-status: active
+tags: []          # one of: person, team, org, system, tool, repo
+status: active    # active | inactive
 ---
 # {{title}}
 

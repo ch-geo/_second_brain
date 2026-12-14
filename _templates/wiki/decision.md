@@ -4,7 +4,8 @@ created: {{date}}
 updated: {{date}}
 sources: []
 tags: []
-status: proposed | accepted | superseded
+status: proposed   # proposed | accepted | superseded
+# superseded_by: "[[new-decision]]"   # add when status is superseded
 date: 
 ---
 # {{title}}

@@ -514,5 +514,58 @@ class ChangedRawTest(LintTestCase):  # item 11
         self.assertHas(errors, "'raw_hash:' has 1 values, 'raw:' has 2")
 
 
+class StatusTest(LintTestCase):  # item 12
+    ALLOWED = {
+        "entity": ("active", "inactive"),
+        "phase": ("planned", "active", "done"),
+        "decision": ("proposed", "accepted"),
+        "overview": ("active", "closed"),
+    }
+
+    def status_page(self, type_, status, name=None, **extra):
+        name = name or f"{type_}-{status}"
+        fm = Wiki.frontmatter(type_, status=status, **extra)
+        if type_ == "overview":
+            self.wiki.write("wiki/overview.md", fm + "# Overview\n")
+        else:
+            self.wiki.page(name, type_=type_, fm=fm)
+
+    def test_allowed_values_pass(self):
+        for type_, values in self.ALLOWED.items():
+            for value in values:
+                self.status_page(type_, value)
+        code, errors, _ = self.lint()
+        self.assertEqual((code, errors), (0, []))
+
+    def test_other_values_are_errors(self):
+        for type_ in ("entity", "phase", "decision"):
+            self.status_page(type_, "done" if type_ == "entity" else "inactive")
+        self.status_page("overview", "done")
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "entity-done.md", "status 'done' is not one of: active | inactive")
+        self.assertHas(errors, "phase-inactive.md", "is not one of: planned | active | done")
+        self.assertHas(errors, "decision-inactive.md", "is not one of: proposed | accepted | superseded")
+        self.assertHas(errors, "overview.md", "status 'done' is not one of: active | closed")
+
+    def test_superseded_decision_links_to_a_decision(self):
+        self.status_page("decision", "accepted", name="use-bigquery")
+        self.status_page("decision", "superseded", name="use-redshift", superseded_by='"[[use-bigquery]]"')
+        code, errors, _ = self.lint()
+        self.assertEqual((code, errors), (0, []))
+
+    def test_superseded_without_link_is_an_error(self):
+        self.status_page("decision", "superseded", name="use-redshift")
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "use-redshift.md", "superseded_by:")
+
+    def test_superseded_by_a_non_decision_is_an_error(self):
+        self.status_page("decision", "superseded", name="use-redshift", superseded_by='"[[overview]]"')
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "use-redshift.md", "superseded_by:")
+
+
 if __name__ == "__main__":
     unittest.main()

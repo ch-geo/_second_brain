@@ -19,10 +19,11 @@ tags: []
 
 ## Decisions & actions
 - 
-- #todo <card text, incl. any tag> ^todo-<slug>
+- #todo <card title> <#tag if any> @{<due date if any>} ^todo-<slug>
 	- **Why:** 
 	- **Done when:** 
 	- **From:** 
+	- **Related:** [[...]]
 
 ## Pages touched
 - [[...]]

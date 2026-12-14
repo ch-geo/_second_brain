@@ -53,9 +53,16 @@ Page skeletons for each type live in `_templates/wiki/`. Copy the matching one w
   updated: YYYY-MM-DD
   sources: ["[[2026-01-15-kickoff]]"]   # source pages backing this page; [] on source pages
   tags: []
-  status: active                          # only for entity/phase/decision/overview (see templates)
+  status: active                          # only for entity/phase/decision/overview (values below)
   ---
   ```
+  `status:` values per type. Other types have no `status:`.
+  - entity: `active | inactive`
+  - phase: `planned | active | done`
+  - decision: `proposed | accepted | superseded`. A superseded decision also carries `superseded_by: "[[new-decision]]"`.
+  - overview: `active | closed`
+
+  Some types have more fields: decision `date:`, phase `start:` and `end:`, analysis `question:`, overview `client:`, `role:`, `start:` and `end:`. The templates in `_templates/wiki/` show them.
   Source pages also carry `raw: raw/<path>` (the raw file they summarize; repeat as a list for multi-file sources).
   They also carry `raw_hash: sha256:<12 hex>`, the output of `python3 scripts/wiki_lint.py --hash <path>`. For a multi-file source, give a list in the same order as `raw:`.
 - **Traceability**: every non-obvious claim cites a source page inline, e.g. `… moved to BigQuery ([[2026-02-03-arch-review]])`.
@@ -166,12 +173,15 @@ Add a card only for concrete, still-open work: a verb, a deliverable and a clear
 	- **Related:** [[ingestion-pipeline]], [[pubsub-over-dataflow]]
 ```
 - Start the line with `#todo` (it's the hook for the `todo-blocks` CSS snippet; keep it a plain bullet, never `- [ ]`). The ID `^todo-<2–4 word slug>` must be unique on the page. Use sub-bullets only, with no blank lines.
+- The line holds the card text: `#todo <title> <tag> @{date} ^todo-<slug>`. Put the card's tag, if any, after the title and before the date. Omit the tag and the date when there is none.
 - Fill only the fields the source supports. `**Quote:**` is optional.
 
 **Card**, appended to the bottom of `## Triage` (`#suggested`) or `## TODO` (everything else):
 ```
 - [ ] Add retry logic to the ingestion job @{2026-11-14} [[wiki/sources/2026-11-05-arch-review#^todo-retry-logic|arch review]]
+- [ ] Chase Ravi for the CRM API quota #follow-up [[wiki/sources/2026-11-05-arch-review#^todo-api-quota|arch review]]
 ```
+- The tag goes after the title, as on the details line.
 - Keep the title under ~60 characters. Add `@{YYYY-MM-DD}` only for a stated deadline.
 - Always use the full `wiki/sources/…` path, because a bare name resolves to the raw file. This applies on the board only.
 - Dedupe across all lanes, including Archive. If the match is in Triage or TODO, append the new source's link to it. If it's elsewhere, add nothing and mention it.

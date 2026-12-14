@@ -62,3 +62,24 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Source pages store `raw_hash:`, the output of `wiki_lint.py --hash`. `--pending` marks a raw file `(changed)` when its hash differs.
 - Re-ingest updates the existing source page. It adds an "Updated on re-ingest" note, refreshes `raw_hash:` and propagates the changes like a normal ingest. It keeps existing `^todo-` IDs.
 - Changed: CLAUDE.md (frontmatter spec, ingest steps 1 and 4, Re-ingest), .claude/commands/ingest.md, _templates/wiki/source.md, README.md (Daily use)
+
+## [2026-12-14] schema | Status values and type-specific fields
+- CLAUDE.md now lists the `status:` values per type: entity active|inactive, phase planned|active|done, decision proposed|accepted|superseded (plus `superseded_by:`), overview active|closed. The linter enforces them.
+- CLAUDE.md now names the type-specific fields (decision `date:`, phase `start:`/`end:`, analysis `question:`, overview `client:`/`role:`/`start:`/`end:`) and points to the templates.
+- Changed: CLAUDE.md
+
+## [2026-12-14] schema | Valid YAML in the page templates
+- `tags: [person | team | …]` and `status: a | b | c` parsed as literal strings. Each template now has one valid default, and a YAML comment lists the options.
+- `decision.md` has a commented `superseded_by:` line for superseded decisions.
+- Changed: _templates/wiki/{entity,decision,phase}.md
+
+## [2026-12-14] schema | Source template TODO block matches the spec
+- The details block in `_templates/wiki/source.md` now has the same fields as the CLAUDE.md example, including `**Related:**`.
+- CLAUDE.md now says where the tag goes: after the title and before the date, on the card and on the details line. The card spec has a tagged example.
+- Changed: CLAUDE.md, _templates/wiki/source.md
+
+## [2026-11-07] schema | #todo details blocks and the todo-blocks CSS snippet
+- Backfilled on 2026-12-14: commit 2d3e94f made this change on 2026-11-07 without a log entry.
+- Details blocks on source pages start with `- #todo` instead of `- TODO:`. They stay plain bullets, so the board keeps the only checkbox.
+- Added the CSS snippet `.obsidian/snippets/todo-blocks.css`. It shows `#todo` as a pill and indents the Why / Done when / From lines. `appearance.json` enables it.
+- Changed: CLAUDE.md, .claude/commands/ingest.md, _templates/wiki/source.md, README.md, .obsidian/snippets/todo-blocks.css, .obsidian/appearance.json
