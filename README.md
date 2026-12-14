@@ -27,12 +27,12 @@ Install these tools before you do the steps in [After cloning](#after-cloning). 
 | Tool | Needed for | Install |
 |---|---|---|
 | [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup) | Runs `/ingest`, `/query`, `/lint` and `/refactor` | Follow the [setup guide](https://docs.anthropic.com/en/docs/claude-code/setup) |
-| Git | Version control. `/ingest` uses `git config user.name` as the owner of TODO cards (see [TODOs](#todos)). | Set your name once: `git config --global user.name "<your name>"` |
-| Python 3.9 or newer | `scripts/wiki_lint.py`, which `/ingest`, `/lint` and `/refactor` run. It uses the standard library only. | [python.org](https://www.python.org/downloads/) or your package manager |
-| Node.js with npm | Installs [qmd](https://github.com/tobi/qmd), the search index for `wiki/` | [nodejs.org](https://nodejs.org/), then `npm i -g @tobilu/qmd` |
-| Perl | `scripts/setup-qmd.sh` uses it to fill the placeholders in `CLAUDE.md` and the commands | Preinstalled on macOS |
+| [Git](https://git-scm.com/downloads) | Version control. `/ingest` uses `git config user.name` as the owner of TODO cards (see [TODOs](#todos)). | Set your name once: `git config --global user.name "<your name>"` |
+| [Python](https://www.python.org/) 3.9 or newer | `scripts/wiki_lint.py`, which `/ingest`, `/lint` and `/refactor` run. It uses the standard library only. | [python.org](https://www.python.org/downloads/) or your package manager |
+| [Node.js](https://nodejs.org/) with [npm](https://www.npmjs.com/) | Installs [qmd](https://github.com/tobi/qmd), the search index for `wiki/` | [nodejs.org](https://nodejs.org/), then `npm i -g @tobilu/qmd` |
+| [Perl](https://www.perl.org/) | `scripts/setup-qmd.sh` uses it to fill the placeholders in `CLAUDE.md` and the commands | Preinstalled on macOS |
 | [Obsidian](https://obsidian.md/download) 1.14.4 or newer | Reads the vault. Advanced Audio Recorder needs 1.14.4; the other vendored plugins need less. | [obsidian.md/download](https://obsidian.md/download) |
-| whisper.cpp and a speech model (optional) | Local transcription of recorded meetings only | See [Recording meetings](#recording-meetings) |
+| [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and a speech model (optional) | Local transcription of recorded meetings only | See [Recording meetings](#recording-meetings) |
 
 ### Platforms
 
