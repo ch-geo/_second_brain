@@ -39,6 +39,8 @@ TODO_ID_RE = re.compile(r"\^(todo-[\w-]+)\s*$", re.M)  # block ID at the end of 
 DETAILS_RE = re.compile(r"^\s*- #todo\b.*\^(todo-[\w-]+)\s*$", re.M)  # TODO details block on a source page
 CARD_RE = re.compile(r"^\s*- \[.\]\s*")
 AGENT_LANES = {"Triage", "TODO"}  # The only lanes that ingest writes to
+INDEX_ORDER = ["Overview", "Sources", "Phases", "Topics", "Entities", "Decisions", "Analyses"]
+INDEX_COUNT_RE = re.compile(r"\((\d+) sources?\)\s*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COMMENT_RE = re.compile(r"(?:^|\s)#.*")  # a # inside a path is not a comment
 MAX_WORDS = 25  # ASD-STE100 limit for descriptions (procedures: 20)
@@ -221,6 +223,38 @@ def check_board(pages, errors, warnings):
                     warnings.append(f"{rel}: #todo block ^{block} has no card on {BOARD.name}")
 
 
+def source_links(fm):
+    """Return the link targets in the frontmatter 'sources:' list."""
+    return [t.strip() for t in LINK_RE.findall(fm.get("sources", ""))]
+
+
+def check_index(pages, errors, warnings):
+    """Check the section order of index.md and the '(N sources)' count on each line."""
+    index = pages.get("index")
+    if not index:
+        return
+    folded = {name.lower(): name for name in pages}
+    sections = []
+    for n, line in enumerate(index["text"].splitlines(), 1):
+        heading = re.match(r"^##\s+(.+?)\s*$", line)
+        if heading:
+            sections += [heading.group(1)] if heading.group(1) in INDEX_ORDER else []
+            continue
+        entry = re.match(r"^\s*- \[\[([^\]|#\\]+)", line)
+        page = pages.get(folded.get(entry.group(1).strip().lower())) if entry else None
+        # Source lines and the overview line carry no count.
+        if not page or not page["fm"] or page["fm"].get("type") in ("source", "overview"):
+            continue
+        want, count = len(source_links(page["fm"])), INDEX_COUNT_RE.search(line)
+        target = entry.group(1).strip()
+        if not count:
+            errors.append(f"wiki/index.md:{n}: [[{target}]] line does not end with '({want} sources)'")
+        elif int(count.group(1)) != want:
+            warnings.append(f"wiki/index.md:{n}: [[{target}]] says {count.group(1)} sources, the page lists {want}")
+    if sections != sorted(sections, key=INDEX_ORDER.index):
+        warnings.append(f"wiki/index.md: sections are not in the order {', '.join(INDEX_ORDER)}")
+
+
 def lint(pages, stale_days):
     errors, warnings = [], []
     rel = lambda p: p["path"].relative_to(ROOT).as_posix()
@@ -257,6 +291,7 @@ def lint(pages, stale_days):
                 errors.append(f"{rel(p)}: broken link [[{target}]]")
 
     check_board(pages, errors, warnings)
+    check_index(pages, errors, warnings)
 
     index = pages.get("index")
     indexed = {t.lower() for t in index["links"]} if index else set()
