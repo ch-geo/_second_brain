@@ -19,6 +19,7 @@
 # The script never touches .claude/project.md, wiki/, raw/, "Progress Board.md" or scripts/ingest-skip.txt.
 # It does not delete files: a file that the template removed stays in your repo.
 set -euo pipefail
+ARGS=("$@")
 
 SCHEMA_PATHS="CLAUDE.md .claude/commands .claude/hooks .claude/settings.json _templates/wiki scripts tests .githooks .github .obsidian/core-plugins.json .obsidian/backlink.json Home.md _bases"
 DRY=0
@@ -36,7 +37,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="${SYNC_TEMPLATE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 cd "$ROOT"
 REF="template/$BRANCH"
 
@@ -53,6 +54,17 @@ if ! git rev-parse --verify --quiet "$REF^{commit}" >/dev/null; then
   echo "error: $REF does not exist after the fetch." >&2
   exit 1
 fi
+
+# Run the template's version of this script when it differs, so that new schema paths and steps apply in this sync.
+# Without this, a new schema path arrives only on the second sync.
+if [ -z "${SYNC_TEMPLATE_REEXEC:-}" ] && git cat-file -e "$REF:scripts/sync-template.sh" 2>/dev/null \
+  && ! git show "$REF:scripts/sync-template.sh" | cmp -s - "${BASH_SOURCE[0]}"; then
+  NEW_SCRIPT=$(mktemp)
+  git show "$REF:scripts/sync-template.sh" > "$NEW_SCRIPT"
+  echo "The template has a newer sync-template.sh. Running it."
+  SYNC_TEMPLATE_REEXEC="$NEW_SCRIPT" SYNC_TEMPLATE_ROOT="$ROOT" exec bash "$NEW_SCRIPT" ${ARGS[@]+"${ARGS[@]}"}
+fi
+[ -z "${SYNC_TEMPLATE_REEXEC:-}" ] || trap 'rm -f "$SYNC_TEMPLATE_REEXEC"' EXIT
 
 # Keep only the schema paths that exist in the template.
 PATHS=()
