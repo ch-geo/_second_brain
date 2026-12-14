@@ -17,6 +17,7 @@ import argparse
 import datetime as dt
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -119,17 +120,23 @@ def skipped():
     return {l for l in lines if l}
 
 
+def nfc(path):
+    """Normalize a path to NFC. macOS can store file names as NFD."""
+    return unicodedata.normalize("NFC", path)
+
+
 def pending(pages):
     ingested = skipped()
     for p in pages.values():
         if p["fm"] and p["fm"].get("type") == "source":
             ingested.update(raw_paths(p["fm"].get("raw")))
+    ingested = {nfc(i) for i in ingested}
     files = [
         f.relative_to(ROOT).as_posix()
         for f in sorted(RAW.rglob("*"))
         if f.is_file() and not f.name.startswith(".") and "assets" not in f.relative_to(RAW).parts
     ]
-    return [f for f in files if f not in ingested]
+    return [f for f in files if nfc(f) not in ingested]
 
 
 def lint(pages, stale_days):
