@@ -10,6 +10,7 @@ Input: $ARGUMENTS
    - **answers** to open questions
    - a **correction** of a fact
    - a **restructure**: rename, merge or split pages
+   - a **retag**: rename, merge or drop tags in `.claude/tags.md`
    If the input is empty, read the `## Open questions` sections across `wiki/` and ask me the most important ones first.
 2. Find every affected page: read `wiki/index.md` (in index read mode `sections`, only the sections of the page types involved; see **Reading the index** in `CLAUDE.md`), then `grep -rl "<term>" wiki/` (or `qmd query`) for each fact, name or page involved.
 3. Show me the plan: each change per page, with resolved questions marked as resolved, still-open ones marked as still open, and new contradictions flagged. Then **stop and wait for my go**, unless the change is a single, unambiguous fact.
@@ -20,6 +21,7 @@ Input: $ARGUMENTS
    - **Board links (rename or merge of a source page only):** in `Progress Board.md`, rewrite each `[[wiki/sources/<old>#^todo-…|…]]` target to the new page. Do this in every lane. Change only the page path, plus the anchor if the merge gave the block a new ID. Keep the label, and change nothing else on the card. This is the only edit to existing cards that you may make.
    - **Meeting series (rename, merge or backfill):** set the new `series:` value on every source page of the old series. List them with `python3 scripts/wiki_lint.py --series <old>`. To backfill, set `series:` on each meeting source page that the linter flags. Raw notes keep their old value, so tell me which ones to change.
    - **Split:** create the new pages from `_templates/wiki/`, move the content across and update the links.
+   - **Retag:** change the tag in `.claude/tags.md`, then on every page that uses it. Find them with `grep -rl "<namespace>/<value>" wiki/`. Don't bump `updated:` for a tag change only.
    - Bump `updated:` on every touched page.
    - Apply **Writing style** from `CLAUDE.md` to the text you write or rewrite.
    - Update `wiki/overview.md` if the big picture changed.

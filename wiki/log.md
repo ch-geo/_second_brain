@@ -147,3 +147,11 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - `Home.md` and `_bases/` are synced schema files. Claude never edits them during ingest.
 - The template's `overview.md` embeds the Bases views instead of 2 Dataview tables. Dataview stays only for `todos.md`.
 - Changed: CLAUDE.md, README.md, scripts/sync-template.sh, tests/test_wiki_lint.py, wiki/overview.md. New: Home.md, _bases/home.base
+
+## [2026-12-15] schema | Close the tag vocabulary, add kind:, make topic pages live hubs
+- Tags are `<namespace>/<value>` with the namespaces `client`, `tech`, `theme` and `process`. `.claude/tags.md` lists the allowed tags per project. Claude adds a tag when 2+ pages need it and names it in the log.
+- `kind:` is required on entity pages (person | team | org | client | system | tool | repo) and topic pages (pattern | lesson | concept), and is an error elsewhere.
+- Topic pages have a `## Related` Base view of the pages that share a tag. `Home.md` gets Engagements, Patterns and Lessons views.
+- `wiki_lint.py` errors on unlisted tags, a missing tag list and a missing or wrong `kind:`. It warns on unused tags and on topics without the Related view.
+- `sync-template.sh` adds the starter `.claude/tags.md` when a project has none.
+- Changed: CLAUDE.md, README.md, .claude/commands/{ingest,lint,refactor}.md, _templates/wiki/*.md, _bases/home.base, Home.md, scripts/{wiki_lint.py,sync-template.sh}, tests/test_wiki_lint.py. New: .claude/tags.md

@@ -4,6 +4,17 @@ Your way into the wiki: live views over the page frontmatter. `wiki/index.md` is
 
 This file and `_bases/home.base` are schema files. The template sync overwrites them, so put your own views in a separate file.
 
+## Engagements
+Entities with `kind: client`.
+
+![[_bases/home.base#Engagements]]
+
+## Patterns
+![[_bases/home.base#Patterns]]
+
+## Lessons
+![[_bases/home.base#Lessons]]
+
 ## Recently updated
 ![[_bases/home.base#Recently updated]]
 

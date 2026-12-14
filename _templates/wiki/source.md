@@ -6,7 +6,7 @@ raw: raw/<path>
 raw_hash: ""   # python3 scripts/wiki_lint.py --hash <raw path>
 series: ""     # meetings only: the series name (kebab-case), or none for a one-off
 sources: []
-tags: []
+tags: []         # namespaced, from .claude/tags.md: client/, tech/, theme/, process/
 aliases: []      # 1+ plain names for Quick Switcher, unique across the wiki
 ---
 # {{title}}

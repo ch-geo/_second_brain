@@ -16,12 +16,15 @@ Errors (exit 1): broken links and missing attachments (wiki and Progress Board c
   missing '(N sources)' on index lines, missing/invalid frontmatter (dates, status values, superseded_by,
   sources: links to non-source pages, raw_hash length), duplicate ^todo- IDs, Triage/TODO cards whose
   block does not exist, files that are not valid UTF-8, missing or empty 'aliases:', an alias with
-  | # [ ] or ^, an alias that matches another page's file name or alias (case does not matter).
+  | # [ ] or ^, an alias that matches another page's file name or alias (case does not matter),
+  a missing .claude/tags.md or a heading in it that is not a namespace, a page tag that is not in
+  .claude/tags.md, a missing or invalid 'kind:' on entity/topic pages, 'kind:' on any other page type.
 Warnings (exit 0): orphan pages (links from index, log and todos do not count), stale pages, pending or
   changed raw files, no raw_hash, case mismatches, wrong '(N sources)' count, index section order,
   #todo blocks without a card, cards in the wrong lane, file names that are not kebab-case,
   meeting source pages without 'series:', series names that are not kebab-case or that look like
-  another series name, 'series:' on a page that is not a source.
+  another series name, 'series:' on a page that is not a source, a tag in .claude/tags.md that no page uses,
+  a topic page without the '## Related' Base view.
 Style warnings (--style, exit 0): sentences over 25 words, vague words in sentences with no number.
 Quotes, tables, headings and code are not checked.
 Raw files listed in scripts/ingest-skip.txt are never pending.
@@ -45,12 +48,13 @@ SPECIAL = {"index", "log", "todos"}  # todos.md is a Dataview view, not a conten
 
 def set_root(root):
     """Point all paths at the wiki repo in root. The default is the repo that holds this script."""
-    global ROOT, WIKI, RAW, SKIP_FILE, BOARD
+    global ROOT, WIKI, RAW, SKIP_FILE, BOARD, TAGS_FILE
     ROOT = Path(root).resolve()
     WIKI = ROOT / "wiki"
     RAW = ROOT / "raw"
     SKIP_FILE = ROOT / "scripts" / "ingest-skip.txt"
     BOARD = ROOT / "Progress Board.md"
+    TAGS_FILE = ROOT / ".claude" / "tags.md"
 
 
 set_root(Path(__file__).resolve().parent.parent)
@@ -59,6 +63,13 @@ REQUIRED = ("type", "created", "updated", "sources")
 KEBAB_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SOURCE_NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 # These page types need a 'status' key with one of these values.
+# 'kind:' says what an entity or topic page is. Tags hold cross-cutting facets only.
+KIND_VALUES = {
+    "entity": ("person", "team", "org", "client", "system", "tool", "repo"),
+    "topic": ("pattern", "lesson", "concept"),
+}
+NAMESPACES = ("client", "tech", "theme", "process")  # The headings of .claude/tags.md
+RELATED_RE = re.compile(r"^## Related\s*\n+```base\n", re.M)  # The live hub view on topic pages
 STATUS_VALUES = {
     "entity": ("active", "inactive"),
     "phase": ("planned", "active", "done"),
@@ -300,6 +311,57 @@ def yaml_list(value):
     return [unquote(i.strip()) for i in items if i.strip()]
 
 
+def load_tags(errors):
+    """Return the set of 'namespace/value' tags in .claude/tags.md. Record errors for a bad file."""
+    if not TAGS_FILE.exists():
+        errors.append(".claude/tags.md is missing (copy it from the template: it lists the allowed tags)")
+        return set()
+    tags, ns = set(), None
+    for n, line in enumerate(TAGS_FILE.read_text(encoding="utf-8").splitlines(), 1):
+        heading = re.match(r"^##\s+(.+?)\s*$", line)
+        if heading:
+            ns = heading.group(1).strip().strip("`").rstrip("/")
+            if ns not in NAMESPACES:
+                errors.append(f".claude/tags.md:{n}: heading '{ns}' is not a namespace ({' | '.join(NAMESPACES)})")
+                ns = None
+            continue
+        item = re.match(r"^- +`?([^\s`—]+)`?", line)
+        if ns and item:
+            value = item.group(1)
+            if KEBAB_RE.match(value):
+                tags.add(f"{ns}/{value}")
+            else:
+                errors.append(f".claude/tags.md:{n}: tag value '{value}' is not kebab-case")
+    return tags
+
+
+def check_tags(pages, errors, warnings):
+    """Every page tag is namespace/value and listed in .claude/tags.md. Warn on listed tags that no page uses."""
+    allowed = load_tags(errors)
+    if not TAGS_FILE.exists():
+        return
+    used = set()
+    for name, p in pages.items():
+        if name in SPECIAL or p["error"] or p["fm"] is None:
+            continue
+        where = p["path"].relative_to(ROOT).as_posix()
+        for tag in yaml_list(p["fm"].get("tags")):
+            tag = tag.lstrip("#")
+            used.add(tag)
+            if tag in allowed:
+                continue
+            ns = tag.split("/", 1)[0] if "/" in tag else None
+            if ns is None:
+                hint = " or ".join(f"{n}/{tag}" for n in NAMESPACES if f"{n}/{tag}" in allowed) or "<namespace>/" + tag
+                errors.append(f"{where}: tag '{tag}' has no namespace (use {hint}, or add it to .claude/tags.md)")
+            elif ns not in NAMESPACES:
+                errors.append(f"{where}: tag '{tag}' has an unknown namespace (use {' | '.join(NAMESPACES)})")
+            else:
+                errors.append(f"{where}: tag '{tag}' is not in .claude/tags.md (add it when 2+ pages need it)")
+    for tag in sorted(allowed - used):
+        warnings.append(f".claude/tags.md: tag '{tag}' is not used on any page (prune it)")
+
+
 def check_aliases(pages, errors):
     """Each content page needs 1+ aliases. An alias must not name another page (file name or alias)."""
     owners = {}  # casefolded name -> page stems that claim it
@@ -431,6 +493,7 @@ def lint(pages, stale_days):
     check_index(pages, errors, warnings)
     check_series(pages, errors, warnings)
     check_aliases(pages, errors)
+    check_tags(pages, errors, warnings)
 
     index = pages.get("index")
     indexed = {t.lower() for t in index["links"]} if index else set()
@@ -466,6 +529,15 @@ def lint(pages, stale_days):
             warnings.append(f"{rel(p)}: file name is not kebab-case (use a-z, 0-9 and -)")
         elif fm.get("type") == "source" and not SOURCE_NAME_RE.match(name):
             warnings.append(f"{rel(p)}: source file name is not YYYY-MM-DD-<slug>.md")
+        kinds = KIND_VALUES.get(fm.get("type"))
+        if kinds and not fm.get("kind"):
+            errors.append(f"{rel(p)}: frontmatter missing 'kind' (required on {fm['type']} pages: {' | '.join(kinds)})")
+        elif kinds and fm["kind"] not in kinds:
+            errors.append(f"{rel(p)}: kind '{fm['kind']}' is not one of: {' | '.join(kinds)}")
+        elif not kinds and fm.get("kind"):
+            errors.append(f"{rel(p)}: 'kind:' is only for entity and topic pages")
+        if fm.get("type") == "topic" and not RELATED_RE.search(p["text"]):
+            warnings.append(f"{rel(p)}: topic page without the '## Related' Base view (copy it from _templates/wiki/topic.md)")
         allowed = STATUS_VALUES.get(fm.get("type"))
         if allowed and "status" not in fm:
             errors.append(f"{rel(p)}: frontmatter missing 'status' (required on {fm['type']} pages)")
