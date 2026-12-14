@@ -72,3 +72,8 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - `tags: [person | team | …]` and `status: a | b | c` parsed as literal strings. Each template now has one valid default, and a YAML comment lists the options.
 - `decision.md` has a commented `superseded_by:` line for superseded decisions.
 - Changed: _templates/wiki/{entity,decision,phase}.md
+
+## [2026-12-14] schema | Source template TODO block matches the spec
+- The details block in `_templates/wiki/source.md` now has the same fields as the CLAUDE.md example, including `**Related:**`.
+- CLAUDE.md now says where the tag goes: after the title and before the date, on the card and on the details line. The card spec has a tagged example.
+- Changed: CLAUDE.md, _templates/wiki/source.md
