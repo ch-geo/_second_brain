@@ -17,6 +17,7 @@ import argparse
 import datetime as dt
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,6 +32,7 @@ LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#]+)#\^([\w-]+)")
 CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+COMMENT_RE = re.compile(r"(?:^|\s)#.*")  # a # inside a path is not a comment
 MAX_WORDS = 25  # ASD-STE100 limit for descriptions (procedures: 20)
 VAGUE_RE = re.compile(
     r"\b(significantly|substantially|considerably|greatly|drastically|dramatically|hugely|massively"
@@ -38,6 +40,13 @@ VAGUE_RE = re.compile(
     re.I,
 )
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\[`*\"(])")
+
+
+def unquote(value):
+    """Remove one pair of YAML quotes from a scalar: "2026-01-01" or 'source'."""
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
 
 
 def parse_frontmatter(text):
@@ -52,10 +61,24 @@ def parse_frontmatter(text):
         m = re.match(r"^([A-Za-z_][\w-]*):\s*(.*)$", line)
         if m:
             key = m.group(1)
-            fm[key] = m.group(2).strip()
+            fm[key] = unquote(m.group(2).strip())
         elif key and line.startswith((" ", "-")):
             fm[key] = (fm[key] + "\n" + line).strip()
     return fm
+
+
+def parse_date(fm, key, where, errors):
+    """Return the date in fm[key], or None. Record an error for a value that is not a real date."""
+    value = fm.get(key, "")
+    if not value:
+        return None
+    if DATE_RE.match(value):
+        try:
+            return dt.date.fromisoformat(value)
+        except ValueError:  # For example 2026-13-45: the shape is correct, the date does not exist.
+            pass
+    errors.append(f"{where}: '{key}' is not a valid YYYY-MM-DD date: {value!r}")
+    return None
 
 
 def raw_paths(value):
@@ -68,13 +91,22 @@ def raw_paths(value):
     return [p for p in paths if p.startswith("raw/") and "<" not in p]
 
 
+def read_text(path):
+    """Return (text, error). Decode as UTF-8 and remove a byte order mark (BOM)."""
+    try:
+        return path.read_bytes().decode("utf-8-sig"), None
+    except UnicodeDecodeError as e:
+        return "", f"not valid UTF-8 ({e.reason} at byte {e.start})"
+
+
 def load_pages():
     pages = {}
     for path in sorted(WIKI.rglob("*.md")):
-        text = path.read_text(encoding="utf-8")
+        text, error = read_text(path)
         pages[path.stem] = {
             "path": path,
             "text": text,
+            "error": error,
             "fm": parse_frontmatter(text),
             "links": set(LINK_RE.findall(CODE_RE.sub("", text))),
         }
@@ -82,11 +114,19 @@ def load_pages():
 
 
 def skipped():
-    """Raw paths deliberately not ingested (one per line, # comments allowed)."""
+    """Raw paths deliberately not ingested (one per line, # comments allowed).
+
+    A comment starts with # at the start of a line or after whitespace, so raw/notes/b#1.md is a path.
+    """
     if not SKIP_FILE.exists():
         return set()
-    lines = (l.split("#", 1)[0].strip() for l in SKIP_FILE.read_text(encoding="utf-8").splitlines())
+    lines = (COMMENT_RE.sub("", l).strip() for l in read_text(SKIP_FILE)[0].splitlines())
     return {l for l in lines if l}
+
+
+def nfc(path):
+    """Normalize a path to NFC. macOS can store file names as NFD."""
+    return unicodedata.normalize("NFC", path)
 
 
 def pending(pages):
@@ -94,12 +134,13 @@ def pending(pages):
     for p in pages.values():
         if p["fm"] and p["fm"].get("type") == "source":
             ingested.update(raw_paths(p["fm"].get("raw")))
+    ingested = {nfc(i) for i in ingested}
     files = [
         f.relative_to(ROOT).as_posix()
         for f in sorted(RAW.rglob("*"))
         if f.is_file() and not f.name.startswith(".") and "assets" not in f.relative_to(RAW).parts
     ]
-    return [f for f in files if f not in ingested]
+    return [f for f in files if nfc(f) not in ingested]
 
 
 def lint(pages, stale_days):
@@ -125,7 +166,10 @@ def lint(pages, stale_days):
 
     # Board cards link back to their source pages.
     if BOARD.exists():
-        board = CODE_RE.sub("", BOARD.read_text(encoding="utf-8"))
+        board, error = read_text(BOARD)
+        if error:
+            errors.append(f"{BOARD.name}: {error}")
+        board = CODE_RE.sub("", board)
         # Cards use path-qualified links (wiki/sources/x): a raw file usually shares the stem.
         board_page = lambda t: next((p for p in pages.values() if p["path"] == ROOT / f"{t.strip()}.md"), None)
         for target in sorted(set(LINK_RE.findall(board))):
@@ -144,6 +188,9 @@ def lint(pages, stale_days):
 
     today = dt.date.today()
     for name, p in pages.items():
+        if p["error"]:
+            errors.append(f"{rel(p)}: {p['error']}")
+            continue
         if name in SPECIAL:
             continue
         if name not in indexed:
@@ -166,11 +213,12 @@ def lint(pages, stale_days):
         for raw in raw_paths(fm.get("raw")):
             if not (ROOT / raw).exists():
                 errors.append(f"{rel(p)}: raw file not found: {raw}")
-        updated = fm.get("updated", "")
-        if updated and not DATE_RE.match(updated):
-            errors.append(f"{rel(p)}: 'updated' is not YYYY-MM-DD: {updated!r}")
-        elif updated and (today - dt.date.fromisoformat(updated)).days > stale_days:
+        created = parse_date(fm, "created", rel(p), errors)
+        updated = parse_date(fm, "updated", rel(p), errors)
+        if updated and (today - updated).days > stale_days:
             warnings.append(f"{rel(p)}: stale (updated {updated})")
+        if created and updated and updated < created:
+            warnings.append(f"{rel(p)}: 'updated' ({updated}) is earlier than 'created' ({created})")
 
     for target in sorted(indexed - pages.keys()):
         errors.append(f"wiki/index.md: entry [[{target}]] has no page")
