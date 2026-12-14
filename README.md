@@ -1,5 +1,7 @@
 # Project Wiki Template
 
+[![CI](https://github.com/ch-geo/_second_brain/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-geo/_second_brain/actions/workflows/ci.yml)
+
 This template gives each project a knowledge base. Claude Code keeps the knowledge base current, and you read it in Obsidian. The template uses the "LLM Wiki" pattern:
 - **You** add raw material, ask questions and set the direction.
 - **Claude** writes a wiki from that material and keeps it current. Claude summarizes each source, links related pages, flags contradictions and updates the index and the log.
@@ -77,6 +79,19 @@ python3 scripts/wiki_lint.py               # structural health check
 python3 scripts/wiki_lint.py --style       # health check plus writing-style warnings
 grep "^## \[" wiki/log.md | tail -5        # 5 most recent log entries
 ```
+
+## Checks
+
+Two layers of checks keep the wiki valid and keep keys out of git.
+
+| Check | Pre-commit hook (`.githooks/pre-commit`) | CI (`.github/workflows/ci.yml`) |
+|---|---|---|
+| `scripts/check_secrets.py` | Staged files | All tracked files |
+| `scripts/wiki_lint.py` (errors only) | Yes | Yes |
+| `python3 -m unittest discover -s tests` | No | Yes, if `tests/` exists |
+| [gitleaks](https://github.com/gitleaks/gitleaks) | No | All commits |
+
+CI runs on each push and each pull request. It installs the gitleaks CLI, pinned to a version and a SHA-256, because the CLI needs no licence key. In your own repo, change the badge URL at the top of this README to your repo.
 
 ## TODOs
 
