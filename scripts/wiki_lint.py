@@ -43,7 +43,13 @@ TYPES = {"source", "entity", "topic", "phase", "decision", "analysis", "overview
 REQUIRED = ("type", "created", "updated", "sources")
 KEBAB_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SOURCE_NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
-STATUS_TYPES = ("entity", "phase", "decision", "overview")  # These page types need a 'status' key.
+# These page types need a 'status' key with one of these values.
+STATUS_VALUES = {
+    "entity": ("active", "inactive"),
+    "phase": ("planned", "active", "done"),
+    "decision": ("proposed", "accepted", "superseded"),
+    "overview": ("active", "closed"),
+}
 # [[target#heading|alias]]. In a table the alias pipe is escaped: [[target\|alias]].
 LINK_RE = re.compile(r"\[\[([^\]|#\\]+)(?:#[^\]|]*?)?(?:\\?\|[^\]]*)?\]\]")
 BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#\\]+)#\^([\w-]+)")
@@ -361,8 +367,16 @@ def lint(pages, stale_days):
             warnings.append(f"{rel(p)}: file name is not kebab-case (use a-z, 0-9 and -)")
         elif fm.get("type") == "source" and not SOURCE_NAME_RE.match(name):
             warnings.append(f"{rel(p)}: source file name is not YYYY-MM-DD-<slug>.md")
-        if fm.get("type") in STATUS_TYPES and "status" not in fm:
+        allowed = STATUS_VALUES.get(fm.get("type"))
+        if allowed and "status" not in fm:
             errors.append(f"{rel(p)}: frontmatter missing 'status' (required on {fm['type']} pages)")
+        elif allowed and fm["status"] not in allowed:
+            errors.append(f"{rel(p)}: status '{fm['status']}' is not one of: {' | '.join(allowed)}")
+        if fm.get("type") == "decision" and fm.get("status") == "superseded":
+            new = [t.strip() for t in LINK_RE.findall(fm.get("superseded_by", ""))]
+            ref = pages.get(folded.get(new[0].lower())) if new else None
+            if not ref or (ref["fm"] or {}).get("type") != "decision":
+                errors.append(f"{rel(p)}: a superseded decision needs 'superseded_by:' with a [[link]] to a decision page")
         for target in source_links(fm):
             ref = pages.get(folded.get(target.lower()))
             if ref and (ref["fm"] or {}).get("type") != "source":  # A missing page is a broken link above.
