@@ -1,10 +1,10 @@
 # Project Wiki Template
 
-A per-project knowledge base, kept up to date by an LLM (Claude Code) and read in Obsidian. It follows the "LLM Wiki" pattern:
-- **You** drop raw material in, ask questions and steer.
-- **Claude** maintains a structured, interlinked wiki on top of that material. It summarizes, cross-references, flags contradictions and keeps the index and log current.
+This template gives each project a knowledge base. Claude Code keeps the knowledge base current, and you read it in Obsidian. The template uses the "LLM Wiki" pattern:
+- **You** add raw material, ask questions and set the direction.
+- **Claude** writes a wiki from that material and keeps it current. Claude summarizes each source, links related pages, flags contradictions and updates the index and the log.
 
-Knowledge compounds instead of being re-derived from raw files on every question.
+The wiki keeps what Claude learns. Thus Claude does not read all raw files again for each question.
 
 > Obsidian is the IDE, Claude is the programmer, the wiki is the codebase.
 
@@ -12,14 +12,14 @@ Knowledge compounds instead of being re-derived from raw files on every question
 
 | Path | Owner | What |
 |---|---|---|
-| `raw/` | you | Immutable sources: `meetings/`, `daily/`, `resources/`, `notes/`, `assets/` |
-| `wiki/` | Claude | `index.md`, `log.md`, `overview.md` plus `sources/`, `phases/`, `topics/`, `entities/`, `decisions/`, `analyses/` |
-| `CLAUDE.md` | both | The schema: conventions and workflows Claude follows. Evolve it as you go. |
-| `.claude/commands/` | both | `/ingest`, `/query`, `/lint`, `/refactor` |
+| `raw/` | you | Your sources, in `meetings/`, `daily/`, `resources/`, `notes/` and `assets/`. Claude reads them but never changes them. |
+| `wiki/` | Claude | `index.md`, `log.md` and `overview.md`, plus the folders `sources/`, `phases/`, `topics/`, `entities/`, `decisions/` and `analyses/` |
+| `CLAUDE.md` | both | The schema: the conventions and workflows that Claude follows. Change it when your needs change. |
+| `.claude/commands/` | both | The slash commands `/ingest`, `/query`, `/lint` and `/refactor` |
 | `.claude/settings.json` | both | Shared Claude Code permissions. They allow the lint script, qmd search and read-only git commands without a prompt. Put your own permissions in `.claude/settings.local.json`, which git ignores. |
-| `_templates/` | you | Note templates: `New Note` (the Cmd+N router), Meeting, Standup, Note, Resource and Daily. `_templates/wiki/` holds the page skeletons Claude uses. |
+| `_templates/` | you | Note templates: `New Note` (the Cmd+N router), Meeting, Standup, Note, Resource and Daily. `_templates/wiki/` holds the page skeletons that Claude uses. |
 | `scripts/` | — | `wiki_lint.py` (health check) and `setup-qmd.sh` (search index) |
-| `Progress Board.md` | you (Claude appends to Triage/TODO) | Kanban board. Ingest adds TODO cards here; see [TODOs](#todos). |
+| `Progress Board.md` | you (Claude only adds cards to Triage and TODO) | Kanban board. `/ingest` adds TODO cards to it (see [TODOs](#todos)). |
 
 ## Prerequisites
 
