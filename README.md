@@ -131,3 +131,19 @@ Caveats:
 - The transcript has no speaker labels. Mic and call audio are mixed into one file, and the local engine cannot tell speakers apart.
 - Everything the computer plays during the call (notifications, videos) is recorded too.
 - Start recording with the meeting note open in editing view. The transcript goes to the note the recording was embedded in, even if you switch notes meanwhile. Without such a note it is written as a file next to the audio, which is git-ignored and not picked up by `/ingest`.
+
+## Licence
+
+The template's own files use the MIT licence (see [`LICENSE`](LICENSE)). The vendored plugins keep their upstream licences. Each plugin folder under `.obsidian/plugins/` holds a copy of its licence in `LICENSE`.
+
+| Plugin | Upstream repo | Licence |
+|---|---|---|
+| Dataview | [blacksmithgu/obsidian-dataview](https://github.com/blacksmithgu/obsidian-dataview) | MIT |
+| Excalidraw | [zsviczian/obsidian-excalidraw-plugin](https://github.com/zsviczian/obsidian-excalidraw-plugin) | AGPL-3.0 |
+| Kanban | [mgmeyers/obsidian-kanban](https://github.com/mgmeyers/obsidian-kanban) | GPL-3.0 |
+| Templater | [SilentVoid13/Templater](https://github.com/SilentVoid13/Templater) | AGPL-3.0 |
+| Advanced Audio Recorder | [akhmialeuski/advanced-audio-recorder](https://github.com/akhmialeuski/advanced-audio-recorder) | MIT |
+| Smart Connections | [brianpetro/obsidian-smart-connections](https://github.com/brianpetro/obsidian-smart-connections) | Smart Plugins License Agreement |
+| Smart Lookup | [brianpetro/smart-lookup-obsidian](https://github.com/brianpetro/smart-lookup-obsidian) | Smart Plugins License Agreement |
+
+The Smart Plugins licence permits internal use within one organization but forbids a competing general-purpose product built on the plugins.
