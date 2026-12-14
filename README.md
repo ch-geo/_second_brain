@@ -32,7 +32,7 @@ Install these tools before you do the steps in [After cloning](#after-cloning). 
 | [Python](https://www.python.org/) 3.9 or newer | `scripts/wiki_lint.py`, which `/ingest`, `/lint` and `/refactor` run. It uses the standard library only. | [python.org](https://www.python.org/downloads/) or your package manager |
 | [Node.js](https://nodejs.org/) with [npm](https://www.npmjs.com/) | Installs [qmd](https://github.com/tobi/qmd), the search index for `wiki/` | [nodejs.org](https://nodejs.org/), then `npm i -g @tobilu/qmd` |
 | [Perl](https://www.perl.org/) | `scripts/setup-qmd.sh` uses it to fill the placeholders in `CLAUDE.md` and the commands | Preinstalled on macOS |
-| [Obsidian](https://obsidian.md/download) 1.14.4 or newer | Shows the vault. Advanced Audio Recorder needs 1.14.4 or newer. All other plugins also work with these versions. | [obsidian.md/download](https://obsidian.md/download) |
+| [Obsidian](https://obsidian.md/download) 1.14.4 or newer | Shows the vault. Advanced Audio Recorder needs 1.14.4 or newer. | [obsidian.md/download](https://obsidian.md/download) |
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and a speech model (optional) | Transcribes recorded meetings on your computer | See [Recording meetings](#recording-meetings) |
 
 ### Platforms
