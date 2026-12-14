@@ -629,6 +629,20 @@ class SeriesTest(LintTestCase):
         _, _, _, out = self.wiki.lint("--series")
         self.assertIn("No meeting series.", out)
 
+    def test_series_name_lists_its_pages(self):
+        self.meeting("2026-12-01-arch-review", '"arch-review"')
+        self.meeting("2026-12-08-arch-review", "arch-review")
+        self.meeting("2026-11-01-steerco", "steerco")
+        self.wiki.finish()
+        code, _, _, out = self.wiki.lint("--series", "Arch Review")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.split(), ["[[2026-12-01-arch-review]]", "[[2026-12-08-arch-review]]"])
+
+    def test_unknown_series_name_is_an_error(self):
+        self.wiki.finish()
+        code, _, _, out = self.wiki.lint("--series", "nope")
+        self.assertEqual(code, 1)
+        self.assertIn("no meeting series 'nope'", out)
 
 if __name__ == "__main__":
     unittest.main()

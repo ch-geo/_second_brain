@@ -9,6 +9,7 @@ Usage:
   python3 scripts/wiki_lint.py --root DIR      # check the wiki repo in DIR (tests use it)
   python3 scripts/wiki_lint.py --hash raw/x.md # print the raw_hash value for each raw file
   python3 scripts/wiki_lint.py --series        # list the meeting series: count, last date, last page
+  python3 scripts/wiki_lint.py --series NAME   # list the meeting pages of one series, oldest first
 
 Errors (exit 1): broken links and missing attachments (wiki and Progress Board cards), index drift,
   missing '(N sources)' on index lines, missing/invalid frontmatter (dates, status values, superseded_by,
@@ -502,7 +503,8 @@ def main():
     ap.add_argument("--style", action="store_true", help="also warn on long sentences and vague words")
     ap.add_argument("--root", type=Path, help="wiki repo to check (default: the repo that holds this script)")
     ap.add_argument("--hash", nargs="+", metavar="PATH", help="print the raw_hash of each raw file, in order")
-    ap.add_argument("--series", action="store_true", help="list the meeting series, newest last meeting first")
+    ap.add_argument("--series", nargs="?", const="", metavar="NAME",
+                    help="list the meeting series, newest last meeting first; with NAME, list its pages")
     args = ap.parse_args()
     if args.root:
         set_root(args.root)
@@ -519,7 +521,15 @@ def main():
         return code
 
     pages = load_pages()
-    if args.series:
+    if args.series:  # NAME: the pages of one series. Case, '-', '_' and spaces do not matter.
+        found = series(pages)
+        match = [s for s in found if re.sub(r"[-_ ]", "", s.lower()) == re.sub(r"[-_ ]", "", args.series.lower())]
+        if not match:
+            print(f"ERROR   no meeting series '{args.series}'. Run --series to list them.", file=sys.stderr)
+            return 1
+        print("\n".join(f"[[{page}]]" for name in match for page in found[name]))
+        return 0
+    if args.series == "":
         rows = [(members[-1][:10], name, len(members), members[-1]) for name, members in series(pages).items()]
         for last, name, count, page in sorted(rows, reverse=True):
             print(f"{name}\t{count} meetings\tlast {last}\t[[{page}]]")
