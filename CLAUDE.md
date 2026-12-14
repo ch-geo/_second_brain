@@ -53,9 +53,16 @@ Page skeletons for each type live in `_templates/wiki/`. Copy the matching one w
   updated: YYYY-MM-DD
   sources: ["[[2026-01-15-kickoff]]"]   # source pages backing this page; [] on source pages
   tags: []
-  status: active                          # only for entity/phase/decision/overview (see templates)
+  status: active                          # only for entity/phase/decision/overview (values below)
   ---
   ```
+  `status:` values per type. Other types have no `status:`.
+  - entity: `active | inactive`
+  - phase: `planned | active | done`
+  - decision: `proposed | accepted | superseded`. A superseded decision also carries `superseded_by: "[[new-decision]]"`.
+  - overview: `active | closed`
+
+  Some types have more fields: decision `date:`, phase `start:` and `end:`, analysis `question:`, overview `client:`, `role:`, `start:` and `end:`. The templates in `_templates/wiki/` show them.
   Source pages also carry `raw: raw/<path>` (the raw file they summarize; repeat as a list for multi-file sources).
   They also carry `raw_hash: sha256:<12 hex>`, the output of `python3 scripts/wiki_lint.py --hash <path>`. For a multi-file source, give a list in the same order as `raw:`.
 - **Traceability**: every non-obvious claim cites a source page inline, e.g. `… moved to BigQuery ([[2026-02-03-arch-review]])`.

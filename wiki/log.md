@@ -62,3 +62,8 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Source pages store `raw_hash:`, the output of `wiki_lint.py --hash`. `--pending` marks a raw file `(changed)` when its hash differs.
 - Re-ingest updates the existing source page. It adds an "Updated on re-ingest" note, refreshes `raw_hash:` and propagates the changes like a normal ingest. It keeps existing `^todo-` IDs.
 - Changed: CLAUDE.md (frontmatter spec, ingest steps 1 and 4, Re-ingest), .claude/commands/ingest.md, _templates/wiki/source.md, README.md (Daily use)
+
+## [2026-12-14] schema | Status values and type-specific fields
+- CLAUDE.md now lists the `status:` values per type: entity active|inactive, phase planned|active|done, decision proposed|accepted|superseded (plus `superseded_by:`), overview active|closed. The linter enforces them.
+- CLAUDE.md now names the type-specific fields (decision `date:`, phase `start:`/`end:`, analysis `question:`, overview `client:`/`role:`/`start:`/`end:`) and points to the templates.
+- Changed: CLAUDE.md
