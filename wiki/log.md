@@ -101,3 +101,8 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Removed from CLAUDE.md: the Ingest, Query, Lint and Refactor step lists. Each command file already held them.
 - Fixed the pointers to the moved sections in the commands, README.md (TODOs) and wiki/todos.md.
 - Changed: CLAUDE.md, .claude/commands/{ingest,query,lint,refactor}.md, README.md, wiki/todos.md
+
+## [2026-12-14] schema | Add /status
+- `/status [days=7]` gives a digest in chat: log entries in the period, pages created and updated, open questions added and resolved, open cards by lane and tag, stale pages and pending raw files. It is read-only and offers to file the digest as an analysis.
+- Changed: CLAUDE.md (Workflows), README.md (Layout, Daily use)
+- Created: .claude/commands/status.md
