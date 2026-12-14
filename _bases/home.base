@@ -1,0 +1,80 @@
+# Views for Home.md. Synced from the template: put project-specific views in your own .base file.
+# Stale pages uses 90 days, the default of `wiki_lint.py --stale-days`. Change both together.
+filters:
+  and:
+    - file.inFolder("wiki")
+    - file.ext == "md"
+    - 'file.name != "index"'
+    - 'file.name != "log"'
+    - 'file.name != "todos"'
+views:
+  - type: table
+    name: Recently updated
+    order:
+      - file.name
+      - aliases
+      - type
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+    limit: 20
+  - type: table
+    name: Sources by series
+    filters:
+      and:
+        - 'type == "source"'
+        - '!series.isEmpty()'
+        - 'series != "none"'
+    groupBy:
+      property: series
+      direction: ASC
+    order:
+      - file.name
+      - aliases
+      - updated
+    sort:
+      - property: file.name
+        direction: DESC
+  - type: table
+    name: Stale pages
+    filters:
+      and:
+        - 'status == "active"'
+        - 'updated < today() - "90d"'
+    order:
+      - file.name
+      - type
+      - updated
+    sort:
+      - property: updated
+        direction: ASC
+  - type: table
+    name: Decisions
+    filters:
+      and:
+        - 'type == "decision"'
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - aliases
+      - date
+      - status
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: Phases
+    filters:
+      and:
+        - 'type == "phase"'
+    order:
+      - file.name
+      - status
+      - start
+      - end
+    sort:
+      - property: start
+        direction: ASC

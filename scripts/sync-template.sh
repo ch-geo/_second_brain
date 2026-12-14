@@ -13,15 +13,15 @@
 #   4. You review the changes with `git diff --staged`, and then commit them.
 #
 # Schema paths: CLAUDE.md, .claude/commands, .claude/hooks, .claude/settings.json, _templates/wiki, scripts,
-#   tests, .githooks, .github, .obsidian/core-plugins.json, .obsidian/backlink.json.
-#   The sync overwrites a core plugin that you turned on or off in your own vault.
+#   tests, .githooks, .github, .obsidian/core-plugins.json, .obsidian/backlink.json, Home.md, _bases.
+#   The sync overwrites a core plugin that you turned on or off in your own vault, and your edits to Home.md.
 # .gitignore: the script adds the template lines that your .gitignore does not have. It never removes a line.
 # The script never touches .claude/project.md, wiki/, raw/, "Progress Board.md" or scripts/ingest-skip.txt.
 # It does not delete files: a file that the template removed stays in your repo.
 set -euo pipefail
 ARGS=("$@")
 
-SCHEMA_PATHS="CLAUDE.md .claude/commands .claude/hooks .claude/settings.json _templates/wiki scripts tests .githooks .github .obsidian/core-plugins.json .obsidian/backlink.json"
+SCHEMA_PATHS="CLAUDE.md .claude/commands .claude/hooks .claude/settings.json _templates/wiki scripts tests .githooks .github .obsidian/core-plugins.json .obsidian/backlink.json Home.md _bases"
 DRY=0
 BRANCH=main
 while [ $# -gt 0 ]; do

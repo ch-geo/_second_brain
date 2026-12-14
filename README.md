@@ -26,6 +26,7 @@ The wiki keeps what Claude learns. Thus Claude does not read all raw files again
 | `tests/` | — | Fixture tests for `wiki_lint.py`. Run `python3 -m unittest discover -s tests`. |
 | `.githooks/` | — | Git hooks. `pre-commit` runs the secret check on the staged files and the wiki linter (see [Checks](#checks)). |
 | `.github/workflows/` | — | CI: `ci.yml` runs the linter, the tests, the secret check and gitleaks (see [Checks](#checks)). |
+| `Home.md`, `_bases/` | both | Your start page: Bases views over the wiki (recently updated, sources by series, stale pages, decisions, phases). The template sync overwrites them. |
 | `Progress Board.md` | you (Claude only adds cards to Triage and TODO) | Kanban board. `/ingest` adds TODO cards to it (see [TODOs](#todos)). |
 
 ## Prerequisites
@@ -85,9 +86,9 @@ Do these steps once for each new project.
 
 | Synced (schema) | Merged | Never synced (your project) |
 |---|---|---|
-| `CLAUDE.md`, `.claude/commands/`, `.claude/hooks/`, `.claude/settings.json`, `_templates/wiki/`, `scripts/`, `tests/`, `.githooks/`, `.github/`, `.obsidian/core-plugins.json`, `.obsidian/backlink.json` | `.gitignore`: the script adds the template lines that your file does not have. It keeps your own lines. | `.claude/project.md`, `wiki/`, `raw/`, `Progress Board.md`, `scripts/ingest-skip.txt`, the note templates in `_templates/` |
+| `CLAUDE.md`, `.claude/commands/`, `.claude/hooks/`, `.claude/settings.json`, `_templates/wiki/`, `scripts/`, `tests/`, `.githooks/`, `.github/`, `.obsidian/core-plugins.json`, `.obsidian/backlink.json`, `Home.md`, `_bases/` | `.gitignore`: the script adds the template lines that your file does not have. It keeps your own lines. | `.claude/project.md`, `wiki/`, `raw/`, `Progress Board.md`, `scripts/ingest-skip.txt`, the note templates in `_templates/` |
 
-The script stops if a schema path has uncommitted changes. It does not delete files that the template removed. Delete them yourself after you read the diffstat. The sync resets the core plugins that you turned on or off in Obsidian. New lint rules can fail on existing pages: run `/lint` before you commit. If you changed `CLAUDE.md` or `.claude/settings.json` for your project, merge your changes again after the sync. Put personal permissions in `.claude/settings.local.json`, which the sync never touches.
+The script stops if a schema path has uncommitted changes. It does not delete files that the template removed. Delete them yourself after you read the diffstat. The sync resets the core plugins that you turned on or off in Obsidian, and your edits to `Home.md`. New lint rules can fail on existing pages: run `/lint` before you commit. If you changed `CLAUDE.md` or `.claude/settings.json` for your project, merge your changes again after the sync. Put personal permissions in `.claude/settings.local.json`, which the sync never touches.
 
 ## Daily use
 
@@ -224,8 +225,9 @@ The vault includes these settings. You do not have to change them.
 - **Graph view.** The graph shows only `wiki/`, with one color for each page type.
 - **Properties and backlinks.** The Properties core plugin is on. Each note shows its backlinks at the bottom, so an entity page lists every page that links to it.
 - **Aliases.** Each wiki page has plain names in `aliases:`. Quick Switcher (Cmd/Ctrl+O) finds a page by these names.
+- **Home.** `Home.md` shows Bases views over the wiki: recently updated pages, sources by meeting series, stale pages (active, no update in 90 days, the same as `wiki_lint.py`), decisions and phases. Bookmark it once per vault (Obsidian keeps bookmarks in `.obsidian/bookmarks.json`, which Git ignores).
 - **Local graph (one-time step).** Obsidian keeps the sidebar layout in `.obsidian/workspace.json`, which Git ignores. Open the command palette and run *Graph view: Open local graph*. Drag the tab into the right sidebar and set the depth to 1.
-- **Plugins.** The vault includes [Kanban](https://github.com/community-archive/obsidian-kanban), [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin), [Dataview](https://github.com/blacksmithgu/obsidian-dataview), [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder), [Templater](https://github.com/SilentVoid13/Templater), [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian). `overview.md` uses Dataview tables to show recent changes and decisions.
+- **Plugins.** The vault includes [Kanban](https://github.com/community-archive/obsidian-kanban), [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin), [Dataview](https://github.com/blacksmithgu/obsidian-dataview), [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder), [Templater](https://github.com/SilentVoid13/Templater), [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian). `wiki/todos.md` uses Dataview to list the open cards. `Home.md` and `overview.md` use the built-in Bases plugin instead.
 - **Semantic search.** Smart Connections shows the notes that are related to the open note. Smart Lookup finds notes that match the meaning of a question. Both plugins use a local embedding model (`TaylorAI/bge-micro-v2`). Obsidian downloads the model once from Hugging Face. After that, no note content leaves your computer.
 - **Search index.** The index is in `.smart-env/`. Git ignores this folder, and each computer builds its own index when it first opens the vault. Git tracks the settings file `.smart-env/smart_env.json`, which excludes `_templates/` from the index.
 - **API keys.** Do not add an API key in the plugin settings. Git tracks the files that keep these keys:

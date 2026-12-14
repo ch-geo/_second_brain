@@ -760,3 +760,30 @@ class AliasTest(LintTestCase):
         self.topic("pipeline", '["ETL | load"]')
         _, errors, _ = self.lint()
         self.assertHas(errors, "pipeline.md", "breaks links")
+
+
+class HomeBasesTest(unittest.TestCase):
+    """Home.md and overview.md embed Bases views. Each embed must name a .base file and a view in it."""
+    EMBED_RE = re.compile(r"!\[\[(_bases/[^\]#|]+\.base)#([^\]|]+)\]\]")
+
+    def test_embeds_name_existing_views(self):
+        embeds = []
+        for page in ("Home.md", "wiki/overview.md"):
+            embeds += self.EMBED_RE.findall((REPO / page).read_text(encoding="utf-8"))
+        self.assertTrue(embeds, "no Bases embeds found")
+        for base, view in embeds:
+            path = REPO / base
+            self.assertTrue(path.exists(), f"{base} does not exist")
+            names = re.findall(r"^\s+name:\s*(.+?)\s*$", path.read_text(encoding="utf-8"), re.M)
+            self.assertIn(view, names, f"{base} has no view named '{view}'")
+
+    def test_home_base_has_five_table_views(self):
+        text = (REPO / "_bases/home.base").read_text(encoding="utf-8")
+        self.assertRegex(text, r"(?m)^views:\s*$")
+        self.assertEqual(len(re.findall(r"(?m)^\s+- type: table\s*$", text)), 5)
+
+    def test_home_and_bases_are_synced(self):
+        text = (REPO / "scripts/sync-template.sh").read_text(encoding="utf-8")
+        paths = re.search(r'^SCHEMA_PATHS="([^"]+)"', text, re.M).group(1).split()
+        self.assertIn("Home.md", paths)
+        self.assertIn("_bases", paths)

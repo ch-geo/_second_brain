@@ -36,17 +36,7 @@ See phases: (none yet)
 - 
 
 ## Recently updated
-```dataview
-TABLE type, updated
-FROM "wiki"
-WHERE file.name != "index" AND file.name != "log"
-SORT updated DESC
-LIMIT 10
-```
+![[_bases/home.base#Recently updated]]
 
 ## Decisions
-```dataview
-TABLE status, updated
-FROM "wiki/decisions"
-SORT updated DESC
-```
+![[_bases/home.base#Decisions]]
