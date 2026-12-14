@@ -168,10 +168,10 @@ The template's own files use the MIT licence (see [`LICENSE`](LICENSE)). The ven
 |---|---|---|
 | Dataview | [blacksmithgu/obsidian-dataview](https://github.com/blacksmithgu/obsidian-dataview) | MIT |
 | Excalidraw | [zsviczian/obsidian-excalidraw-plugin](https://github.com/zsviczian/obsidian-excalidraw-plugin) | AGPL-3.0 |
-| Kanban | [mgmeyers/obsidian-kanban](https://github.com/mgmeyers/obsidian-kanban) | GPL-3.0 |
+| Kanban | [community-archive/obsidian-kanban](https://github.com/community-archive/obsidian-kanban) | GPL-3.0 |
 | Templater | [SilentVoid13/Templater](https://github.com/SilentVoid13/Templater) | AGPL-3.0 |
 | Advanced Audio Recorder | [akhmialeuski/advanced-audio-recorder](https://github.com/akhmialeuski/advanced-audio-recorder) | MIT |
 | Smart Connections | [brianpetro/obsidian-smart-connections](https://github.com/brianpetro/obsidian-smart-connections) | Smart Plugins License Agreement |
 | Smart Lookup | [brianpetro/smart-lookup-obsidian](https://github.com/brianpetro/smart-lookup-obsidian) | Smart Plugins License Agreement |
 
-The Smart Plugins licence permits internal use within one organization but forbids a competing general-purpose product built on the plugins.
+The Smart Plugins licence allows private use, internal use within one organization and client-specific work. It forbids one use only: a general-purpose product for Obsidian-like apps that competes with the licensor's commercial offering.
