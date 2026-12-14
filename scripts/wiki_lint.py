@@ -29,12 +29,21 @@ SPECIAL = {"index", "log", "todos"}  # todos.md is a Dataview view, not a conten
 BOARD = ROOT / "Progress Board.md"
 TYPES = {"source", "entity", "topic", "phase", "decision", "analysis", "overview"}
 REQUIRED = ("type", "created", "updated", "sources")
+KEBAB_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SOURCE_NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
+STATUS_TYPES = ("entity", "phase", "decision", "overview")  # These page types need a 'status' key.
 # [[target#heading|alias]]. In a table the alias pipe is escaped: [[target\|alias]].
 LINK_RE = re.compile(r"\[\[([^\]|#\\]+)(?:#[^\]|]*?)?(?:\\?\|[^\]]*)?\]\]")
 BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#\\]+)#\^([\w-]+)")
 # Text that Obsidian does not render as links: code fences, inline code, %% %% and <!-- --> comments.
 CODE_RE = re.compile(r"```.*?```|~~~.*?~~~|%%.*?%%|<!--.*?-->|`[^`\n]*`", re.S)
 ATTACHMENT_RE = re.compile(r"\.[A-Za-z0-9]{1,5}$")  # [[file.png]]: a file extension that is not .md
+TODO_ID_RE = re.compile(r"\^(todo-[\w-]+)\s*$", re.M)  # block ID at the end of a line
+DETAILS_RE = re.compile(r"^\s*- #todo\b.*\^(todo-[\w-]+)\s*$", re.M)  # TODO details block on a source page
+CARD_RE = re.compile(r"^\s*- \[.\]\s*")
+AGENT_LANES = {"Triage", "TODO"}  # The only lanes that ingest writes to
+INDEX_ORDER = ["Overview", "Sources", "Phases", "Topics", "Entities", "Decisions", "Analyses"]
+INDEX_COUNT_RE = re.compile(r"\((\d+) sources?\)\s*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COMMENT_RE = re.compile(r"(?:^|\s)#.*")  # a # inside a path is not a comment
 MAX_WORDS = 25  # ASD-STE100 limit for descriptions (procedures: 20)
@@ -164,6 +173,91 @@ def pending(pages):
     return [f for f in files if nfc(f) not in ingested]
 
 
+def board_cards(board):
+    """Yield (lane, card line) for each card. A lane starts at a '## ' heading."""
+    lane = None
+    for line in board.splitlines():
+        heading = re.match(r"^##\s+(.+?)\s*$", line)
+        if heading:
+            lane = heading.group(1)
+        elif lane and CARD_RE.match(line):
+            yield lane, line
+
+
+def check_board(pages, errors, warnings):
+    """Check the links, block IDs and lanes of the cards on the Progress Board."""
+    if not BOARD.exists():
+        return
+    board, error = read_text(BOARD)
+    if error:
+        errors.append(f"{BOARD.name}: {error}")
+        return
+    board = CODE_RE.sub("", board)
+    # Cards use path-qualified links (wiki/sources/x): a raw file usually shares the stem.
+    board_page = lambda t: next((p for p in pages.values() if p["path"] == ROOT / f"{t.strip()}.md"), None)
+    for target in sorted(links(board)):
+        if not board_page(target):
+            hint = " (use the full wiki/sources/... path)" if target.strip() in pages else ""
+            errors.append(f"{BOARD.name}: broken link [[{target.strip()}]]{hint}")
+
+    carded = set()  # (page path, block ID) for each card link, in all lanes
+    for lane, card in board_cards(board):
+        title = re.sub(r"\[\[[^\]]*\]\]|@\{[^}]*\}", "", CARD_RE.sub("", card)).strip()[:50]
+        for target, block in BLOCK_LINK_RE.findall(card):
+            page = board_page(target)
+            if not page:
+                continue  # The broken link check above reports it.
+            carded.add((page["path"], block))
+            if not re.search(rf"\^{re.escape(block)}\s*$", page["text"], re.M):
+                msg = f"{BOARD.name}: [[{target.strip()}#^{block}]] has no such block (lane {lane})"
+                # The agent writes only to Triage and TODO. A card in a later lane can outlive its block.
+                (errors if lane in AGENT_LANES else warnings).append(msg)
+        suggested = re.search(r"(?<!\S)#suggested\b", card)
+        if lane == "Triage" and not suggested:
+            warnings.append(f"{BOARD.name}: card in Triage without #suggested: {title}")
+        elif lane != "Triage" and suggested:
+            warnings.append(f"{BOARD.name}: #suggested card outside Triage (lane {lane}): {title}")
+
+    for p in pages.values():
+        if p["fm"] and p["fm"].get("type") == "source":
+            for block in DETAILS_RE.findall(CODE_RE.sub("", p["text"])):
+                if (p["path"], block) not in carded:
+                    rel = p["path"].relative_to(ROOT).as_posix()
+                    warnings.append(f"{rel}: #todo block ^{block} has no card on {BOARD.name}")
+
+
+def source_links(fm):
+    """Return the link targets in the frontmatter 'sources:' list."""
+    return [t.strip() for t in LINK_RE.findall(fm.get("sources", ""))]
+
+
+def check_index(pages, errors, warnings):
+    """Check the section order of index.md and the '(N sources)' count on each line."""
+    index = pages.get("index")
+    if not index:
+        return
+    folded = {name.lower(): name for name in pages}
+    sections = []
+    for n, line in enumerate(index["text"].splitlines(), 1):
+        heading = re.match(r"^##\s+(.+?)\s*$", line)
+        if heading:
+            sections += [heading.group(1)] if heading.group(1) in INDEX_ORDER else []
+            continue
+        entry = re.match(r"^\s*- \[\[([^\]|#\\]+)", line)
+        page = pages.get(folded.get(entry.group(1).strip().lower())) if entry else None
+        # Source lines and the overview line carry no count.
+        if not page or not page["fm"] or page["fm"].get("type") in ("source", "overview"):
+            continue
+        want, count = len(source_links(page["fm"])), INDEX_COUNT_RE.search(line)
+        target = entry.group(1).strip()
+        if not count:
+            errors.append(f"wiki/index.md:{n}: [[{target}]] line does not end with '({want} sources)'")
+        elif int(count.group(1)) != want:
+            warnings.append(f"wiki/index.md:{n}: [[{target}]] says {count.group(1)} sources, the page lists {want}")
+    if sections != sorted(sections, key=INDEX_ORDER.index):
+        warnings.append(f"wiki/index.md: sections are not in the order {', '.join(INDEX_ORDER)}")
+
+
 def lint(pages, stale_days):
     errors, warnings = [], []
     rel = lambda p: p["path"].relative_to(ROOT).as_posix()
@@ -199,22 +293,8 @@ def lint(pages, stale_days):
             elif not (name in SPECIAL and (ROOT / f"{target}.md").exists()):
                 errors.append(f"{rel(p)}: broken link [[{target}]]")
 
-    # Board cards link back to their source pages.
-    if BOARD.exists():
-        board, error = read_text(BOARD)
-        if error:
-            errors.append(f"{BOARD.name}: {error}")
-        board = CODE_RE.sub("", board)
-        # Cards use path-qualified links (wiki/sources/x): a raw file usually shares the stem.
-        board_page = lambda t: next((p for p in pages.values() if p["path"] == ROOT / f"{t.strip()}.md"), None)
-        for target in sorted(links(board)):
-            if not board_page(target):
-                hint = " (use the full wiki/sources/... path)" if target.strip() in pages else ""
-                errors.append(f"{BOARD.name}: broken link [[{target.strip()}]]{hint}")
-        for target, block in sorted(set(BLOCK_LINK_RE.findall(board))):
-            page = board_page(target)
-            if page and not re.search(rf"\^{re.escape(block)}\s*$", page["text"], re.M):
-                errors.append(f"{BOARD.name}: [[{target.strip()}#^{block}]] has no such block")
+    check_board(pages, errors, warnings)
+    check_index(pages, errors, warnings)
 
     index = pages.get("index")
     indexed = {t.lower() for t in index["links"]} if index else set()
@@ -226,6 +306,9 @@ def lint(pages, stale_days):
         if p["error"]:
             errors.append(f"{rel(p)}: {p['error']}")
             continue
+        ids = TODO_ID_RE.findall(CODE_RE.sub("", p["text"]))
+        for block in sorted({b for b in ids if ids.count(b) > 1}):
+            errors.append(f"{rel(p)}: block ID ^{block} is not unique ({ids.count(block)} times)")
         if name in SPECIAL:
             continue
         if name.lower() not in indexed:
@@ -243,6 +326,16 @@ def lint(pages, stale_days):
                 errors.append(f"{rel(p)}: frontmatter missing '{key}'")
         if fm.get("type") and fm["type"] not in TYPES:
             errors.append(f"{rel(p)}: unknown type '{fm['type']}'")
+        if not KEBAB_RE.match(name):
+            warnings.append(f"{rel(p)}: file name is not kebab-case (use a-z, 0-9 and -)")
+        elif fm.get("type") == "source" and not SOURCE_NAME_RE.match(name):
+            warnings.append(f"{rel(p)}: source file name is not YYYY-MM-DD-<slug>.md")
+        if fm.get("type") in STATUS_TYPES and "status" not in fm:
+            errors.append(f"{rel(p)}: frontmatter missing 'status' (required on {fm['type']} pages)")
+        for target in source_links(fm):
+            ref = pages.get(folded.get(target.lower()))
+            if ref and (ref["fm"] or {}).get("type") != "source":  # A missing page is a broken link above.
+                errors.append(f"{rel(p)}: sources: [[{target}]] is not a page of type source")
         if fm.get("type") == "source" and not raw_paths(fm.get("raw")):
             errors.append(f"{rel(p)}: source page without 'raw:' path")
         for raw in raw_paths(fm.get("raw")):

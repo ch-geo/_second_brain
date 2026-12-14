@@ -99,7 +99,7 @@ Two frameworks apply to every page you write. Minto's Pyramid Principle sets the
 - [[acme-data-platform]] — client GCP platform; ingestion + dbt; live (4 sources)
 ```
 Sections in this order: Overview, Sources, Phases, Topics, Entities, Decisions, Analyses.
-For non-source pages, end the line with `(N sources)`.
+For non-source pages, end the line with `(N sources)`. N is the length of the page's `sources:` list. The overview line has no count.
 
 ## log.md format
 
@@ -163,6 +163,7 @@ Add a card only for concrete, still-open work: a verb, a deliverable and a clear
 - Keep the title under ~60 characters. Add `@{YYYY-MM-DD}` only for a stated deadline.
 - Always use the full `wiki/sources/…` path, because a bare name resolves to the raw file. This applies on the board only.
 - Dedupe across all lanes, including Archive. If the match is in Triage or TODO, append the new source's link to it. If it's elsewhere, add nothing and mention it.
+- `#suggested` cards go only in Triage. Every `#todo` details block needs a card in some lane.
 - Your only writes are appending cards and source links in Triage or TODO. Never edit, move, tick or delete a card. Never touch the other lanes, the `**Complete**` marker or the settings block.
 - If a source says a card's work is done, report "Looks done: <card> per [[source]]" in the summary.
 
