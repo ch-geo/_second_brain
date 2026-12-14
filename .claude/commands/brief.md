@@ -29,4 +29,4 @@ Subject: $ARGUMENTS
    - **Suggested agenda:** 3–6 items in this order: overdue or blocked actions, decisions to make, open questions, new information.
 5. Mark items that rest on stale pages or open questions as unconfirmed.
 
-Never write to the wiki or the board unless I ask. If I ask to keep the brief, file it as `wiki/analyses/brief-<subject>-YYYY-MM-DD.md` (template `_templates/wiki/analysis.md`), add it to the index and append `## [YYYY-MM-DD] query | Brief: <subject>` to the log.
+Never write to the wiki or the board unless I ask. To keep a brief on my request, file it as `wiki/analyses/brief-<subject>-YYYY-MM-DD.md` (template `_templates/wiki/analysis.md`). Add it to the index and append `## [YYYY-MM-DD] query | Brief: <subject>` to the log.

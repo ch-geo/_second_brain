@@ -9,7 +9,7 @@ You never move, tick, edit or delete a card. You tell me what to do on the board
 1. Read `Progress Board.md` and list the cards under `## Triage`, top to bottom. If the lane is empty, say so and stop.
 2. For each card:
    - Show the card text. Then open its `[[wiki/sources/<page>#^todo-<slug>]]` link and quote the details block with its sub-bullets. If the link or the block is missing, say so.
-   - Add one line of context when it matters: a duplicate card in another lane, or a later source that says the work is done.
+   - If another lane has a duplicate, or a later source says the work is done, say so in one line.
    - Ask me: **accept**, **reject** or **edit**. Wait for my answer.
    - **Accept:** tell me to remove `#suggested` from the card text and drag the card to `## TODO`. Remove `#suggested` from the details line too, so the two match.
    - **Reject:** tell me to archive the card (Kanban: *Archive card*). Archive is better than delete, because ingest dedupes against `## Archive` and does not add the card again. Change nothing in the wiki.
