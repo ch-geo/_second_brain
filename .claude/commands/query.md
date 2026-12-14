@@ -2,7 +2,7 @@
 description: Answer a question from the wiki, with citations
 argument-hint: <question>
 ---
-Answer this question from the project wiki, following the **Query** workflow in `CLAUDE.md`:
+Answer this question from the project wiki. Follow the conventions in `CLAUDE.md` and the steps below.
 
 $ARGUMENTS
 
