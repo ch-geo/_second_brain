@@ -16,7 +16,7 @@ You never move, tick, edit or delete a card. You tell me what to do on the board
    - **Edit:** take my new title, tag, due date or done-state. Update the details block on the source page: the `#todo` line and the sub-bullets. Keep the `^todo-` ID, because the card links to it. Bump `updated:`. Then give me the new card text to paste and the lane to drag the card to.
 3. At the end, summarise in a table: card, decision, and what I must do on the board. Then list the source pages you changed.
 4. If you changed a source page:
-   - Refresh the search index: run `qmd update && qmd embed -c {{QMD_COLLECTION}}`. If `command -v qmd` finds nothing, skip this step.
+   - Refresh the search index: run `qmd update && qmd embed -c <collection>` with the collection in `.claude/project.md`. If `command -v qmd` finds nothing, skip this step.
    - Run `python3 scripts/wiki_lint.py` and fix every error you introduced.
    - Append `## [YYYY-MM-DD] refactor | Triage of N cards` to `wiki/log.md`, with the pages updated and the count of accepted, rejected and edited cards.
 
