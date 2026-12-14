@@ -32,3 +32,5 @@ raw/assets/recordings/
 .claude/coderlm_state/
 # Claude Code: git worktrees for isolated agents
 .claude/worktrees/
+# Claude Code: personal settings. Shared settings are in .claude/settings.json
+.claude/settings.local.json
