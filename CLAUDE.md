@@ -27,6 +27,10 @@ The human owns `Progress Board.md` (Kanban) and `_templates/*.md` (note template
 - **Filenames**: kebab-case, unique across the wiki. Sources: `YYYY-MM-DD-<slug>.md`, with the source's own date, else the ingest date.
 - **Page type**: entity = a named thing you can point at (person, team, system, repo). Topic = an idea, pattern or recurring theme. Decision = a choice between alternatives, with a reason. Phase = a lifecycle stage. Create a page at the 2nd mention of a thing, or when a source records its 1st decision. Until then, keep the point as a bullet on the source page.
 - **Multi-file sources**: raw files that record one event share one source page, for example a meeting note and its transcript.
+- **Aliases**: every page except `index.md` and `log.md` has at least one alias in `aliases:`. Obsidian Quick Switcher and link autocomplete use it.
+  - Entities and topics: the plain names people use, e.g. `Plukon`, `Atlantis`.
+  - Sources: a readable title with the month, e.g. `Kickoff (Jan 2026)`.
+  - An alias is unique across the wiki and never matches another page's file name (case does not matter). It has no `| # [ ] ^` characters.
 - **Links**: `[[page-name]]`, no folder, no `.md`. Link the first mention of any entity, topic, phase or decision on a page.
 - **Frontmatter** (every page except `index.md` and `log.md`):
   ```yaml
@@ -36,6 +40,7 @@ The human owns `Progress Board.md` (Kanban) and `_templates/*.md` (note template
   updated: YYYY-MM-DD
   sources: ["[[2026-01-15-kickoff]]"]   # source pages backing this page; [] on source pages
   tags: []
+  aliases: ["Kickoff (Jan 2026)"]       # 1+ plain names; see Aliases
   status: active                          # only for entity/phase/decision/overview
   ---
   ```

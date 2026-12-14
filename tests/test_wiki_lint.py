@@ -5,6 +5,7 @@ Run them with: python3 -m unittest discover -s tests
 """
 import datetime as dt
 import hashlib
+import itertools
 import re
 import subprocess
 import sys
@@ -16,6 +17,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 LINTER = REPO / "scripts" / "wiki_lint.py"
 TODAY = dt.date.today().isoformat()
+ALIAS_IDS = itertools.count(1)  # Default aliases must be unique across a fixture wiki.
 
 INDEX = """# Index
 
@@ -96,7 +98,8 @@ class Wiki:
         lines = [f"type: {type_}", f"created: {TODAY}", f"updated: {TODAY}"]
         lines.append("sources: [" + ", ".join(f'"[[{s}]]"' for s in sources) + "]")
         lines.append("tags: []")
-        lines += [f"{k}: {v}" for k, v in extra.items()]
+        extra.setdefault("aliases", f'["Page {next(ALIAS_IDS)}"]')  # aliases=None leaves it out.
+        lines += [f"{k}: {v}" for k, v in extra.items() if v is not None]
         return "---\n" + "\n".join(lines) + "\n---\n"
 
     def hash(self, raw):
@@ -209,7 +212,7 @@ class OrphanTest(LintTestCase):  # item 5
 
 class ParsingTest(LintTestCase):  # item 6
     def topic(self, created=TODAY, updated=TODAY, type_="topic"):
-        fm = f"---\ntype: {type_}\ncreated: {created}\nupdated: {updated}\nsources: []\ntags: []\n---\n"
+        fm = f"---\ntype: {type_}\ncreated: {created}\nupdated: {updated}\nsources: []\ntags: []\naliases: [Dated]\n---\n"
         self.wiki.page("dated", fm=fm)
         self.wiki.write("wiki/overview.md", Wiki.frontmatter("overview", status="active") + "[[dated]]\n")
 
@@ -700,3 +703,60 @@ class PlaceholderTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AliasTest(LintTestCase):
+    def topic(self, name, aliases):
+        self.wiki.page(name, fm=Wiki.frontmatter("topic", aliases=aliases))
+
+    def test_missing_aliases_is_an_error(self):
+        self.topic("pipeline", None)
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "pipeline.md", "missing 'aliases'")
+
+    def test_empty_aliases_is_an_error(self):
+        self.topic("pipeline", "[]")
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "pipeline.md", "missing 'aliases'")
+
+    def test_special_pages_need_no_aliases(self):
+        _, errors, _ = self.lint()
+        self.assertHasNot(errors, "aliases")
+
+    def test_inline_block_and_scalar_lists_parse(self):
+        self.topic("inline", '["Data pipeline", \'ETL\']  # a comment')
+        self.topic("block", "\n  - Ingestion\n  - \"Loader\"")
+        self.topic("scalar", "Scheduler  # a comment")
+        code, errors, _ = self.lint()
+        self.assertEqual((code, errors), (0, []))
+
+    def test_quoted_comma_is_one_alias(self):
+        self.topic("first-meeting", '["Kickoff, Jan 2026"]')
+        self.topic("second-meeting", '["Kickoff", "Jan 2026"]')  # Collides only if the comma splits.
+        code, errors, _ = self.lint()
+        self.assertEqual((code, errors), (0, []))
+
+    def test_alias_matching_another_file_name_is_an_error(self):
+        self.topic("pipeline", '["Pipeline"]')
+        self.topic("etl", '["pipeline"]')
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "etl.md", "alias 'pipeline' also names pipeline")
+        self.assertHasNot(errors, "topics/pipeline.md")
+
+    def test_same_alias_on_two_pages_is_an_error(self):
+        self.topic("plukon-platform", '["Plukon"]')
+        self.topic("plukon-client", '["PLUKON"]')
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "plukon-platform.md", "also names plukon-client")
+        self.assertHas(errors, "plukon-client.md", "also names plukon-platform")
+
+    def test_alias_equal_to_own_name_is_allowed(self):
+        self.topic("atlantis", '["Atlantis"]')
+        code, errors, _ = self.lint()
+        self.assertEqual((code, errors), (0, []))
+
+    def test_link_breaking_character_is_an_error(self):
+        self.topic("pipeline", '["ETL | load"]')
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "pipeline.md", "breaks links")

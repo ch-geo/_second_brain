@@ -134,3 +134,10 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - `wiki_lint.py --index` gives each section's line range and entry count, and the read mode: `full` or `sections`.
 - `/query` searches with qmd first in mode `sections`. `/brief` reads only Entities and Topics. `/ingest` reads Phases, Topics, Entities and Decisions, and only the last 5 log entries. `/refactor` reads the sections of the page types involved.
 - Changed: CLAUDE.md, .claude/commands/{query,brief,ingest,refactor}.md, scripts/wiki_lint.py, tests/test_wiki_lint.py, README.md
+
+## [2026-12-15] schema | Make the vault browsable in Obsidian: aliases, Properties, backlinks
+- Every page except index, log and todos needs 1+ `aliases:`. Quick Switcher and link autocomplete find a page by its plain name.
+- `wiki_lint.py` errors on a missing or empty `aliases:`, on an alias with `| # [ ] ^`, and on an alias that names another page.
+- Obsidian turns on the Properties core plugin and shows backlinks at the bottom of each note. `sync-template.sh` now syncs `.obsidian/core-plugins.json` and `.obsidian/backlink.json`.
+- After a sync, run `/lint` to backfill the aliases. The pre-commit hook blocks the commit until then.
+- Changed: CLAUDE.md, .claude/commands/{ingest,lint}.md, _templates/wiki/*.md, scripts/{wiki_lint.py,sync-template.sh}, tests/test_wiki_lint.py, .obsidian/{core-plugins,backlink}.json, README.md, wiki/overview.md
