@@ -10,6 +10,7 @@ Usage:
   python3 scripts/wiki_lint.py --hash raw/x.md # print the raw_hash value for each raw file
   python3 scripts/wiki_lint.py --series        # list the meeting series: count, last date, last page
   python3 scripts/wiki_lint.py --series NAME   # list the meeting pages of one series, oldest first
+  python3 scripts/wiki_lint.py --index         # index.md sections with line ranges, entry counts and read mode
 
 Errors (exit 1): broken links and missing attachments (wiki and Progress Board cards), index drift,
   missing '(N sources)' on index lines, missing/invalid frontmatter (dates, status values, superseded_by,
@@ -36,6 +37,7 @@ from pathlib import Path
 
 MEETING_RE = re.compile(r"^\*\*Kind:\*\*\s*meeting\b", re.M | re.I)
 NO_SERIES = "none"  # series: none marks a one-off meeting.
+INDEX_FULL_READ_MAX = 100  # index.md entries. Above this, the commands read only the sections they need.
 SPECIAL = {"index", "log", "todos"}  # todos.md is a Dataview view, not a content page
 
 
@@ -496,6 +498,20 @@ def style(pages):
     return warnings
 
 
+def index_map():
+    """Return [(section, first line, last line, entries)] for index.md. Line numbers start at 1."""
+    text, _ = read_text(WIKI / "index.md")
+    lines = text.splitlines()
+    heads = [i for i, l in enumerate(lines) if l.startswith("## ")] + [len(lines)]
+    rows = []
+    for a, b in zip(heads, heads[1:]):
+        while b > a + 1 and not lines[b - 1].strip():  # Leave out the blank lines before the next heading.
+            b -= 1
+        entries = sum(1 for l in lines[a + 1:b] if l.startswith("- [["))
+        rows.append((lines[a][3:].strip(), a + 1, b, entries))
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pending", action="store_true", help="only list raw files not yet ingested")
@@ -503,6 +519,8 @@ def main():
     ap.add_argument("--style", action="store_true", help="also warn on long sentences and vague words")
     ap.add_argument("--root", type=Path, help="wiki repo to check (default: the repo that holds this script)")
     ap.add_argument("--hash", nargs="+", metavar="PATH", help="print the raw_hash of each raw file, in order")
+    ap.add_argument("--index", action="store_true",
+                    help="list the index.md sections with line ranges, entry counts and the read mode")
     ap.add_argument("--series", nargs="?", const="", metavar="NAME",
                     help="list the meeting series, newest last meeting first; with NAME, list its pages")
     args = ap.parse_args()
@@ -519,6 +537,18 @@ def main():
                 print(f"ERROR   file not found: {path}", file=sys.stderr)
                 code = 1
         return code
+
+    if args.index:
+        if not (WIKI / "index.md").is_file():
+            print("ERROR   wiki/index.md is missing", file=sys.stderr)
+            return 1
+        rows = index_map()
+        total = sum(r[3] for r in rows)
+        mode = "full" if total <= INDEX_FULL_READ_MAX else "sections"
+        print(f"index.md: {total} entries, read mode: {mode} (full up to {INDEX_FULL_READ_MAX} entries)")
+        for name, first, last, entries in rows:
+            print(f"{name}\tlines {first}-{last}\t{entries} entries")
+        return 0
 
     pages = load_pages()
     if args.series:  # NAME: the pages of one series. Case, '-', '_' and spaces do not matter.
