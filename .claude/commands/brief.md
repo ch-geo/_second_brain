@@ -9,7 +9,7 @@ Subject: $ARGUMENTS
 1. Find the subject. Run `python3 scripts/wiki_lint.py --series` to list the meeting series, newest last meeting first.
    - **Blank:** take the first series in that list.
    - **A meeting series:** the argument matches a series name. The match ignores case, `-` and spaces, e.g. "arch review" → `arch-review`.
-   - **An entity or topic:** otherwise, the argument matches a page name in `wiki/index.md`, or `qmd query` finds one.
+   - **An entity or topic:** otherwise, the argument matches a page name in the Entities or Topics section of `wiki/index.md`, or `qmd query` finds one. In index read mode `sections`, read only those two sections (see **Reading the index** in `CLAUDE.md`).
    - If more than one subject matches, list the candidates and ask me.
    - If a meeting source page has no `series:`, the linter warns about it. Tell me, and suggest `/refactor` to set it.
 2. Find the related source pages, sorted by date:
