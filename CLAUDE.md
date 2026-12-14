@@ -42,6 +42,7 @@ The human owns `Progress Board.md` (Kanban) and `_templates/*.md` (note template
   - `status:` values: entity `active | inactive`; phase `planned | active | done`; decision `proposed | accepted | superseded`, plus `superseded_by: "[[new-decision]]"` when superseded; overview `active | closed`.
   - Type-specific fields: decision `date:`; phase `start:`, `end:`; analysis `question:`; overview `client:`, `role:`, `start:`, `end:`. The templates show them.
   - Source pages add `raw: raw/<path>` and `raw_hash: sha256:<12 hex>` (from `python3 scripts/wiki_lint.py --hash <path>`). For a multi-file source, give both as lists in the same order.
+  - Meeting source pages add `series:`: a kebab-case series name, or `none` for a one-off. `/ingest` sets it, and `/brief` finds a series by it.
 - **Traceability**: cite a source page inline for every non-obvious claim, e.g. `… moved to BigQuery ([[2026-02-03-arch-review]])`. A human answer cited inline as `(confirmed by <who>, YYYY-MM-DD)` also satisfies this rule. The `refactor` log entry records it.
 - **Contradictions**: update the claim to the best current understanding and keep the history visible:
   ```markdown
