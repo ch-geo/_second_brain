@@ -111,6 +111,9 @@ Requires the per-device trigger from [After cloning](#after-cloning) step 3. Can
 
 ## Recording meetings
 
+> [!IMPORTANT]
+> Ask all participants for consent before you record a meeting. Laws such as the GDPR in the EU apply to recordings of people. Tell the participants that the transcript goes into a git repository. Also obey the recording rules of your employer and your client.
+
 [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder) records your microphone together with the computer's own output, meaning the other participants. No virtual audio driver is needed. The recording is transcribed locally with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), straight into the note you started recording from. Nothing leaves your machine. The settings are preconfigured in `.obsidian/plugins/advanced-audio-recorder/data.json`: English, transcribe after recording, LLM post-processing, chapters and quick notes off.
 
 | What | Where |
@@ -148,8 +151,9 @@ Optional: to stop whisper inventing text during long silences, download the [Sil
 
 ### Use
 1. Press Cmd+N and pick **Meeting** (see [New notes](#new-notes)), then put the cursor where the recording should go.
-2. Join the call and press the plugin's mic icon (or **Start/stop recording**). Press it again when the call ends.
-3. The audio embed and then the transcript are inserted into that note. Fill in the attendees and run `/ingest pending`.
+2. Join the call and ask all participants for consent to record. If one participant says no, do not record.
+3. Press the plugin's mic icon (or **Start/stop recording**). Press it again when the call ends.
+4. The audio embed and then the transcript are inserted into that note. Fill in the attendees and run `/ingest pending`.
 
 Caveats:
 - The transcript has no speaker labels. Mic and call audio are mixed into one file, and the local engine cannot tell speakers apart.
