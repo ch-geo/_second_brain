@@ -206,7 +206,7 @@ The ISO date prefix sorts the notes by date. It also matches the `YYYY-MM-DD-<sl
 ## Obsidian setup (preconfigured)
 
 The vault includes these settings. You do not have to change them.
-- **Folders.** New notes go to `raw/notes/`, and the router then moves them (see [New notes](#new-notes)). Daily notes go to `raw/daily/`, and attachments go to `raw/assets/`.
+- **Folders.** New notes go to `raw/notes/`, and the router then moves them (see [New notes](#new-notes)). Daily notes go to `raw/daily/`, and attachments go to `raw/assets/`. Excalidraw keeps drawings, its template and its scripts in `raw/assets/excalidraw/`.
 - **Dates.** Templates use the `YYYY-MM-DD` date format.
 - **Graph view.** The graph shows only `wiki/`, with one color for each page type.
 - **Plugins.** The vault includes [Kanban](https://github.com/community-archive/obsidian-kanban), [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin), [Dataview](https://github.com/blacksmithgu/obsidian-dataview), [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder), [Templater](https://github.com/SilentVoid13/Templater), [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian). `overview.md` uses Dataview tables to show recent changes and decisions.
@@ -297,3 +297,6 @@ The template's own files use the MIT licence (see [`LICENSE`](LICENSE)). The ven
 | Smart Lookup | [brianpetro/smart-lookup-obsidian](https://github.com/brianpetro/smart-lookup-obsidian) | Smart Plugins License Agreement |
 
 The Smart Plugins licence allows private use, internal use within one organization and client-specific work. It forbids one use only: a general-purpose product for Obsidian-like apps that competes with the licensor's commercial offering.
+
+> [!NOTE]
+> **Smart Connections and Smart Lookup in forks.** Clause 2 of their licence restricts one use. The plugins must not be a substantial part of a general-purpose product for Obsidian, or a similar app, that competes with a commercial offering of the licensor. This template includes the two plugins as optional extras. If your fork makes them a core feature, or if you sell the template, read clause 2 in `.obsidian/plugins/smart-connections/LICENSE` first. This note is not legal advice.
