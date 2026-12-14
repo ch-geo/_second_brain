@@ -16,8 +16,9 @@ and steers emphasis. You do the summarizing, cross-referencing, filing and bookk
 
 Human-owned files outside these layers: `Progress Board.md` (Kanban) and
 `_templates/*.md` (templates for human notes). Do not edit them unless asked.
-One exception: during ingest you **append** cards to the `## Triage` and `## TODO`
-lanes of `Progress Board.md`, following the TODOs rules below.
+Two exceptions on `Progress Board.md`:
+- During ingest you **append** cards to the `## Triage` and `## TODO` lanes, following the TODOs rules below.
+- When a refactor renames or merges a source page, you rewrite the board links to that page. See **Refactor**.
 
 ### `raw/`
 - `meetings/`: meeting notes (`_templates/Meeting Template.md`)
@@ -165,7 +166,7 @@ Add a card only for concrete, still-open work: a verb, a deliverable and a clear
 - Always use the full `wiki/sources/…` path, because a bare name resolves to the raw file. This applies on the board only.
 - Dedupe across all lanes, including Archive. If the match is in Triage or TODO, append the new source's link to it. If it's elsewhere, add nothing and mention it.
 - `#suggested` cards go only in Triage. Every `#todo` details block needs a card in some lane.
-- Your only writes are appending cards and source links in Triage or TODO. Never edit, move, tick or delete a card. Never touch the other lanes, the `**Complete**` marker or the settings block.
+- Your only writes are appending cards and source links in Triage or TODO. Never edit, move, tick or delete a card. One exception: a source page rename or merge (see **Refactor**). Never touch the other lanes, the `**Complete**` marker or the settings block.
 - If a source says a card's work is done, report "Looks done: <card> per [[source]]" in the summary.
 
 ### Query (`/query <question>`)
@@ -193,6 +194,7 @@ When the human answers an open question, corrects a fact or asks for a restructu
 - Bump `updated:`.
 - Strike through the open questions that are now resolved, citing the human as the source ("confirmed by <who>, YYYY-MM-DD").
 - Fix the links and the index.
+- On a rename or merge of a source page, also rewrite the link targets to it on `Progress Board.md`, in every lane. Change only the `wiki/sources/<page>` part, plus the `#^todo-…` anchor if the merge gave the block a new ID. Change nothing else on the card.
 - Refresh the search index: run `qmd update && qmd embed -c {{QMD_COLLECTION}}`. Skip this step when qmd isn't installed.
 - Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
 - Log it as `refactor`, recording what was resolved and anything still pending.
