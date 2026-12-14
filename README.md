@@ -140,7 +140,7 @@ The template's own files use the MIT licence (see [`LICENSE`](LICENSE)). The ven
 |---|---|---|
 | Dataview | [blacksmithgu/obsidian-dataview](https://github.com/blacksmithgu/obsidian-dataview) | MIT |
 | Excalidraw | [zsviczian/obsidian-excalidraw-plugin](https://github.com/zsviczian/obsidian-excalidraw-plugin) | AGPL-3.0 |
-| Kanban | [mgmeyers/obsidian-kanban](https://github.com/mgmeyers/obsidian-kanban) | GPL-3.0 |
+| Kanban | [community-archive/obsidian-kanban](https://github.com/community-archive/obsidian-kanban) | GPL-3.0 |
 | Templater | [SilentVoid13/Templater](https://github.com/SilentVoid13/Templater) | AGPL-3.0 |
 | Advanced Audio Recorder | [akhmialeuski/advanced-audio-recorder](https://github.com/akhmialeuski/advanced-audio-recorder) | MIT |
 | Smart Connections | [brianpetro/obsidian-smart-connections](https://github.com/brianpetro/obsidian-smart-connections) | Smart Plugins License Agreement |
