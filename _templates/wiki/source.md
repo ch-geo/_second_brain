@@ -8,6 +8,7 @@ series: ""     # meetings only: the series name (kebab-case), or none for a one-
 sources: []
 tags: []         # namespaced, from .claude/tags.md: client/, tech/, theme/, process/
 aliases: []      # 1+ plain names for Quick Switcher, unique across the wiki
+open_questions: 0
 ---
 # {{title}}
 

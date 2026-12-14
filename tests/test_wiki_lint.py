@@ -782,10 +782,10 @@ class HomeBasesTest(unittest.TestCase):
             names = re.findall(r"^\s+name:\s*(.+?)\s*$", path.read_text(encoding="utf-8"), re.M)
             self.assertIn(view, names, f"{base} has no view named '{view}'")
 
-    def test_home_base_has_eight_table_views(self):
+    def test_home_base_has_nine_table_views(self):
         text = (REPO / "_bases/home.base").read_text(encoding="utf-8")
         self.assertRegex(text, r"(?m)^views:\s*$")
-        self.assertEqual(len(re.findall(r"(?m)^\s+- type: table\s*$", text)), 8)
+        self.assertEqual(len(re.findall(r"(?m)^\s+- type: table\s*$", text)), 9)
 
     def test_home_and_bases_are_synced(self):
         text = (REPO / "scripts/sync-template.sh").read_text(encoding="utf-8")
@@ -880,3 +880,79 @@ class TagSyncTest(unittest.TestCase):
         self.assertIn('if [ ! -e .claude/tags.md ]', text)
         self.assertIn('git show "$REF:.claude/tags.md" > .claude/tags.md', text)
         self.assertTrue((REPO / ".claude/tags.md").exists())
+
+
+class OpenQuestionsTest(LintTestCase):
+    SECTION = (
+        "\n## Open questions\n"
+        "- Who owns the job?\n"
+        "- Quarantine mechanism is not settled.\n"
+        "  - nested detail, not counted\n"
+        "- ~~Which region?~~ confirmed by Ana, 2026-12-01\n"
+        "- \n"
+        "```\n- inside a fence\n```\n"
+        "\n## Later\n- not in the section\n"
+    )
+
+    def topic(self, body="See [[overview]].\n", **extra):
+        self.wiki.page("pipeline", fm=Wiki.frontmatter("topic", **extra), body=body)
+        return self.wiki.root / "wiki/topics/pipeline.md"
+
+    def test_correct_count_is_clean(self):
+        self.topic(body="See [[overview]].\n" + self.SECTION, open_questions=2)
+        code, errors, _ = self.lint()
+        self.assertEqual((code, errors), (0, []))
+
+    def test_missing_field_is_an_error(self):
+        self.topic(body=self.SECTION)
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "pipeline.md", "open_questions: missing", "has 2")
+
+    def test_wrong_count_is_an_error(self):
+        self.topic(body=self.SECTION, open_questions=3)
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "pipeline.md", "open_questions: 3, but the section has 2")
+
+    def test_field_without_section_is_an_error(self):
+        self.topic(open_questions=0)
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "pipeline.md", "no '## Open questions' section")
+
+    def test_trailing_comment_is_ignored(self):
+        self.topic(body="See [[overview]].\n" + self.SECTION, open_questions="2  # set by --fix-counts")
+        code, errors, _ = self.lint()
+        self.assertEqual((code, errors), (0, []))
+
+    def test_fix_counts_inserts_corrects_and_removes(self):
+        missing = self.topic(body="See [[overview]].\n" + self.SECTION)
+        self.wiki.page("wrong", fm=Wiki.frontmatter("topic", open_questions=5, updated="2020-01-01"),
+                       body="See [[pipeline]].\n" + self.SECTION)
+        self.wiki.page("extra", fm=Wiki.frontmatter("topic", open_questions=1), body="See [[wrong]].\n")
+        self.wiki.write("wiki/overview.md", Wiki.frontmatter("overview", status="active") + "[[extra]]\n")
+        self.wiki.finish()
+        _, _, _, out = self.wiki.lint("--fix-counts")
+        self.assertIn("3 pages fixed", out)
+        wrong = (self.wiki.root / "wiki/topics/wrong.md").read_text(encoding="utf-8")
+        self.assertIn("open_questions: 2\n", wrong)
+        self.assertIn("updated: 2020-01-01\n", wrong)  # never bumped
+        self.assertIn("open_questions: 2\n", missing.read_text(encoding="utf-8"))
+        self.assertNotIn("open_questions", (self.wiki.root / "wiki/topics/extra.md").read_text(encoding="utf-8"))
+        _, _, _, again = self.wiki.lint("--fix-counts")
+        self.assertIn("0 pages fixed", again)
+        code, errors, _, _ = self.wiki.lint()
+        self.assertEqual((code, errors), (0, []))
+
+    def test_fix_counts_keeps_a_bom(self):
+        path = self.topic(body=self.SECTION)
+        path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())
+        self.wiki.finish()
+        self.wiki.lint("--fix-counts")
+        self.assertTrue(path.read_bytes().startswith(b"\xef\xbb\xbf---\n"))
+        self.assertIn(b"open_questions: 2\n", path.read_bytes())
+
+
+class StopHookTest(unittest.TestCase):
+    def test_hook_fixes_counts_before_linting(self):
+        text = (REPO / ".claude/hooks/lint_on_stop.py").read_text(encoding="utf-8")
+        self.assertLess(text.index('"--fix-counts"'), text.index("lint = subprocess.run("))

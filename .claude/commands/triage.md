@@ -17,7 +17,7 @@ You never move, tick, edit or delete a card. You tell me what to do on the board
 3. At the end, summarise in a table: card, decision, and what I must do on the board. Then list the source pages you changed.
 4. If you changed a source page:
    - Refresh the search index: run `qmd update && qmd embed -c <collection>` with the collection in `.claude/project.md`. If `command -v qmd` finds nothing, skip this step.
-   - Run `python3 scripts/wiki_lint.py` and fix every error you introduced.
+   - Run `python3 scripts/wiki_lint.py --fix-counts`, then `python3 scripts/wiki_lint.py`, and fix every error you introduced.
    - Append `## [YYYY-MM-DD] refactor | Triage of N cards` to `wiki/log.md`, with the pages updated and the count of accepted, rejected and edited cards.
 
 Never modify anything under `raw/`.

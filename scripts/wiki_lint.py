@@ -11,6 +11,7 @@ Usage:
   python3 scripts/wiki_lint.py --series        # list the meeting series: count, last date, last page
   python3 scripts/wiki_lint.py --series NAME   # list the meeting pages of one series, oldest first
   python3 scripts/wiki_lint.py --index         # index.md sections with line ranges, entry counts and read mode
+  python3 scripts/wiki_lint.py --fix-counts    # set 'open_questions:' on every page to its section's count
 
 Errors (exit 1): broken links and missing attachments (wiki and Progress Board cards), index drift,
   missing '(N sources)' on index lines, missing/invalid frontmatter (dates, status values, superseded_by,
@@ -18,7 +19,8 @@ Errors (exit 1): broken links and missing attachments (wiki and Progress Board c
   block does not exist, files that are not valid UTF-8, missing or empty 'aliases:', an alias with
   | # [ ] or ^, an alias that matches another page's file name or alias (case does not matter),
   a missing .claude/tags.md or a heading in it that is not a namespace, a page tag that is not in
-  .claude/tags.md, a missing or invalid 'kind:' on entity/topic pages, 'kind:' on any other page type.
+  .claude/tags.md, a missing or invalid 'kind:' on entity/topic pages, 'kind:' on any other page type,
+  'open_questions:' missing, wrong, or set on a page without an '## Open questions' section.
 Warnings (exit 0): orphan pages (links from index, log and todos do not count), stale pages, pending or
   changed raw files, no raw_hash, case mismatches, wrong '(N sources)' count, index section order,
   #todo blocks without a card, cards in the wrong lane, file names that are not kebab-case,
@@ -27,6 +29,8 @@ Warnings (exit 0): orphan pages (links from index, log and todos do not count), 
   a topic page without the '## Related' Base view.
 Style warnings (--style, exit 0): sentences over 25 words, vague words in sentences with no number.
 Quotes, tables, headings and code are not checked.
+An open question is a top-level '- ' bullet under '## Open questions' that is not empty and not struck through (~~).
+--fix-counts is the only mode that writes files, and it changes only the 'open_questions:' line. It never bumps 'updated:'.
 Raw files listed in scripts/ingest-skip.txt are never pending.
 A raw file is pending as "(changed)" when its hash differs from the raw_hash on its source page.
 """
@@ -68,6 +72,8 @@ KIND_VALUES = {
     "entity": ("person", "team", "org", "client", "system", "tool", "repo"),
     "topic": ("pattern", "lesson", "concept"),
 }
+OPEN_Q_RE = re.compile(r"^## Open questions\s*$", re.M)
+OPEN_Q_FIELD_RE = re.compile(r"^open_questions:.*\n", re.M)
 NAMESPACES = ("client", "tech", "theme", "process")  # The headings of .claude/tags.md
 RELATED_RE = re.compile(r"^## Related\s*\n+```base\n", re.M)  # The live hub view on topic pages
 STATUS_VALUES = {
@@ -311,6 +317,39 @@ def yaml_list(value):
     return [unquote(i.strip()) for i in items if i.strip()]
 
 
+def open_questions(text):
+    """Return the number of open questions on a page, or None when it has no '## Open questions' section."""
+    text = CODE_RE.sub("", text)
+    m = OPEN_Q_RE.search(text)
+    if not m:
+        return None
+    section = re.split(r"^#{1,2} ", text[m.end():], maxsplit=1, flags=re.M)[0]
+    return sum(1 for line in section.splitlines() if re.match(r"^- \S", line) and not line[2:].startswith("~~"))
+
+
+def fix_counts(pages):
+    """Set 'open_questions:' to the section count on every page, insert or remove it. Return the changed paths."""
+    changed = []
+    for name, p in pages.items():
+        if name in SPECIAL or p["error"] or p["fm"] is None:
+            continue
+        count, text = open_questions(p["text"]), p["text"]
+        end = text.find("\n---", 4) + 1  # start of the closing --- line
+        fm, body = text[:end], text[end:]
+        if count is None:
+            new_fm = OPEN_Q_FIELD_RE.sub("", fm)
+        elif OPEN_Q_FIELD_RE.search(fm):
+            new_fm = OPEN_Q_FIELD_RE.sub(f"open_questions: {count}\n", fm, count=1)
+        else:
+            new_fm = fm + f"open_questions: {count}\n"
+        if new_fm != fm:
+            raw = p["path"].read_bytes()
+            bom = b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b""
+            p["path"].write_bytes(bom + (new_fm + body).encode("utf-8"))
+            changed.append((p["path"].relative_to(ROOT).as_posix(), count))
+    return changed
+
+
 def load_tags(errors):
     """Return the set of 'namespace/value' tags in .claude/tags.md. Record errors for a bad file."""
     if not TAGS_FILE.exists():
@@ -536,6 +575,15 @@ def lint(pages, stale_days):
             errors.append(f"{rel(p)}: kind '{fm['kind']}' is not one of: {' | '.join(kinds)}")
         elif not kinds and fm.get("kind"):
             errors.append(f"{rel(p)}: 'kind:' is only for entity and topic pages")
+        count = open_questions(p["text"])
+        field = fm.get("open_questions")
+        field = None if field is None else re.sub(r"\s+#.*$", "", field).strip()
+        if count is not None and field is None:
+            errors.append(f"{rel(p)}: open_questions: missing (the section has {count}; run wiki_lint.py --fix-counts)")
+        elif count is not None and field != str(count):
+            errors.append(f"{rel(p)}: open_questions: {field}, but the section has {count} (run wiki_lint.py --fix-counts)")
+        elif count is None and field is not None:
+            errors.append(f"{rel(p)}: open_questions: set, but the page has no '## Open questions' section (run wiki_lint.py --fix-counts)")
         if fm.get("type") == "topic" and not RELATED_RE.search(p["text"]):
             warnings.append(f"{rel(p)}: topic page without the '## Related' Base view (copy it from _templates/wiki/topic.md)")
         allowed = STATUS_VALUES.get(fm.get("type"))
@@ -640,6 +688,8 @@ def main():
                     help="list the index.md sections with line ranges, entry counts and the read mode")
     ap.add_argument("--series", nargs="?", const="", metavar="NAME",
                     help="list the meeting series, newest last meeting first; with NAME, list its pages")
+    ap.add_argument("--fix-counts", action="store_true",
+                    help="set 'open_questions:' on each page to its section count (the only mode that writes)")
     args = ap.parse_args()
     if args.root:
         set_root(args.root)
@@ -668,6 +718,12 @@ def main():
         return 0
 
     pages = load_pages()
+    if args.fix_counts:
+        changed = fix_counts(pages)
+        for path, count in changed:
+            print(f"fixed {path}: open_questions {count if count is not None else 'removed'}")
+        print(f"\n{len(changed)} pages fixed")
+        return 0
     if args.series:  # NAME: the pages of one series. Case, '-', '_' and spaces do not matter.
         found = series(pages)
         match = [s for s in found if re.sub(r"[-_ ]", "", s.lower()) == re.sub(r"[-_ ]", "", args.series.lower())]

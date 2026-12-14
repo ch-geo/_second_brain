@@ -7,6 +7,7 @@ tags: []         # namespaced, from .claude/tags.md: client/, tech/, theme/, pro
 aliases: []      # 1+ plain names for Quick Switcher, unique across the wiki
 kind:            # person | team | org | client | system | tool | repo
 status: active    # active | inactive
+open_questions: 0
 ---
 # {{title}}
 

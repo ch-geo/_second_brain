@@ -10,6 +10,7 @@ client:
 role:
 start: 
 end: 
+open_questions: 0
 ---
 # Overview
 
