@@ -206,7 +206,7 @@ The ISO date prefix sorts the notes by date. It also matches the `YYYY-MM-DD-<sl
 ## Obsidian setup (preconfigured)
 
 The vault includes these settings. You do not have to change them.
-- **Folders.** New notes go to `raw/notes/`, and the router then moves them (see [New notes](#new-notes)). Daily notes go to `raw/daily/`, and attachments go to `raw/assets/`.
+- **Folders.** New notes go to `raw/notes/`, and the router then moves them (see [New notes](#new-notes)). Daily notes go to `raw/daily/`, and attachments go to `raw/assets/`. Excalidraw keeps drawings, its template and its scripts in `raw/assets/excalidraw/`.
 - **Dates.** Templates use the `YYYY-MM-DD` date format.
 - **Graph view.** The graph shows only `wiki/`, with one color for each page type.
 - **Plugins.** The vault includes [Kanban](https://github.com/community-archive/obsidian-kanban), [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin), [Dataview](https://github.com/blacksmithgu/obsidian-dataview), [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder), [Templater](https://github.com/SilentVoid13/Templater), [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian). `overview.md` uses Dataview tables to show recent changes and decisions.
