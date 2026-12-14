@@ -77,3 +77,9 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - The details block in `_templates/wiki/source.md` now has the same fields as the CLAUDE.md example, including `**Related:**`.
 - CLAUDE.md now says where the tag goes: after the title and before the date, on the card and on the details line. The card spec has a tagged example.
 - Changed: CLAUDE.md, _templates/wiki/source.md
+
+## [2026-11-07] schema | #todo details blocks and the todo-blocks CSS snippet
+- Backfilled on 2026-12-14: commit 2d3e94f made this change on 2026-11-07 without a log entry.
+- Details blocks on source pages start with `- #todo` instead of `- TODO:`. They stay plain bullets, so the board keeps the only checkbox.
+- Added the CSS snippet `.obsidian/snippets/todo-blocks.css`. It shows `#todo` as a pill and indents the Why / Done when / From lines. `appearance.json` enables it.
+- Changed: CLAUDE.md, .claude/commands/ingest.md, _templates/wiki/source.md, README.md, .obsidian/snippets/todo-blocks.css, .obsidian/appearance.json
