@@ -58,6 +58,7 @@ Do these steps once for each new project.
 2. Enable the git hooks: run `git config core.hooksPath .githooks`. The pre-commit hook runs `scripts/check_secrets.py` on the staged files. It stops the commit if a file holds an API key, a token or a password.
 3. Run `scripts/setup-qmd.sh`. To use a collection name other than the folder name, give it as an argument.
    The script registers `wiki/` with [qmd](https://github.com/tobi/qmd). It also replaces the `{{PROJECT}}` and `{{QMD_COLLECTION}}` placeholders in `CLAUDE.md` and the commands.
+   If a different folder already uses the collection name, the script stops. Run it again with a different name. On a second run, the script re-indexes all your qmd collections, because `qmd update` has no collection filter.
 4. Open the folder as an Obsidian vault. If Obsidian asks, enable community plugins. The vault includes all seven plugins (see [Obsidian setup](#obsidian-setup-preconfigured)).
 5. Enable **Settings > Templater > Trigger Templater on new file creation**. Do this step on each computer.
    Templater keeps this setting in the local storage of Obsidian, not in `data.json`. Thus the vault cannot include it. Without it, Cmd+N creates an empty `Untitled` note (see [New notes](#new-notes)).
