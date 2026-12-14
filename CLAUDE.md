@@ -44,6 +44,12 @@ Page skeletons for each type live in `_templates/wiki/`. Copy the matching one w
 ## Page conventions
 
 - **Filenames**: kebab-case, unique across the whole wiki. Sources: `YYYY-MM-DD-<slug>.md`, where the date is the source's own date (meeting date, publish date) or else the ingest date.
+- **Page type**: pick the type by what the thing is.
+  - Entity: a named thing you can point at (person, team, system, repo).
+  - Topic: an idea, pattern or recurring theme.
+  - Decision: a choice between alternatives, with a reason.
+  - Create a page at the 2nd mention of a thing, or when a source records its 1st decision. Until then, keep the point as a bullet on the source page.
+- **Multi-file sources**: group raw files into one source page when they record one event, for example a meeting note and its transcript. List each file under `raw:`.
 - **Links**: `[[page-name]]` with no folder prefix and no `.md`. Link generously: the first mention of any entity, topic, phase or decision on a page gets a link.
 - **Frontmatter** (required on every page except `index.md` and `log.md`):
   ```yaml
@@ -66,6 +72,7 @@ Page skeletons for each type live in `_templates/wiki/`. Copy the matching one w
   Source pages also carry `raw: raw/<path>` (the raw file they summarize; repeat as a list for multi-file sources).
   They also carry `raw_hash: sha256:<12 hex>`, the output of `python3 scripts/wiki_lint.py --hash <path>`. For a multi-file source, give a list in the same order as `raw:`.
 - **Traceability**: every non-obvious claim cites a source page inline, e.g. `… moved to BigQuery ([[2026-02-03-arch-review]])`.
+  An answer from the human also satisfies this rule. Cite it inline as `(confirmed by <who>, YYYY-MM-DD)`, and record it in the `refactor` log entry.
 - **Contradictions**: when a new source conflicts with an existing claim, update the claim to the best current understanding and keep the history visible:
   ```markdown
   > [!warning] Contradiction
@@ -135,6 +142,7 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
    - A file marked `(changed)` has a source page already, but its hash changed. Re-ingest it: update that source page and do not create a new one. See **Re-ingest** below.
 2. Read the source in full (text first, then images that matter).
 3. Give the human **3–5 key takeaways**, the pages you plan to create or update and the TODO cards you'll add. Wait for their steer, unless they asked for batch mode.
+   - Some actions have no clear owner, for example in a transcript without speaker labels. List them and ask the human who owns each one. Add their cards only after the answer, and do not default to `#suggested`.
 4. Write `wiki/sources/<date>-<slug>.md`. Set `raw_hash:` from `python3 scripts/wiki_lint.py --hash <path>`.
 5. Create or update every affected entity, topic, phase and decision page. A single source often touches 5–15 pages. Flag contradictions and update open questions. Apply **Writing style** to every page you write or touch.
 6. Extract TODOs (see **TODOs** below): write a details block for each one under the source page's `## Decisions & actions`, then append a card linking to it on the board (`#suggested` cards go to `## Triage`, the rest to `## TODO`). Do this automatically; no steer is needed.
@@ -154,6 +162,7 @@ A changed raw file updates its existing source page. Do not create a second page
 ### TODOs (on `Progress Board.md`)
 The owner is `git config user.name` (also first name, initials, or "I" in their own notes); ask if it's unset.
 Add a card only for concrete, still-open work: a verb, a deliverable and a clear done-state.
+If the owner of an action is unclear, ask the human (see Ingest step 3). The owner's answer sets the tag.
 
 | Tag | When |
 |---|---|
