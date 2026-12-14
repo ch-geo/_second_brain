@@ -87,6 +87,9 @@ Requires the per-device trigger from [After cloning](#after-cloning) step 3. Can
 
 ## Recording meetings
 
+> [!IMPORTANT]
+> Ask all participants for consent before you record a meeting. Laws such as the GDPR in the EU apply to recordings of people. Tell the participants that the transcript goes into a git repository. Also obey the recording rules of your employer and your client.
+
 [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder) records your microphone together with the computer's own output, meaning the other participants. No virtual audio driver is needed. The recording is transcribed locally with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), straight into the note you started recording from. Nothing leaves your machine. The settings are preconfigured in `.obsidian/plugins/advanced-audio-recorder/data.json`: English, transcribe after recording, LLM post-processing, chapters and quick notes off.
 
 | What | Where |
