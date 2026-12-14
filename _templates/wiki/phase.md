@@ -4,7 +4,7 @@ created: {{date}}
 updated: {{date}}
 sources: []
 tags: []
-status: planned | active | done
+status: planned    # planned | active | done
 start: 
 end: 
 ---

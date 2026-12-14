@@ -67,3 +67,8 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - CLAUDE.md now lists the `status:` values per type: entity active|inactive, phase planned|active|done, decision proposed|accepted|superseded (plus `superseded_by:`), overview active|closed. The linter enforces them.
 - CLAUDE.md now names the type-specific fields (decision `date:`, phase `start:`/`end:`, analysis `question:`, overview `client:`/`role:`/`start:`/`end:`) and points to the templates.
 - Changed: CLAUDE.md
+
+## [2026-12-14] schema | Valid YAML in the page templates
+- `tags: [person | team | …]` and `status: a | b | c` parsed as literal strings. Each template now has one valid default, and a YAML comment lists the options.
+- `decision.md` has a commented `superseded_by:` line for superseded decisions.
+- Changed: _templates/wiki/{entity,decision,phase}.md
