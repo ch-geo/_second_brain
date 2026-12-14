@@ -9,8 +9,13 @@ Usage:
   python3 scripts/wiki_lint.py --root DIR      # check the wiki repo in DIR (tests use it)
   python3 scripts/wiki_lint.py --hash raw/x.md # print the raw_hash value for each raw file
 
-Errors (exit 1): broken links (wiki and Progress Board cards), index drift, missing/invalid frontmatter.
-Warnings (exit 0): orphan pages (links from index, log and todos do not count), stale pages, pending raw files.
+Errors (exit 1): broken links and missing attachments (wiki and Progress Board cards), index drift,
+  missing '(N sources)' on index lines, missing/invalid frontmatter (dates, status values, superseded_by,
+  sources: links to non-source pages, raw_hash length), duplicate ^todo- IDs, Triage/TODO cards whose
+  block does not exist, files that are not valid UTF-8.
+Warnings (exit 0): orphan pages (links from index, log and todos do not count), stale pages, pending or
+  changed raw files, no raw_hash, case mismatches, wrong '(N sources)' count, index section order,
+  #todo blocks without a card, cards in the wrong lane, file names that are not kebab-case.
 Style warnings (--style, exit 0): sentences over 25 words, vague words in sentences with no number.
 Quotes, tables, headings and code are not checked.
 Raw files listed in scripts/ingest-skip.txt are never pending.
