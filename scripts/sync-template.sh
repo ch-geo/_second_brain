@@ -12,12 +12,14 @@
 #   3. Check out the schema paths from template/<branch>. Git stages the changes.
 #   4. You review the changes with `git diff --staged`, and then commit them.
 #
-# Schema paths: CLAUDE.md, .claude/commands, .claude/hooks, _templates/wiki, scripts, .githooks, .github.
+# Schema paths: CLAUDE.md, .claude/commands, .claude/hooks, .claude/settings.json, _templates/wiki, scripts,
+#   tests, .githooks, .github.
+# .gitignore: the script adds the template lines that your .gitignore does not have. It never removes a line.
 # The script never touches .claude/project.md, wiki/, raw/, "Progress Board.md" or scripts/ingest-skip.txt.
 # It does not delete files: a file that the template removed stays in your repo.
 set -euo pipefail
 
-SCHEMA_PATHS="CLAUDE.md .claude/commands .claude/hooks _templates/wiki scripts .githooks .github"
+SCHEMA_PATHS="CLAUDE.md .claude/commands .claude/hooks .claude/settings.json _templates/wiki scripts tests .githooks .github"
 DRY=0
 BRANCH=main
 while [ $# -gt 0 ]; do
@@ -27,7 +29,7 @@ while [ $# -gt 0 ]; do
       [ $# -ge 2 ] || { echo "error: --ref needs a branch name" >&2; exit 2; }
       BRANCH=$2
       shift ;;
-    -h|--help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "error: unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
@@ -65,26 +67,49 @@ fi
 # Project data inside a schema path: never copy it.
 PATHS+=(":(exclude)scripts/ingest-skip.txt")
 
+# .gitignore: find the non-blank template lines that the local file does not have.
+# Your own lines (for example a rule that ignores raw/) stay, because a checkout would drop them.
+GITIGNORE_ADD=""
+if git cat-file -e "$REF:.gitignore" 2>/dev/null; then
+  LOCAL_IGNORE=$(mktemp)
+  [ -f .gitignore ] && cp .gitignore "$LOCAL_IGNORE"
+  GITIGNORE_ADD=$(git show "$REF:.gitignore" | grep -v '^[[:space:]]*$' | grep -vxF -f "$LOCAL_IGNORE" || true)
+  rm -f "$LOCAL_IGNORE"
+fi
+
 echo "Changes from HEAD to $REF in: $SCHEMA_PATHS"
-if git diff --quiet HEAD "$REF" -- "${PATHS[@]}"; then
+SCHEMA_SAME=0
+git diff --quiet HEAD "$REF" -- "${PATHS[@]}" && SCHEMA_SAME=1
+if [ "$SCHEMA_SAME" -eq 1 ] && [ -z "$GITIGNORE_ADD" ]; then
   echo "No changes. The schema matches $REF."
   exit 0
 fi
-git --no-pager diff --stat HEAD "$REF" -- "${PATHS[@]}"
+[ "$SCHEMA_SAME" -eq 1 ] || git --no-pager diff --stat HEAD "$REF" -- "${PATHS[@]}"
+if [ -n "$GITIGNORE_ADD" ]; then
+  echo ".gitignore: $(printf '%s\n' "$GITIGNORE_ADD" | wc -l | tr -d ' ') template line(s) to add:"
+  printf '%s\n' "$GITIGNORE_ADD" | sed 's/^/  + /'
+fi
 
 if [ "$DRY" -eq 1 ]; then
-  echo "[dry-run] would check out these paths from $REF. No files changed."
+  echo "[dry-run] would check out these paths from $REF and add the .gitignore lines. No files changed."
   exit 0
 fi
 
-# Stop if a schema path has uncommitted changes, so that the checkout cannot overwrite them.
-if [ -n "$(git status --porcelain -- "${PATHS[@]}")" ]; then
-  echo "error: these schema paths have uncommitted changes. Commit or stash them first:" >&2
-  git status --short -- "${PATHS[@]}" >&2
+# Stop if a schema path or .gitignore has uncommitted changes, so that the sync cannot overwrite them.
+if [ -n "$(git status --porcelain -- "${PATHS[@]}" .gitignore)" ]; then
+  echo "error: these paths have uncommitted changes. Commit or stash them first:" >&2
+  git status --short -- "${PATHS[@]}" .gitignore >&2
   exit 1
 fi
 
-git checkout "$REF" -- "${PATHS[@]}"
+[ "$SCHEMA_SAME" -eq 1 ] || git checkout "$REF" -- "${PATHS[@]}"
+if [ -n "$GITIGNORE_ADD" ]; then
+  if [ -s .gitignore ] && [ -n "$(tail -c 1 .gitignore)" ]; then
+    echo >> .gitignore  # The file does not end with a newline.
+  fi
+  printf '\n# Added by scripts/sync-template.sh from %s\n%s\n' "$REF" "$GITIGNORE_ADD" >> .gitignore
+  git add .gitignore
+fi
 
 echo
 echo "Done. Git staged the template versions of the schema paths. Nothing is committed."
