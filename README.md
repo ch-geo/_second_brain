@@ -146,4 +146,4 @@ The template's own files use the MIT licence (see [`LICENSE`](LICENSE)). The ven
 | Smart Connections | [brianpetro/obsidian-smart-connections](https://github.com/brianpetro/obsidian-smart-connections) | Smart Plugins License Agreement |
 | Smart Lookup | [brianpetro/smart-lookup-obsidian](https://github.com/brianpetro/smart-lookup-obsidian) | Smart Plugins License Agreement |
 
-The Smart Plugins licence permits internal use within one organization but forbids a competing general-purpose product built on the plugins.
+The Smart Plugins licence allows private use, internal use within one organization and client-specific work. It forbids one use only: a general-purpose product for Obsidian-like apps that competes with the licensor's commercial offering.
