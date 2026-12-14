@@ -644,5 +644,40 @@ class SeriesTest(LintTestCase):
         self.assertEqual(code, 1)
         self.assertIn("no meeting series 'nope'", out)
 
+class IndexMapTest(LintTestCase):
+    def index_out(self):
+        self.wiki.finish()
+        code, _, _, out = self.wiki.lint("--index")
+        return code, out.strip().splitlines()
+
+    def test_small_index_reads_in_full(self):
+        self.wiki.source("2026-12-01-kickoff")
+        self.wiki.page("pipeline", sources=["2026-12-01-kickoff"])
+        code, lines = self.index_out()
+        self.assertEqual(code, 0)
+        self.assertEqual(lines[0], "index.md: 3 entries, read mode: full (full up to 100 entries)")
+        self.assertIn("Sources\tlines 6-7\t1 entries", lines)
+        self.assertIn("Topics\tlines 10-11\t1 entries", lines)
+
+    def test_large_index_reads_by_section(self):
+        for day in range(1, 29):
+            for n in range(4):
+                self.wiki.source(f"2026-11-{day:02d}-meeting-{n}")
+        code, lines = self.index_out()
+        self.assertEqual(code, 0)
+        self.assertTrue(lines[0].startswith("index.md: 113 entries, read mode: sections"))
+        self.assertIn("Sources\tlines 6-118\t112 entries", lines)
+
+    def test_line_ranges_match_the_file(self):
+        self.wiki.source("2026-12-01-kickoff")
+        self.wiki.page("pipeline", sources=["2026-12-01-kickoff"])
+        _, lines = self.index_out()
+        text = (self.wiki.root / "wiki/index.md").read_text().splitlines()
+        for row in lines[1:]:
+            name, rng, _ = row.split("\t")
+            first, last = map(int, rng.split()[1].split("-"))
+            self.assertEqual(text[first - 1], f"## {name}")
+            self.assertTrue(text[last - 1].strip(), f"{name} ends on a blank line")
+
 if __name__ == "__main__":
     unittest.main()

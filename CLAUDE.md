@@ -19,7 +19,7 @@ and steers emphasis. You do the summarizing, cross-referencing, filing and bookk
 The human owns `Progress Board.md` (Kanban) and `_templates/*.md` (note templates). Do not edit them unless asked, except as **TODOs** below allows.
 
 - `raw/`: `meetings/`, `daily/`, `resources/` (articles, docs, PDFs), `notes/` and `assets/` (images: read the text first, then the images it references).
-- `wiki/`: `index.md` (read it first on every query), `log.md` (append-only), `overview.md` (goal, scope, status, timeline, people, systems, risks) and one folder per page type: `sources/`, `phases/`, `topics/`, `entities/`, `decisions/` (ADR-style), `analyses/` (query answers worth keeping). Copy new pages from `_templates/wiki/`.
+- `wiki/`: `index.md` (read it first on every query, see **Reading the index**), `log.md` (append-only), `overview.md` (goal, scope, status, timeline, people, systems, risks) and one folder per page type: `sources/`, `phases/`, `topics/`, `entities/`, `decisions/` (ADR-style), `analyses/` (query answers worth keeping). Copy new pages from `_templates/wiki/`.
 - `wiki/todos.md` is a Dataview view of the open cards: no frontmatter, no index entry, never edit it during ingest.
 
 ## Page conventions
@@ -85,6 +85,10 @@ Minto's Pyramid Principle sets the structure of every page you write. ASD-STE100
 - [[acme-data-platform]] — client GCP platform; ingestion + dbt; live (4 sources)
 ```
 
+**Reading the index.** The index grows by one line per page, so read only what you need. Run `python3 scripts/wiki_lint.py --index` first. It gives each section's line range and a read mode.
+- **`full`** (up to 100 entries): read the whole `index.md`.
+- **`sections`**: read only the sections that the command names, with Read and the line range. Before you edit a section, read it.
+
 **`log.md`** entries start with `## [YYYY-MM-DD] <op> | <title>`, then list the pages created and updated, plus anything notable. Append only. Last entries: `grep "^## \[" wiki/log.md | tail -5`.
 Ops: `init` (first entry), `ingest`, `skip` (the human's call: give the reason and add the path to `scripts/ingest-skip.txt`), `refactor` (no new source), `query` (answer filed in `analyses/`), `lint`, `schema` (`CLAUDE.md`, commands or templates changed).
 
@@ -109,5 +113,5 @@ Each command in `.claude/commands/` holds the steps. Read it before you start, a
 
 ## Session start
 For a non-trivial request:
-1. Skim `wiki/index.md` and the last few `log.md` entries.
+1. Skim `wiki/index.md` (see **Reading the index**) and the last 5 `log.md` entries.
 2. Check `python3 scripts/wiki_lint.py --pending` when the human mentions new material.
