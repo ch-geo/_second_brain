@@ -27,3 +27,8 @@ raw/assets/recordings/
 !.smart-env/smart_env.json
 .obsidian/plugins/smart-connections/data.json
 .obsidian/plugins/smart-lookup/data.json
+
+# Claude Code: local code-index state (coderlm plugin), rebuilt per machine
+.claude/coderlm_state/
+# Claude Code: git worktrees for isolated agents
+.claude/worktrees/
