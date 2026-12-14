@@ -34,3 +34,6 @@ raw/assets/recordings/
 .claude/worktrees/
 # Claude Code: personal settings. Shared settings are in .claude/settings.json
 .claude/settings.local.json
+
+# Python bytecode
+__pycache__/

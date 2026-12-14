@@ -6,6 +6,7 @@ Usage:
   python3 scripts/wiki_lint.py --pending       # list raw files not yet ingested
   python3 scripts/wiki_lint.py --stale-days 60 # tune the staleness threshold
   python3 scripts/wiki_lint.py --style         # add writing-style warnings
+  python3 scripts/wiki_lint.py --root DIR      # check the wiki repo in DIR (tests use it)
 
 Errors (exit 1): broken links (wiki and Progress Board cards), index drift, missing/invalid frontmatter.
 Warnings (exit 0): orphan pages (links from index, log and todos do not count), stale pages, pending raw files.
@@ -21,12 +22,20 @@ import sys
 import unicodedata
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-WIKI = ROOT / "wiki"
-RAW = ROOT / "raw"
-SKIP_FILE = ROOT / "scripts" / "ingest-skip.txt"
 SPECIAL = {"index", "log", "todos"}  # todos.md is a Dataview view, not a content page
-BOARD = ROOT / "Progress Board.md"
+
+
+def set_root(root):
+    """Point all paths at the wiki repo in root. The default is the repo that holds this script."""
+    global ROOT, WIKI, RAW, SKIP_FILE, BOARD
+    ROOT = Path(root).resolve()
+    WIKI = ROOT / "wiki"
+    RAW = ROOT / "raw"
+    SKIP_FILE = ROOT / "scripts" / "ingest-skip.txt"
+    BOARD = ROOT / "Progress Board.md"
+
+
+set_root(Path(__file__).resolve().parent.parent)
 TYPES = {"source", "entity", "topic", "phase", "decision", "analysis", "overview"}
 REQUIRED = ("type", "created", "updated", "sources")
 KEBAB_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -398,7 +407,10 @@ def main():
     ap.add_argument("--pending", action="store_true", help="only list raw files not yet ingested")
     ap.add_argument("--stale-days", type=int, default=90)
     ap.add_argument("--style", action="store_true", help="also warn on long sentences and vague words")
+    ap.add_argument("--root", type=Path, help="wiki repo to check (default: the repo that holds this script)")
     args = ap.parse_args()
+    if args.root:
+        set_root(args.root)
 
     pages = load_pages()
     queue = pending(pages)
