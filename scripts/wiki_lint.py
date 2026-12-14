@@ -29,6 +29,7 @@ SPECIAL = {"index", "log", "todos"}  # todos.md is a Dataview view, not a conten
 BOARD = ROOT / "Progress Board.md"
 TYPES = {"source", "entity", "topic", "phase", "decision", "analysis", "overview"}
 REQUIRED = ("type", "created", "updated", "sources")
+STATUS_TYPES = ("entity", "phase", "decision", "overview")  # These page types need a 'status' key.
 # [[target#heading|alias]]. In a table the alias pipe is escaped: [[target\|alias]].
 LINK_RE = re.compile(r"\[\[([^\]|#\\]+)(?:#[^\]|]*?)?(?:\\?\|[^\]]*)?\]\]")
 BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#\\]+)#\^([\w-]+)")
@@ -323,6 +324,8 @@ def lint(pages, stale_days):
                 errors.append(f"{rel(p)}: frontmatter missing '{key}'")
         if fm.get("type") and fm["type"] not in TYPES:
             errors.append(f"{rel(p)}: unknown type '{fm['type']}'")
+        if fm.get("type") in STATUS_TYPES and "status" not in fm:
+            errors.append(f"{rel(p)}: frontmatter missing 'status' (required on {fm['type']} pages)")
         for target in source_links(fm):
             ref = pages.get(folded.get(target.lower()))
             if ref and (ref["fm"] or {}).get("type") != "source":  # A missing page is a broken link above.
