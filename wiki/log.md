@@ -47,3 +47,8 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - `wiki_lint.py --style` warns on sentences over 25 words and on vague words in sentences with no number. `/lint` runs it; `/ingest` and `/refactor` apply the style to pages they touch.
 - Existing pages are not rewritten; they adopt the style as they are edited.
 - Changed: CLAUDE.md, .claude/commands/{ingest,lint,refactor}.md, _templates/wiki/{decision,phase,source}.md, scripts/wiki_lint.py, README.md
+
+## [2026-12-14] schema | Refresh the qmd index after ingest and refactor
+- Only `scripts/setup-qmd.sh` ran `qmd embed`, so `/query` missed new pages. Ingest and refactor now run `qmd update && qmd embed -c <collection>` before the lint step. They skip it when qmd isn't installed.
+- `.claude/settings.json` allows `qmd update` and `qmd embed` without a prompt.
+- Changed: CLAUDE.md, .claude/commands/{ingest,refactor}.md, .claude/settings.json

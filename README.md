@@ -18,7 +18,7 @@ The wiki keeps what Claude learns. Thus Claude does not read all raw files again
 | `wiki/` | Claude | `index.md`, `log.md` and `overview.md`, plus the folders `sources/`, `phases/`, `topics/`, `entities/`, `decisions/` and `analyses/` |
 | `CLAUDE.md` | both | The schema: the conventions and workflows that Claude follows. Change it when your needs change. |
 | `.claude/commands/` | both | The slash commands `/ingest`, `/query`, `/lint` and `/refactor` |
-| `.claude/settings.json` | both | Shared Claude Code permissions and hooks. They allow the lint script, qmd search and read-only git commands without a prompt. They deny edits to `raw/` and reads of `.env` files (see [Claude Code guardrails](#claude-code-guardrails)). Put your own permissions in `.claude/settings.local.json`, which git ignores. |
+| `.claude/settings.json` | both | Shared Claude Code permissions and hooks. They allow the lint script, qmd search, the qmd index refresh and read-only git commands without a prompt. They deny edits to `raw/` and reads of `.env` files (see [Claude Code guardrails](#claude-code-guardrails)). Put your own permissions in `.claude/settings.local.json`, which git ignores. |
 | `.claude/hooks/` | both | The Claude Code hooks: `guard_raw.py` and `lint_on_stop.py` |
 | `_templates/` | you | Note templates: `New Note` (the Cmd+N router), Meeting, Standup, Note, Resource and Daily. `_templates/wiki/` holds the page skeletons that Claude uses. |
 | `scripts/` | — | `wiki_lint.py` (health check), `check_secrets.py` (secret check) and `setup-qmd.sh` (search index) |
