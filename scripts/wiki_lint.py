@@ -15,6 +15,7 @@ Raw files listed in scripts/ingest-skip.txt are never pending.
 """
 import argparse
 import datetime as dt
+import os
 import re
 import sys
 import unicodedata
@@ -28,9 +29,12 @@ SPECIAL = {"index", "log", "todos"}  # todos.md is a Dataview view, not a conten
 BOARD = ROOT / "Progress Board.md"
 TYPES = {"source", "entity", "topic", "phase", "decision", "analysis", "overview"}
 REQUIRED = ("type", "created", "updated", "sources")
-LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
-BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#]+)#\^([\w-]+)")
-CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+# [[target#heading|alias]]. In a table the alias pipe is escaped: [[target\|alias]].
+LINK_RE = re.compile(r"\[\[([^\]|#\\]+)(?:#[^\]|]*?)?(?:\\?\|[^\]]*)?\]\]")
+BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#\\]+)#\^([\w-]+)")
+# Text that Obsidian does not render as links: code fences, inline code, %% %% and <!-- --> comments.
+CODE_RE = re.compile(r"```.*?```|~~~.*?~~~|%%.*?%%|<!--.*?-->|`[^`\n]*`", re.S)
+ATTACHMENT_RE = re.compile(r"\.[A-Za-z0-9]{1,5}$")  # [[file.png]]: a file extension that is not .md
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COMMENT_RE = re.compile(r"(?:^|\s)#.*")  # a # inside a path is not a comment
 MAX_WORDS = 25  # ASD-STE100 limit for descriptions (procedures: 20)
@@ -99,6 +103,23 @@ def read_text(path):
         return "", f"not valid UTF-8 ({e.reason} at byte {e.start})"
 
 
+def links(text):
+    """Return the link targets in text, without code and comments. [[page.md]] gives page."""
+    targets = (t.strip() for t in LINK_RE.findall(CODE_RE.sub("", text)))
+    return {t[:-3] if t.lower().endswith(".md") else t for t in targets}
+
+
+def attachments():
+    """Map each lowercase file name in the repo to its paths. Obsidian finds attachments by name."""
+    found = {}
+    for folder, dirs, names in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]  # skip .git, .obsidian, .claude
+        for n in names:
+            path = (Path(folder) / n).relative_to(ROOT).as_posix()
+            found.setdefault(n.lower(), []).append(path)
+    return found
+
+
 def load_pages():
     pages = {}
     for path in sorted(WIKI.rglob("*.md")):
@@ -108,7 +129,7 @@ def load_pages():
             "text": text,
             "error": error,
             "fm": parse_frontmatter(text),
-            "links": set(LINK_RE.findall(CODE_RE.sub("", text))),
+            "links": links(text),
         }
     return pages
 
@@ -156,11 +177,25 @@ def lint(pages, stale_days):
             errors.append(f"duplicate page name '{stem}': {', '.join(paths)}")
 
     inbound = {name: set() for name in pages}
+    folded = {name.lower(): name for name in pages}  # Obsidian matches names case-insensitively.
+    files = None
     for name, p in pages.items():
-        for target in p["links"]:
-            target = target.strip()
+        for target in sorted(p["links"]):
             if target in pages:
                 inbound[target].add(name)
+            elif target.lower() in folded:
+                inbound[folded[target.lower()]].add(name)
+                warnings.append(f"{rel(p)}: case mismatch [[{target}]] (page is {folded[target.lower()]})")
+            elif ATTACHMENT_RE.search(target):
+                files = attachments() if files is None else files
+                paths = files.get(Path(target).name.lower(), [])
+                if "/" in target:  # [[folder/file.png]]: the path must also match.
+                    paths = [f for f in paths if f.lower().endswith(target.lower())]
+                exact = [f for f in paths if f.endswith(Path(target).name)]
+                if not paths:
+                    errors.append(f"{rel(p)}: missing attachment [[{target}]]")
+                elif not exact:
+                    warnings.append(f"{rel(p)}: case mismatch [[{target}]] (file is {paths[0]})")
             elif not (name in SPECIAL and (ROOT / f"{target}.md").exists()):
                 errors.append(f"{rel(p)}: broken link [[{target}]]")
 
@@ -172,7 +207,7 @@ def lint(pages, stale_days):
         board = CODE_RE.sub("", board)
         # Cards use path-qualified links (wiki/sources/x): a raw file usually shares the stem.
         board_page = lambda t: next((p for p in pages.values() if p["path"] == ROOT / f"{t.strip()}.md"), None)
-        for target in sorted(set(LINK_RE.findall(board))):
+        for target in sorted(links(board)):
             if not board_page(target):
                 hint = " (use the full wiki/sources/... path)" if target.strip() in pages else ""
                 errors.append(f"{BOARD.name}: broken link [[{target.strip()}]]{hint}")
@@ -182,7 +217,7 @@ def lint(pages, stale_days):
                 errors.append(f"{BOARD.name}: [[{target.strip()}#^{block}]] has no such block")
 
     index = pages.get("index")
-    indexed = index["links"] if index else set()
+    indexed = {t.lower() for t in index["links"]} if index else set()
     if not index:
         errors.append("wiki/index.md is missing")
 
@@ -193,7 +228,7 @@ def lint(pages, stale_days):
             continue
         if name in SPECIAL:
             continue
-        if name not in indexed:
+        if name.lower() not in indexed:
             errors.append(f"{rel(p)}: not listed in index.md")
         # Links from index, log and todos do not count. Each ingest adds them to every page.
         if name != "overview" and not inbound[name] - SPECIAL:
@@ -220,7 +255,7 @@ def lint(pages, stale_days):
         if created and updated and updated < created:
             warnings.append(f"{rel(p)}: 'updated' ({updated}) is earlier than 'created' ({created})")
 
-    for target in sorted(indexed - pages.keys()):
+    for target in sorted(t for t in (index["links"] if index else ()) if t.lower() not in folded):
         errors.append(f"wiki/index.md: entry [[{target}]] has no page")
 
     return errors, warnings
