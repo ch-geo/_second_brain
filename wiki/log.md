@@ -128,3 +128,9 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - The linter warns on a meeting without `series:` and on near-duplicate series names. `--series` lists the series, and `--series <name>` lists the pages of one series.
 - `/refactor` renames, merges and backfills series.
 - Changed: CLAUDE.md, .claude/commands/{ingest,brief,refactor}.md, _templates/wiki/source.md, _templates/Meeting Template.md, _templates/Standup Template.md, scripts/wiki_lint.py, tests/test_wiki_lint.py, README.md
+
+## [2026-12-14] schema | Read the index by section on a large wiki
+- The index grows by one line per page. Above 100 entries, the commands read only the sections they need. Up to 100 entries, they read the whole index.
+- `wiki_lint.py --index` gives each section's line range and entry count, and the read mode: `full` or `sections`.
+- `/query` searches with qmd first in mode `sections`. `/brief` reads only Entities and Topics. `/ingest` reads Phases, Topics, Entities and Decisions, and only the last 5 log entries. `/refactor` reads the sections of the page types involved.
+- Changed: CLAUDE.md, .claude/commands/{query,brief,ingest,refactor}.md, scripts/wiki_lint.py, tests/test_wiki_lint.py, README.md

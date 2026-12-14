@@ -112,6 +112,7 @@ python3 scripts/wiki_lint.py --root <dir>  # check a wiki repo in another folder
 python3 scripts/wiki_lint.py --hash <path>  # raw_hash value for a source page (ingest writes it)
 python3 scripts/wiki_lint.py --series       # meeting series: count, last date, last page
 python3 scripts/wiki_lint.py --series <name> # meeting pages of one series, oldest first
+python3 scripts/wiki_lint.py --index        # index.md sections, line ranges and read mode (full or sections)
 grep "^## \[" wiki/log.md | tail -5        # 5 most recent log entries
 ```
 
