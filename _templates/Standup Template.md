@@ -1,6 +1,6 @@
 ---
 kind: meeting
-meeting: standup
+series: standup
 date: <% tp.date.now("YYYY-MM-DD") %>
 attendees: []
 ---
