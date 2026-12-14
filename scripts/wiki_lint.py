@@ -7,6 +7,7 @@ Usage:
   python3 scripts/wiki_lint.py --stale-days 60 # tune the staleness threshold
   python3 scripts/wiki_lint.py --style         # add writing-style warnings
   python3 scripts/wiki_lint.py --root DIR      # check the wiki repo in DIR (tests use it)
+  python3 scripts/wiki_lint.py --hash raw/x.md # print the raw_hash value for each raw file
 
 Errors (exit 1): broken links (wiki and Progress Board cards), index drift, missing/invalid frontmatter.
 Warnings (exit 0): orphan pages (links from index, log and todos do not count), stale pages, pending raw files.
@@ -16,6 +17,7 @@ Raw files listed in scripts/ingest-skip.txt are never pending.
 """
 import argparse
 import datetime as dt
+import hashlib
 import os
 import re
 import sys
@@ -111,6 +113,11 @@ def raw_paths(value):
         items += line.split(",") if line.count("raw/") > 1 else [line]
     paths = (i.strip().strip("\"'") for i in items)
     return [p for p in paths if p.startswith("raw/") and "<" not in p]
+
+
+def raw_hash(path):
+    """Return the raw_hash value for a file: sha256 and the first 12 hex characters."""
+    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()[:12]
 
 
 def read_text(path):
@@ -408,9 +415,21 @@ def main():
     ap.add_argument("--stale-days", type=int, default=90)
     ap.add_argument("--style", action="store_true", help="also warn on long sentences and vague words")
     ap.add_argument("--root", type=Path, help="wiki repo to check (default: the repo that holds this script)")
+    ap.add_argument("--hash", nargs="+", metavar="PATH", help="print the raw_hash of each raw file, in order")
     args = ap.parse_args()
     if args.root:
         set_root(args.root)
+
+    if args.hash:
+        code = 0
+        for path in args.hash:
+            file = ROOT / path
+            if file.is_file():
+                print(raw_hash(file))
+            else:
+                print(f"ERROR   file not found: {path}", file=sys.stderr)
+                code = 1
+        return code
 
     pages = load_pages()
     queue = pending(pages)

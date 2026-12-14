@@ -4,6 +4,7 @@ Each test builds a small wiki repo in a temporary folder and runs the linter on 
 Run them with: python3 -m unittest discover -s tests
 """
 import datetime as dt
+import hashlib
 import subprocess
 import sys
 import tempfile
@@ -445,6 +446,20 @@ class PendingTest(LintTestCase):
         code, errors, _ = self.lint()
         self.assertEqual(code, 1)
         self.assertHas(errors, "raw file not found")
+
+
+class HashTest(LintTestCase):  # item 11
+    def test_hash_prints_short_sha256_in_order(self):
+        self.wiki.write("raw/notes/a.md", "a\n")
+        self.wiki.write("raw/notes/b.md", "b\n")
+        _, _, _, out = self.wiki.lint("--hash", "raw/notes/b.md", "raw/notes/a.md")
+        want = ["sha256:" + hashlib.sha256(t).hexdigest()[:12] for t in (b"b\n", b"a\n")]
+        self.assertEqual(out.split(), want)
+
+    def test_hash_of_missing_file_fails(self):
+        code, errors, _, _ = self.wiki.lint("--hash", "raw/notes/none.md")
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "file not found: raw/notes/none.md")
 
 
 if __name__ == "__main__":
