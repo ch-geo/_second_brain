@@ -40,6 +40,13 @@ VAGUE_RE = re.compile(
 SENTENCE_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\[`*\"(])")
 
 
+def unquote(value):
+    """Remove one pair of YAML quotes from a scalar: "2026-01-01" or 'source'."""
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
 def parse_frontmatter(text):
     """Return a flat dict of top-level frontmatter keys, or None if absent."""
     if not text.startswith("---\n"):
@@ -52,7 +59,7 @@ def parse_frontmatter(text):
         m = re.match(r"^([A-Za-z_][\w-]*):\s*(.*)$", line)
         if m:
             key = m.group(1)
-            fm[key] = m.group(2).strip()
+            fm[key] = unquote(m.group(2).strip())
         elif key and line.startswith((" ", "-")):
             fm[key] = (fm[key] + "\n" + line).strip()
     return fm
