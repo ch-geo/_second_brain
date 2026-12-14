@@ -83,11 +83,11 @@ Do these steps once for each new project.
 3. Review the changes with `git diff --staged`. Keep your own changes where you need them.
 4. Commit the changes.
 
-| Synced (schema) | Never synced (your project) |
-|---|---|
-| `CLAUDE.md`, `.claude/commands/`, `.claude/hooks/`, `_templates/wiki/`, `scripts/`, `.githooks/`, `.github/` | `.claude/project.md`, `wiki/`, `raw/`, `Progress Board.md`, `scripts/ingest-skip.txt` |
+| Synced (schema) | Merged | Never synced (your project) |
+|---|---|---|
+| `CLAUDE.md`, `.claude/commands/`, `.claude/hooks/`, `.claude/settings.json`, `_templates/wiki/`, `scripts/`, `tests/`, `.githooks/`, `.github/` | `.gitignore`: the script adds the template lines that your file does not have. It keeps your own lines. | `.claude/project.md`, `wiki/`, `raw/`, `Progress Board.md`, `scripts/ingest-skip.txt`, the note templates in `_templates/` |
 
-The script stops if a schema path has uncommitted changes. It does not delete files that the template removed. Delete them yourself after you read the diffstat. If you changed `CLAUDE.md` for your project, merge your changes again after the sync.
+The script stops if a schema path has uncommitted changes. It does not delete files that the template removed. Delete them yourself after you read the diffstat. If you changed `CLAUDE.md` or `.claude/settings.json` for your project, merge your changes again after the sync. Put personal permissions in `.claude/settings.local.json`, which the sync never touches.
 
 ## Daily use
 
