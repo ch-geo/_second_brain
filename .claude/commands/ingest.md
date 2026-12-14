@@ -7,7 +7,9 @@ Ingest into the project wiki. Follow the conventions in `CLAUDE.md` and the step
 Target: $ARGUMENTS
 
 1. If the target is `pending` or empty, run `python3 scripts/wiki_lint.py --pending` and take the files in order. Otherwise ingest the given path(s) under `raw/`. The queue leaves out the files in `scripts/ingest-skip.txt`. A file marked `(changed)` gets a **re-ingest** (see below), not a new source page.
-2. Read `wiki/index.md` and the last 5 log entries so you know what already exists.
+2. Find what already exists:
+   - Run `python3 scripts/wiki_lint.py --index`. In read mode `full`, read `wiki/index.md`. In read mode `sections`, read only Phases, Topics, Entities and Decisions, because a source updates pages of those types. Skip Sources and Analyses. `--pending` already knows which raw files have a source page.
+   - Read the last 5 log entries only: `grep -n "^## \[" wiki/log.md | tail -5` gives the line where they start.
 3. For each source:
    - Read it in full (text first, then the images in `raw/assets/` it references that matter). If several raw files record one event, for example a meeting note and its transcript, ingest them together into one source page.
    - If I say to skip it, add its path to `scripts/ingest-skip.txt`, append `## [YYYY-MM-DD] skip | <title>` to the log with the reason, and move on.
@@ -17,7 +19,7 @@ Target: $ARGUMENTS
    - Create or update the entity, topic, phase and decision pages, using the templates in `_templates/wiki/`. A single source often touches 5–15 pages. Follow **Page type** in `CLAUDE.md`: create a page at the 2nd mention or the 1st decision, else keep a bullet on the source page. Bump `updated:`, add the source to `sources:`, cite inline, add contradiction callouts and resolve or add open questions. Apply **Writing style** from `CLAUDE.md` to every page you write or touch.
    - Extract TODOs following **TODOs** below. Do this automatically; no steer is needed.
    - Update `wiki/overview.md` if status, scope, timeline or risks changed.
-   - Add new pages to `wiki/index.md` and refresh the source counts.
+   - Add new pages to `wiki/index.md` and refresh the source counts. In read mode `sections`, read each section before you edit it, using the line ranges from `--index`.
    - Append `## [YYYY-MM-DD] ingest | <source title>` to `wiki/log.md` with the pages created and updated, plus `Cards added: N` and their titles.
 4. Refresh the search index: run `qmd update && qmd embed -c <collection>` with the collection in `.claude/project.md`. If `command -v qmd` finds nothing, skip this step.
 5. Run `python3 scripts/wiki_lint.py` and fix every error you introduced.

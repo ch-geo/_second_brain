@@ -11,7 +11,7 @@ Input: $ARGUMENTS
    - a **correction** of a fact
    - a **restructure**: rename, merge or split pages
    If the input is empty, read the `## Open questions` sections across `wiki/` and ask me the most important ones first.
-2. Find every affected page: read `wiki/index.md`, then `grep -rl "<term>" wiki/` (or `qmd query`) for each fact, name or page involved.
+2. Find every affected page: read `wiki/index.md` (in index read mode `sections`, only the sections of the page types involved; see **Reading the index** in `CLAUDE.md`), then `grep -rl "<term>" wiki/` (or `qmd query`) for each fact, name or page involved.
 3. Show me the plan: each change per page, with resolved questions marked as resolved, still-open ones marked as still open, and new contradictions flagged. Then **stop and wait for my go**, unless the change is a single, unambiguous fact.
 4. Apply it:
    - **Answers and corrections:** update the claim on every page that states it. Resolve each open question that the answer settles. Strike through each resolved open question and append "confirmed by <who>, YYYY-MM-DD" (me, or whoever I say confirmed it). Cite the updated claim inline the same way: `(confirmed by <who>, YYYY-MM-DD)`. This citation satisfies the traceability rule, so no source page is needed. Where a correction overturns something a source said, add a `> [!warning] Contradiction` callout.
