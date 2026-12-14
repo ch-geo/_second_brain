@@ -78,18 +78,40 @@ grep "^## \[" wiki/log.md | tail -5        # 5 most recent log entries
 
 ## TODOs
 
-`/ingest` pulls your action items out of each source and appends them as cards to `Progress Board.md`. The lanes are **Triage → TODO → In Progress → Done**. Inferred (`#suggested`) cards land in Triage, and everything else lands in TODO. Each card links back to its source page. Claude never moves, ticks or deletes cards, and never touches the other lanes. Drag cards along yourself. If a later source says something is done, Claude only mentions it in the ingest summary.
+`/ingest` finds your action items in each source and adds them as cards to `Progress Board.md`. Each card links to its source page. You move the cards. Claude never moves, ticks or deletes them.
+
+**Lanes.** The board has four lanes: **Triage → TODO → In Progress → Done**.
+- Claude adds `#suggested` cards to Triage and all other cards to TODO. Claude writes to no other lane.
+- Drag a card to the next lane when its status changes.
+- Drag a card to **Done** to tick it. Done is the lane with the *Complete* marker.
+- If a later source says that an action is done, Claude only tells you in the ingest summary.
+
+**Tags.** Each card has one tag, or no tag:
 
 | Tag | Meaning |
 |---|---|
-| *(none)* | An action assigned to you, or one you volunteered for |
-| `#follow-up` | Someone owes you something: chase them |
-| `#ask` | A question you're expected to get answered |
-| `#suggested` | Inferred, not stated. It lands in Triage: drag it to TODO to accept it, or archive it to reject it |
+| *(none)* | An action that someone gave you, or an action that you volunteered for |
+| `#follow-up` | Someone owes you something. Remind them. |
+| `#ask` | A question that you must get an answer to |
+| `#suggested` | Claude inferred this action, and the source does not state it. Drag the card to TODO to accept it, or archive it to reject it. |
 
-Hover over a card's source link to see a popup with the details: why it matters, when it's done, who it came from and related pages. Click the link to open the source page at that spot. Dragging a card to **Done** ticks it, because that lane is marked *Complete*. The board is styled to stay light: checkboxes are hidden, tags and dates sit in the card footer, dates show as relative ("in 3 days") with overdue ones in red, and Done is collapsed. Card spacing and type come from the CSS snippet `.obsidian/snippets/kanban-cards.css`. On source pages, each details block starts with `#todo`, which `.obsidian/snippets/todo-blocks.css` renders as an accent pill with its details set off below, so TODOs stand out from the other bullets without becoming a second checkbox.
+**Details.** The source page holds the details of each card.
+- Hover over the source link of a card. A popup shows why the action is important, when it is done, who gave it and the related pages.
+- Click the link to open the source page at that action.
 
-Due dates (`@{YYYY-MM-DD}`) are set only when the source gives one. `wiki/todos.md` is a Dataview view of the open cards. It starts with a **This week** digest (overdue, due within 7 days, waiting on others, needs triage), then lists cards by source and by type. The full rules are under **TODOs** in `CLAUDE.md`.
+**Due dates.** Claude adds a due date (`@{YYYY-MM-DD}`) only when the source gives one.
+
+**Board style.** The board shows a minimum of detail.
+- The board hides checkboxes and collapses the Done lane.
+- Tags and dates show in the card footer. Dates are relative, for example "in 3 days". Overdue dates are red.
+- The CSS snippet `.obsidian/snippets/kanban-cards.css` sets the card spacing and font.
+- On source pages, each details block starts with `#todo`. The CSS snippet `.obsidian/snippets/todo-blocks.css` shows this tag as a colored pill and indents the details below it. Thus TODOs look different from other bullets, without a second checkbox.
+
+**TODO view.** `wiki/todos.md` is a Dataview view of the open cards.
+- It starts with a **This week** summary: overdue cards, cards due within 7 days, cards that wait on others and cards to triage.
+- Then it lists the cards by source and by type.
+
+`CLAUDE.md` holds the full rules, under **TODOs**.
 
 ## New notes
 
