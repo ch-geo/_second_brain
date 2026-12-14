@@ -89,13 +89,22 @@ def raw_paths(value):
     return [p for p in paths if p.startswith("raw/") and "<" not in p]
 
 
+def read_text(path):
+    """Return (text, error). Decode as UTF-8 and remove a byte order mark (BOM)."""
+    try:
+        return path.read_bytes().decode("utf-8-sig"), None
+    except UnicodeDecodeError as e:
+        return "", f"not valid UTF-8 ({e.reason} at byte {e.start})"
+
+
 def load_pages():
     pages = {}
     for path in sorted(WIKI.rglob("*.md")):
-        text = path.read_text(encoding="utf-8")
+        text, error = read_text(path)
         pages[path.stem] = {
             "path": path,
             "text": text,
+            "error": error,
             "fm": parse_frontmatter(text),
             "links": set(LINK_RE.findall(CODE_RE.sub("", text))),
         }
@@ -106,7 +115,7 @@ def skipped():
     """Raw paths deliberately not ingested (one per line, # comments allowed)."""
     if not SKIP_FILE.exists():
         return set()
-    lines = (l.split("#", 1)[0].strip() for l in SKIP_FILE.read_text(encoding="utf-8").splitlines())
+    lines = (l.split("#", 1)[0].strip() for l in read_text(SKIP_FILE)[0].splitlines())
     return {l for l in lines if l}
 
 
@@ -146,7 +155,10 @@ def lint(pages, stale_days):
 
     # Board cards link back to their source pages.
     if BOARD.exists():
-        board = CODE_RE.sub("", BOARD.read_text(encoding="utf-8"))
+        board, error = read_text(BOARD)
+        if error:
+            errors.append(f"{BOARD.name}: {error}")
+        board = CODE_RE.sub("", board)
         # Cards use path-qualified links (wiki/sources/x): a raw file usually shares the stem.
         board_page = lambda t: next((p for p in pages.values() if p["path"] == ROOT / f"{t.strip()}.md"), None)
         for target in sorted(set(LINK_RE.findall(board))):
@@ -165,6 +177,9 @@ def lint(pages, stale_days):
 
     today = dt.date.today()
     for name, p in pages.items():
+        if p["error"]:
+            errors.append(f"{rel(p)}: {p['error']}")
+            continue
         if name in SPECIAL:
             continue
         if name not in indexed:
