@@ -4,6 +4,11 @@ Your way into the wiki: live views over the page frontmatter. `wiki/index.md` is
 
 This file and `_bases/home.base` are schema files. The template sync overwrites them, so put your own views in a separate file.
 
+## Open questions
+Pages with unresolved items, the most first.
+
+![[_bases/home.base#Open questions]]
+
 ## Engagements
 Entities with `kind: client`.
 

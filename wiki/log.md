@@ -155,3 +155,10 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - `wiki_lint.py` errors on unlisted tags, a missing tag list and a missing or wrong `kind:`. It warns on unused tags and on topics without the Related view.
 - `sync-template.sh` adds the starter `.claude/tags.md` when a project has none.
 - Changed: CLAUDE.md, README.md, .claude/commands/{ingest,lint,refactor}.md, _templates/wiki/*.md, _bases/home.base, Home.md, scripts/{wiki_lint.py,sync-template.sh}, tests/test_wiki_lint.py. New: .claude/tags.md
+
+## [2026-12-15] schema | Count open questions in the frontmatter
+- Every page with an `## Open questions` section has `open_questions: N`: the top-level bullets that are not empty and not struck through.
+- `wiki_lint.py --fix-counts` sets the field and never bumps `updated:`. It is the only lint mode that writes. Plain lint errors on a missing or wrong count.
+- The Stop hook and `/ingest`, `/refactor`, `/triage` and `/lint` run `--fix-counts` before the lint. No placeholder bullets in Open questions.
+- `Home.md` gets an Open questions view, most open items first.
+- Changed: CLAUDE.md, README.md, .claude/commands/{ingest,lint,refactor,triage}.md, .claude/hooks/lint_on_stop.py, _templates/wiki/{analysis,entity,phase,source,topic}.md, _bases/home.base, Home.md, scripts/wiki_lint.py, tests/test_wiki_lint.py, wiki/overview.md

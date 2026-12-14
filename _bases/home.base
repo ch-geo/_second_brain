@@ -118,3 +118,16 @@ views:
     sort:
       - property: updated
         direction: DESC
+  - type: table
+    name: Open questions
+    filters:
+      and:
+        - 'open_questions > 0'
+    order:
+      - file.name
+      - type
+      - open_questions
+      - updated
+    sort:
+      - property: open_questions
+        direction: DESC

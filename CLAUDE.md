@@ -49,6 +49,7 @@ The human owns `Progress Board.md` (Kanban) and `_templates/*.md` (note template
   tags: ["tech/gcp"]                     # namespaced, from .claude/tags.md; see Tags
   aliases: ["Kickoff (Jan 2026)"]       # 1+ plain names; see Aliases
   kind: pattern                           # only for entity/topic; see Kind
+  open_questions: 0                       # pages with an Open questions section; set by --fix-counts
   status: active                          # only for entity/phase/decision/overview
   ---
   ```
@@ -63,6 +64,8 @@ The human owns `Progress Board.md` (Kanban) and `_templates/*.md` (note template
   > [[2026-01-15-kickoff]] said X; [[2026-03-02-steerco]] says Y. Treating Y as current.
   ```
 - **Uncertainty**: put anything unconfirmed under `## Open questions` on the relevant page. On later ingests, strike through or remove the resolved ones and cite the source.
+  - One open item per top-level bullet. Write no placeholder bullets ("None new."): leave the section empty when nothing is open.
+  - `open_questions:` holds the count of open items. `python3 scripts/wiki_lint.py --fix-counts` sets it. Never edit it by hand, and don't bump `updated:` for it.
 - **`updated:`**: bump it on every substantive edit.
 - **No secrets**: never write credentials, tokens, connection strings or unneeded personal data. Summarize around them.
 - Write tersely: facts, decisions and reasons.

@@ -6,6 +6,7 @@ sources: []
 tags: []         # namespaced, from .claude/tags.md: client/, tech/, theme/, process/
 aliases: []      # 1+ plain names for Quick Switcher, unique across the wiki
 kind:            # pattern | lesson | concept
+open_questions: 0
 ---
 # {{title}}
 

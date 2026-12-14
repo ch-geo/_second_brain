@@ -27,7 +27,7 @@ The wiki keeps what Claude learns. Thus Claude does not read all raw files again
 | `tests/` | — | Fixture tests for `wiki_lint.py`. Run `python3 -m unittest discover -s tests`. |
 | `.githooks/` | — | Git hooks. `pre-commit` runs the secret check on the staged files and the wiki linter (see [Checks](#checks)). |
 | `.github/workflows/` | — | CI: `ci.yml` runs the linter, the tests, the secret check and gitleaks (see [Checks](#checks)). |
-| `Home.md`, `_bases/` | both | Your start page: Bases views over the wiki (engagements, patterns, lessons, recently updated, sources by series, stale pages, decisions, phases). The template sync overwrites them. |
+| `Home.md`, `_bases/` | both | Your start page: Bases views over the wiki (open questions, engagements, patterns, lessons, recently updated, sources by series, stale pages, decisions, phases). The template sync overwrites them. |
 | `Progress Board.md` | you (Claude only adds cards to Triage and TODO) | Kanban board. `/ingest` adds TODO cards to it (see [TODOs](#todos)). |
 
 ## Prerequisites
@@ -109,6 +109,7 @@ Useful commands:
 ```bash
 python3 scripts/wiki_lint.py --pending     # raw files not ingested, or (changed) since ingest; skips scripts/ingest-skip.txt
 python3 scripts/wiki_lint.py               # structural health check
+python3 scripts/wiki_lint.py --fix-counts  # set open_questions: on each page (the only mode that writes)
 python3 scripts/wiki_lint.py --style       # health check plus writing-style warnings
 python3 scripts/wiki_lint.py --root <dir>  # check a wiki repo in another folder
 python3 scripts/wiki_lint.py --hash <path>  # raw_hash value for a source page (ingest writes it)
@@ -227,7 +228,7 @@ The vault includes these settings. You do not have to change them.
 - **Properties and backlinks.** The Properties core plugin is on. Each note shows its backlinks at the bottom, so an entity page lists every page that links to it.
 - **Aliases.** Each wiki page has plain names in `aliases:`. Quick Switcher (Cmd/Ctrl+O) finds a page by these names.
 - **Tags and kind.** Tags are namespaced (`tech/gcp`, `client/acme`), so the tag pane shows one tree per namespace. `kind:` says what an entity or topic is. Each topic page lists the pages that share a tag in its `## Related` Base view.
-- **Home.** `Home.md` shows Bases views over the wiki: engagements, patterns and lessons (by `kind:`), recently updated pages, sources by meeting series, stale pages (active, no update in 90 days, the same as `wiki_lint.py`), decisions and phases. Bookmark it once per vault (Obsidian keeps bookmarks in `.obsidian/bookmarks.json`, which Git ignores).
+- **Home.** `Home.md` shows Bases views over the wiki: pages with open questions (by `open_questions:`, which `wiki_lint.py --fix-counts` keeps), engagements, patterns and lessons (by `kind:`), recently updated pages, sources by meeting series, stale pages (active, no update in 90 days, the same as `wiki_lint.py`), decisions and phases. Bookmark it once per vault (Obsidian keeps bookmarks in `.obsidian/bookmarks.json`, which Git ignores).
 - **Local graph (one-time step).** Obsidian keeps the sidebar layout in `.obsidian/workspace.json`, which Git ignores. Open the command palette and run *Graph view: Open local graph*. Drag the tab into the right sidebar and set the depth to 1.
 - **Plugins.** The vault includes [Kanban](https://github.com/community-archive/obsidian-kanban), [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin), [Dataview](https://github.com/blacksmithgu/obsidian-dataview), [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder), [Templater](https://github.com/SilentVoid13/Templater), [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian). `wiki/todos.md` uses Dataview to list the open cards. `Home.md` and `overview.md` use the built-in Bases plugin instead.
 - **Semantic search.** Smart Connections shows the notes that are related to the open note. Smart Lookup finds notes that match the meaning of a question. Both plugins use a local embedding model (`TaylorAI/bge-micro-v2`). Obsidian downloads the model once from Hugging Face. After that, no note content leaves your computer.
