@@ -145,12 +145,16 @@ The router runs only on empty new files. Thus it does not change pasted or recor
 The ISO date prefix sorts the notes by date. It also matches the `YYYY-MM-DD-<slug>` names of the source pages in the wiki.
 
 ## Obsidian setup (preconfigured)
-- New notes go to `raw/notes/` (then routed, see [New notes](#new-notes)), daily notes to `raw/daily/` and attachments to `raw/assets/`.
-- Templates use the `YYYY-MM-DD` date format.
-- The graph view shows `wiki/` only, color-coded by page type.
-- Plugins: [Kanban](https://github.com/community-archive/obsidian-kanban), [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin), [Dataview](https://github.com/blacksmithgu/obsidian-dataview), [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder), [Templater](https://github.com/SilentVoid13/Templater), [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian). `overview.md` uses Dataview tables for recent changes and decisions.
-- Semantic search: [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) shows notes related to the open one, and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian) finds notes by meaning from a natural-language query. Both use a local embedding model (`TaylorAI/bge-micro-v2`). The model downloads once from Hugging Face; after that, no note content leaves your machine. The index lives in `.smart-env/`, which is git-ignored and rebuilt on each machine on first open. The settings file `.smart-env/smart_env.json` is tracked; it excludes `_templates/` from the index. Don't add an API-based model or chat key in the plugin settings: the key would land in that tracked file.
-- Tip: bind *Download attachments for current file* to a hotkey, so clipped images land in `raw/assets/`.
+
+The vault includes these settings. You do not have to change them.
+- **Folders.** New notes go to `raw/notes/`, and the router then moves them (see [New notes](#new-notes)). Daily notes go to `raw/daily/`, and attachments go to `raw/assets/`.
+- **Dates.** Templates use the `YYYY-MM-DD` date format.
+- **Graph view.** The graph shows only `wiki/`, with one color for each page type.
+- **Plugins.** The vault includes [Kanban](https://github.com/community-archive/obsidian-kanban), [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin), [Dataview](https://github.com/blacksmithgu/obsidian-dataview), [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder), [Templater](https://github.com/SilentVoid13/Templater), [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian). `overview.md` uses Dataview tables to show recent changes and decisions.
+- **Semantic search.** Smart Connections shows the notes that are related to the open note. Smart Lookup finds notes that match the meaning of a question. Both plugins use a local embedding model (`TaylorAI/bge-micro-v2`). Obsidian downloads the model once from Hugging Face. After that, no note content leaves your computer.
+- **Search index.** The index is in `.smart-env/`. Git ignores this folder, and each computer builds its own index when it first opens the vault. Git tracks the settings file `.smart-env/smart_env.json`, which excludes `_templates/` from the index.
+- **API keys.** Do not add an API-based model or a chat key in the plugin settings. The key would go into the tracked file `.smart-env/smart_env.json`.
+- **Tip.** Give *Download attachments for current file* a hotkey. Then clipped images go to `raw/assets/`.
 
 ## Recording meetings
 
