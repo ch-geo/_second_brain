@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(python3 scripts/wiki_lint.py)",
+      "Bash(python3 scripts/wiki_lint.py:*)",
+      "Bash(qmd query:*)",
+      "Bash(qmd search:*)",
+      "Bash(qmd vsearch:*)",
+      "Bash(qmd get:*)",
+      "Bash(qmd multi-get:*)",
+      "Bash(qmd status)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git config user.name)",
+      "Bash(git config --get user.name)"
+    ]
+  }
+}

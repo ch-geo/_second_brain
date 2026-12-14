@@ -16,6 +16,7 @@ Knowledge compounds instead of being re-derived from raw files on every question
 | `wiki/` | Claude | `index.md`, `log.md`, `overview.md` plus `sources/`, `phases/`, `topics/`, `entities/`, `decisions/`, `analyses/` |
 | `CLAUDE.md` | both | The schema: conventions and workflows Claude follows. Evolve it as you go. |
 | `.claude/commands/` | both | `/ingest`, `/query`, `/lint`, `/refactor` |
+| `.claude/settings.json` | both | Shared Claude Code permissions. They allow the lint script, qmd search and read-only git commands without a prompt. Put your own permissions in `.claude/settings.local.json`, which git ignores. |
 | `_templates/` | you | Note templates: `New Note` (the Cmd+N router), Meeting, Standup, Note, Resource and Daily. `_templates/wiki/` holds the page skeletons Claude uses. |
 | `scripts/` | — | `wiki_lint.py` (health check) and `setup-qmd.sh` (search index) |
 | `Progress Board.md` | you (Claude appends to Triage/TODO) | Kanban board. Ingest adds TODO cards here; see [TODOs](#todos). |
