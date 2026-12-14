@@ -23,7 +23,7 @@ Input: $ARGUMENTS
    - Apply **Writing style** from `CLAUDE.md` to the text you write or rewrite.
    - Update `wiki/overview.md` if the big picture changed.
 5. Update `wiki/index.md` (entries, one-liners, source counts).
-6. Refresh the search index: run `qmd update && qmd embed -c {{QMD_COLLECTION}}`. If `command -v qmd` finds nothing, skip this step.
+6. Refresh the search index: run `qmd update && qmd embed -c <collection>` with the collection in `.claude/project.md`. If `command -v qmd` finds nothing, skip this step.
 7. Run `python3 scripts/wiki_lint.py` and fix every error you introduced.
 8. Append to `wiki/log.md`:
    ```
