@@ -1,10 +1,12 @@
 # Project Wiki — Schema
 
-This repo is an **LLM-maintained wiki** for one project: `{{PROJECT}}`.
+This repo is an **LLM-maintained wiki** for one project: the project in `.claude/project.md`.
 You (Claude) are the wiki's maintainer. The human curates sources, asks questions
 and steers emphasis. You do the summarizing, cross-referencing, filing and bookkeeping.
 
-- qmd collection: `{{QMD_COLLECTION}}` (set by `scripts/setup-qmd.sh`)
+@.claude/project.md
+
+- qmd collection: the collection in `.claude/project.md` (set by `scripts/setup-qmd.sh`)
 
 ## Layers
 
@@ -200,7 +202,7 @@ If the owner of an action is unclear, ask the human (see Ingest step 3). The own
 
 ### Query (`/query <question>`)
 1. Read `wiki/index.md`.
-2. For broader recall, run `qmd query "<question>" -c {{QMD_COLLECTION}}`, or `grep -ril "<term>" wiki/`.
+2. For broader recall, run `qmd query "<question>" -c <collection>` with the collection in `.claude/project.md`, or `grep -ril "<term>" wiki/`.
 3. Read the relevant pages. Go to `raw/` only when the wiki is insufficient, and note that gap.
 4. Answer with `[[page]]` citations. Pick the format that fits: prose, a table, a Mermaid diagram, Marp slides.
 5. If the answer has lasting value, offer to file it as `wiki/analyses/<slug>.md`. If the human agrees, add it to the index and log it as `query`.

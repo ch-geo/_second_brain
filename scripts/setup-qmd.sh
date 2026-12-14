@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Register this project's wiki/ as a qmd collection and fill the CLAUDE.md placeholders.
+# Register this project's wiki/ as a qmd collection and fill the placeholders in .claude/project.md.
 # Usage: scripts/setup-qmd.sh [collection-name]   (default: slug of the repo folder name)
 #
 # The script is safe to run again. On a second run, it re-indexes and embeds again.
@@ -17,10 +17,16 @@ if [ -z "$NAME" ]; then
   exit 1
 fi
 
-# Fill placeholders (no-op once set). Errors are shown and stop the script.
+# Fill the placeholders in .claude/project.md (no-op once set). CLAUDE.md imports this file.
+# NAME holds only [a-z0-9-], so it is safe in a sed replacement.
+PROJECT_FILE="$ROOT/.claude/project.md"
 fill_placeholders() {
-  perl -pi -e "s/\{\{PROJECT\}\}/$NAME/g; s/\{\{QMD_COLLECTION\}\}/$NAME/g" \
-    "$ROOT/CLAUDE.md" "$ROOT/.claude/commands/"*.md
+  if [ ! -f "$PROJECT_FILE" ]; then
+    # shellcheck disable=SC2016  # the backticks are Markdown, not command substitution
+    printf '# Project\n\n- Project: `{{PROJECT}}`\n- qmd collection: `{{QMD_COLLECTION}}`\n- Description: {{DESCRIPTION}}\n' > "$PROJECT_FILE"
+  fi
+  sed -e "s/{{PROJECT}}/$NAME/g" -e "s/{{QMD_COLLECTION}}/$NAME/g" "$PROJECT_FILE" > "$PROJECT_FILE.tmp"
+  mv "$PROJECT_FILE.tmp" "$PROJECT_FILE"
 }
 
 if ! command -v qmd >/dev/null; then
