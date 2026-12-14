@@ -21,7 +21,9 @@ The wiki keeps what Claude learns. Thus Claude does not read all raw files again
 | `.claude/settings.json` | both | Shared Claude Code permissions. They allow the lint script, qmd search and read-only git commands without a prompt. Put your own permissions in `.claude/settings.local.json`, which git ignores. |
 | `_templates/` | you | Note templates: `New Note` (the Cmd+N router), Meeting, Standup, Note, Resource and Daily. `_templates/wiki/` holds the page skeletons that Claude uses. |
 | `scripts/` | — | `wiki_lint.py` (health check), `check_secrets.py` (secret check) and `setup-qmd.sh` (search index) |
-| `.githooks/` | — | Git hooks. `pre-commit` runs the secret check on the staged files. |
+| `tests/` | — | Fixture tests for `wiki_lint.py`. Run `python3 -m unittest discover -s tests`. |
+| `.githooks/` | — | Git hooks. `pre-commit` runs the secret check on the staged files and the wiki linter (see [Checks](#checks)). |
+| `.github/workflows/` | — | CI: `ci.yml` runs the linter, the tests, the secret check and gitleaks (see [Checks](#checks)). |
 | `Progress Board.md` | you (Claude only adds cards to Triage and TODO) | Kanban board. `/ingest` adds TODO cards to it (see [TODOs](#todos)). |
 
 ## Prerequisites
