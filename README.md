@@ -20,6 +20,20 @@ Knowledge compounds instead of being re-derived from raw files on every question
 | `scripts/` | — | `wiki_lint.py` (health check) and `setup-qmd.sh` (search index) |
 | `Progress Board.md` | you (Claude appends to Triage/TODO) | Kanban board. Ingest adds TODO cards here; see [TODOs](#todos). |
 
+## Prerequisites
+
+Install these tools before you do the steps in [After cloning](#after-cloning). Only whisper.cpp is optional.
+
+| Tool | Needed for | Install |
+|---|---|---|
+| [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup) | Runs `/ingest`, `/query`, `/lint` and `/refactor` | Follow the [setup guide](https://docs.anthropic.com/en/docs/claude-code/setup) |
+| Git | Version control. `/ingest` uses `git config user.name` as the owner of TODO cards (see [TODOs](#todos)). | Set your name once: `git config --global user.name "<your name>"` |
+| Python 3.9 or newer | `scripts/wiki_lint.py`, which `/ingest`, `/lint` and `/refactor` run. It uses the standard library only. | [python.org](https://www.python.org/downloads/) or your package manager |
+| Node.js with npm | Installs [qmd](https://github.com/tobi/qmd), the search index for `wiki/` | [nodejs.org](https://nodejs.org/), then `npm i -g @tobilu/qmd` |
+| Perl | `scripts/setup-qmd.sh` uses it to fill the placeholders in `CLAUDE.md` and the commands | Preinstalled on macOS |
+| [Obsidian](https://obsidian.md/download) 1.14.4 or newer | Reads the vault. Advanced Audio Recorder needs 1.14.4; the other vendored plugins need less. | [obsidian.md/download](https://obsidian.md/download) |
+| whisper.cpp and a speech model (optional) | Local transcription of recorded meetings only | See [Recording meetings](#recording-meetings) |
+
 ## After cloning
 
 1. Rename the folder to the project, e.g. `acme-data-platform`.
