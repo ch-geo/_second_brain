@@ -70,17 +70,18 @@ Add sources to `raw/`, then run a slash command in Claude Code. Each row shows o
 
 | When you | Run |
 |---|---|
-| Add a source to `raw/`. For example, record a call (see [Recording meetings](#recording-meetings)). Or save a meeting note, an article or a thread. | `/ingest pending`. To ingest one file, run `/ingest raw/meetings/<file>.md`. |
+| Add a source to `raw/`. For example, record a call (see [Recording meetings](#recording-meetings)). Or save a meeting note, an article or a thread. | `/ingest pending`. To ingest one file, run `/ingest raw/meetings/<file>.md`. If you edit an ingested file, `/ingest pending` updates its source page. |
 | Have a question about the project | `/query <question>`. Claude can save good answers in `wiki/analyses/`. |
 | Answer open questions, correct a fact, or rename or merge pages | `/refactor <what changed>`. Without an argument, Claude asks you the open questions. |
 | Want a health check (once a week) | `/lint` |
 
 Useful commands:
 ```bash
-python3 scripts/wiki_lint.py --pending     # raw files not ingested (except those in scripts/ingest-skip.txt)
+python3 scripts/wiki_lint.py --pending     # raw files not ingested, or (changed) since ingest; skips scripts/ingest-skip.txt
 python3 scripts/wiki_lint.py               # structural health check
 python3 scripts/wiki_lint.py --style       # health check plus writing-style warnings
 python3 scripts/wiki_lint.py --root <dir>  # check a wiki repo in another folder
+python3 scripts/wiki_lint.py --hash <path>  # raw_hash value for a source page (ingest writes it)
 grep "^## \[" wiki/log.md | tail -5        # 5 most recent log entries
 ```
 

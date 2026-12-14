@@ -3,19 +3,22 @@
 
 Usage:
   python3 scripts/wiki_lint.py                 # full check, exit 1 on errors
-  python3 scripts/wiki_lint.py --pending       # list raw files not yet ingested
+  python3 scripts/wiki_lint.py --pending       # list raw files not yet ingested, or changed since ingest
   python3 scripts/wiki_lint.py --stale-days 60 # tune the staleness threshold
   python3 scripts/wiki_lint.py --style         # add writing-style warnings
   python3 scripts/wiki_lint.py --root DIR      # check the wiki repo in DIR (tests use it)
+  python3 scripts/wiki_lint.py --hash raw/x.md # print the raw_hash value for each raw file
 
 Errors (exit 1): broken links (wiki and Progress Board cards), index drift, missing/invalid frontmatter.
 Warnings (exit 0): orphan pages (links from index, log and todos do not count), stale pages, pending raw files.
 Style warnings (--style, exit 0): sentences over 25 words, vague words in sentences with no number.
 Quotes, tables, headings and code are not checked.
 Raw files listed in scripts/ingest-skip.txt are never pending.
+A raw file is pending as "(changed)" when its hash differs from the raw_hash on its source page.
 """
 import argparse
 import datetime as dt
+import hashlib
 import os
 import re
 import sys
@@ -113,6 +116,11 @@ def raw_paths(value):
     return [p for p in paths if p.startswith("raw/") and "<" not in p]
 
 
+def raw_hash(path):
+    """Return the raw_hash value for a file: sha256 and the first 12 hex characters."""
+    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+
 def read_text(path):
     """Return (text, error). Decode as UTF-8 and remove a byte order mark (BOM)."""
     try:
@@ -168,18 +176,32 @@ def nfc(path):
     return unicodedata.normalize("NFC", path)
 
 
+def raw_hashes(value):
+    """Extract the sha256:... values from a frontmatter `raw_hash:` value (scalar, inline or block list)."""
+    return re.findall(r"sha256:[0-9a-fA-F]+", value or "")
+
+
 def pending(pages):
-    ingested = skipped()
+    """Return [(raw path, changed)]. changed is True for an ingested file whose hash differs from raw_hash."""
+    ingested, changed = skipped(), set()
     for p in pages.values():
-        if p["fm"] and p["fm"].get("type") == "source":
-            ingested.update(raw_paths(p["fm"].get("raw")))
+        fm = p["fm"]
+        if fm and fm.get("type") == "source":
+            raws = raw_paths(fm.get("raw"))
+            ingested.update(raws)
+            hashes = raw_hashes(fm.get("raw_hash"))
+            if len(hashes) == len(raws):  # The lint check reports a length mismatch.
+                for raw, stored in zip(raws, hashes):
+                    file = ROOT / raw
+                    if file.is_file() and raw_hash(file) != stored.lower():
+                        changed.add(raw)
     ingested = {nfc(i) for i in ingested}
     files = [
         f.relative_to(ROOT).as_posix()
         for f in sorted(RAW.rglob("*"))
         if f.is_file() and not f.name.startswith(".") and "assets" not in f.relative_to(RAW).parts
     ]
-    return [f for f in files if nfc(f) not in ingested]
+    return [(f, False) for f in files if nfc(f) not in ingested] + [(f, True) for f in sorted(changed)]
 
 
 def board_cards(board):
@@ -347,6 +369,12 @@ def lint(pages, stale_days):
                 errors.append(f"{rel(p)}: sources: [[{target}]] is not a page of type source")
         if fm.get("type") == "source" and not raw_paths(fm.get("raw")):
             errors.append(f"{rel(p)}: source page without 'raw:' path")
+        if fm.get("type") == "source":
+            raws, hashes = raw_paths(fm.get("raw")), raw_hashes(fm.get("raw_hash"))
+            if not hashes:
+                warnings.append(f"{rel(p)}: no 'raw_hash:', so the linter cannot detect changes (use --hash)")
+            elif len(hashes) != len(raws):
+                errors.append(f"{rel(p)}: 'raw_hash:' has {len(hashes)} values, 'raw:' has {len(raws)}")
         for raw in raw_paths(fm.get("raw")):
             if not (ROOT / raw).exists():
                 errors.append(f"{rel(p)}: raw file not found: {raw}")
@@ -408,18 +436,30 @@ def main():
     ap.add_argument("--stale-days", type=int, default=90)
     ap.add_argument("--style", action="store_true", help="also warn on long sentences and vague words")
     ap.add_argument("--root", type=Path, help="wiki repo to check (default: the repo that holds this script)")
+    ap.add_argument("--hash", nargs="+", metavar="PATH", help="print the raw_hash of each raw file, in order")
     args = ap.parse_args()
     if args.root:
         set_root(args.root)
 
+    if args.hash:
+        code = 0
+        for path in args.hash:
+            file = ROOT / path
+            if file.is_file():
+                print(raw_hash(file))
+            else:
+                print(f"ERROR   file not found: {path}", file=sys.stderr)
+                code = 1
+        return code
+
     pages = load_pages()
     queue = pending(pages)
     if args.pending:
-        print("\n".join(queue) if queue else "No pending raw files.")
+        print("\n".join(f + (" (changed)" if changed else "") for f, changed in queue) or "No pending raw files.")
         return 0
 
     errors, warnings = lint(pages, args.stale_days)
-    warnings += [f"{f}: not ingested yet" for f in queue]
+    warnings += [f"{f}: changed since ingest" if changed else f"{f}: not ingested yet" for f, changed in queue]
     if args.style:
         warnings += [f"style   {w}" for w in style(pages)]
     for e in errors:

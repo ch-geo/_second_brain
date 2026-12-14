@@ -4,6 +4,7 @@ Each test builds a small wiki repo in a temporary folder and runs the linter on 
 Run them with: python3 -m unittest discover -s tests
 """
 import datetime as dt
+import hashlib
 import subprocess
 import sys
 import tempfile
@@ -97,12 +98,21 @@ class Wiki:
         lines += [f"{k}: {v}" for k, v in extra.items()]
         return "---\n" + "\n".join(lines) + "\n---\n"
 
-    def source(self, name, body="See [[overview]].\n", raw=None, index=True, **extra):
-        """Add a source page and its raw file."""
-        raw = raw or f"raw/meetings/{name}.md"
-        if not (self.root / raw).exists():
-            self.write(raw, "raw text\n")
-        extra.setdefault("raw", raw)
+    def hash(self, raw):
+        return "sha256:" + hashlib.sha256((self.root / raw).read_bytes()).hexdigest()[:12]
+
+    def source(self, name, body="See [[overview]].\n", raw=None, raw_hash=None, index=True, **extra):
+        """Add a source page and its raw files. raw is a path or a list. raw_hash=False leaves it out."""
+        raws = [raw] if isinstance(raw, str) else raw or [f"raw/meetings/{name}.md"]
+        for r in raws:
+            if not (self.root / r).exists():
+                self.write(r, "raw text\n")
+        if raw_hash is None:
+            raw_hash = [self.hash(r) for r in raws]
+        block = lambda items: items[0] if len(items) == 1 else "".join(f"\n  - {i}" for i in items)
+        extra["raw"] = block(raws)
+        if raw_hash is not False:
+            extra["raw_hash"] = block(raw_hash) if isinstance(raw_hash, list) else raw_hash
         self.write(f"wiki/sources/{name}.md", self.frontmatter("source", **extra) + f"# {name}\n" + body)
         if index:
             self.index["sources"].append(f"- [[{name}]] — summary (meeting; Dec 2026)")
@@ -153,6 +163,11 @@ class LintTestCase(unittest.TestCase):
         code, errors, warns, out = self.wiki.lint(*args)
         self.assertNotIn("Traceback", out)
         return code, errors, warns
+
+    def pending(self):
+        self.wiki.finish()
+        _, _, _, out = self.wiki.lint("--pending")
+        return out
 
     def assertHas(self, lines, *parts):
         """Assert that one line holds all parts."""
@@ -407,11 +422,6 @@ class RulesTest(LintTestCase):  # item 8
 
 
 class PendingTest(LintTestCase):
-    def pending(self):
-        self.wiki.finish()
-        _, _, _, out = self.wiki.lint("--pending")
-        return out
-
     def test_new_raw_file_is_pending(self):
         self.wiki.write("raw/notes/new.md", "x\n")
         self.assertIn("raw/notes/new.md", self.pending())
@@ -433,10 +443,7 @@ class PendingTest(LintTestCase):
     def test_multi_file_source_covers_all_raw_files(self):
         self.wiki.write("raw/notes/a.md", "a\n")
         self.wiki.write("raw/notes/b.md", "b\n")
-        self.wiki.source("2026-12-01-pair", raw="raw/notes/a.md", index=True)
-        text = (self.wiki.root / "wiki/sources/2026-12-01-pair.md").read_text()
-        text = text.replace("raw: raw/notes/a.md", "raw:\n  - raw/notes/a.md\n  - raw/notes/b.md")
-        self.wiki.write("wiki/sources/2026-12-01-pair.md", text)
+        self.wiki.source("2026-12-01-pair", raw=["raw/notes/a.md", "raw/notes/b.md"])
         self.assertIn("No pending raw files.", self.pending())
 
     def test_missing_raw_file_is_an_error(self):
@@ -445,6 +452,66 @@ class PendingTest(LintTestCase):
         code, errors, _ = self.lint()
         self.assertEqual(code, 1)
         self.assertHas(errors, "raw file not found")
+
+
+class HashTest(LintTestCase):  # item 11
+    def test_hash_prints_short_sha256_in_order(self):
+        self.wiki.write("raw/notes/a.md", "a\n")
+        self.wiki.write("raw/notes/b.md", "b\n")
+        _, _, _, out = self.wiki.lint("--hash", "raw/notes/b.md", "raw/notes/a.md")
+        want = ["sha256:" + hashlib.sha256(t).hexdigest()[:12] for t in (b"b\n", b"a\n")]
+        self.assertEqual(out.split(), want)
+
+    def test_hash_of_missing_file_fails(self):
+        code, errors, _, _ = self.wiki.lint("--hash", "raw/notes/none.md")
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "file not found: raw/notes/none.md")
+
+
+
+class ChangedRawTest(LintTestCase):  # item 11
+    def test_changed_raw_file_is_pending(self):
+        self.wiki.source("2026-12-01-kickoff")
+        self.wiki.write("raw/meetings/2026-12-01-kickoff.md", "new text\n")
+        self.assertIn("raw/meetings/2026-12-01-kickoff.md (changed)", self.pending())
+        code, _, warns = self.lint()
+        self.assertEqual(code, 0)
+        self.assertHas(warns, "raw/meetings/2026-12-01-kickoff.md: changed since ingest")
+
+    def test_unchanged_raw_file_is_not_pending(self):
+        self.wiki.source("2026-12-01-kickoff")
+        self.assertIn("No pending raw files.", self.pending())
+
+    def test_multi_file_hashes_follow_raw_order(self):
+        self.wiki.write("raw/notes/a.md", "a\n")
+        self.wiki.write("raw/notes/b.md", "b\n")
+        swapped = [self.wiki.hash("raw/notes/b.md"), self.wiki.hash("raw/notes/a.md")]
+        self.wiki.source("2026-12-01-pair", raw=["raw/notes/a.md", "raw/notes/b.md"], raw_hash=swapped)
+        out = self.pending()
+        self.assertIn("raw/notes/a.md (changed)", out)
+        self.assertIn("raw/notes/b.md (changed)", out)
+
+    def test_inline_list_of_hashes(self):
+        self.wiki.write("raw/notes/a.md", "a\n")
+        self.wiki.write("raw/notes/b.md", "b\n")
+        hashes = ", ".join(self.wiki.hash(r) for r in ("raw/notes/a.md", "raw/notes/b.md"))
+        self.wiki.source("2026-12-01-pair", raw="[raw/notes/a.md, raw/notes/b.md]", raw_hash=f"[{hashes}]")
+        self.assertIn("No pending raw files.", self.pending())
+
+    def test_missing_raw_hash_is_a_warning(self):
+        self.wiki.source("2026-12-01-kickoff", raw_hash=False)
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHas(warns, "2026-12-01-kickoff.md", "cannot detect changes")
+
+    def test_raw_hash_length_mismatch_is_an_error(self):
+        self.wiki.write("raw/notes/a.md", "a\n")
+        self.wiki.write("raw/notes/b.md", "b\n")
+        self.wiki.source("2026-12-01-pair", raw=["raw/notes/a.md", "raw/notes/b.md"],
+                         raw_hash=[self.wiki.hash("raw/notes/a.md")])
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "'raw_hash:' has 1 values, 'raw:' has 2")
 
 
 if __name__ == "__main__":

@@ -57,6 +57,7 @@ Page skeletons for each type live in `_templates/wiki/`. Copy the matching one w
   ---
   ```
   Source pages also carry `raw: raw/<path>` (the raw file they summarize; repeat as a list for multi-file sources).
+  They also carry `raw_hash: sha256:<12 hex>`, the output of `python3 scripts/wiki_lint.py --hash <path>`. For a multi-file source, give a list in the same order as `raw:`.
 - **Traceability**: every non-obvious claim cites a source page inline, e.g. `… moved to BigQuery ([[2026-02-03-arch-review]])`.
 - **Contradictions**: when a new source conflicts with an existing claim, update the claim to the best current understanding and keep the history visible:
   ```markdown
@@ -124,15 +125,24 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
 
 ### Ingest (`/ingest <path> | pending`)
 1. `pending` gives you the ingest queue from `python3 scripts/wiki_lint.py --pending`. Files listed in `scripts/ingest-skip.txt` are left out of it. If the human says a source isn't worth keeping, add its path there and log it as `skip`.
+   - A file marked `(changed)` has a source page already, but its hash changed. Re-ingest it: update that source page and do not create a new one. See **Re-ingest** below.
 2. Read the source in full (text first, then images that matter).
 3. Give the human **3–5 key takeaways**, the pages you plan to create or update and the TODO cards you'll add. Wait for their steer, unless they asked for batch mode.
-4. Write `wiki/sources/<date>-<slug>.md`.
+4. Write `wiki/sources/<date>-<slug>.md`. Set `raw_hash:` from `python3 scripts/wiki_lint.py --hash <path>`.
 5. Create or update every affected entity, topic, phase and decision page. A single source often touches 5–15 pages. Flag contradictions and update open questions. Apply **Writing style** to every page you write or touch.
 6. Extract TODOs (see **TODOs** below): write a details block for each one under the source page's `## Decisions & actions`, then append a card linking to it on the board (`#suggested` cards go to `## Triage`, the rest to `## TODO`). Do this automatically; no steer is needed.
 7. Update `overview.md` if the big picture changed (status, scope, timeline, risks).
 8. Update `index.md` and append to `log.md`, including the cards added.
 9. Refresh the search index: run `qmd update && qmd embed -c {{QMD_COLLECTION}}`. Skip this step when qmd isn't installed.
 10. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
+
+### Re-ingest (a `(changed)` file)
+A changed raw file updates its existing source page. Do not create a second page.
+1. Read the raw file again in full and compare it with the source page.
+2. Update the source page. Under `## Summary`, add the note `> [!note] Updated on re-ingest YYYY-MM-DD`, followed by what changed.
+3. Refresh `raw_hash:` and bump `updated:`.
+4. Propagate the changes like a normal ingest: steps 5–10. Add cards only for new TODOs, and keep the existing details blocks and their IDs.
+5. Log it as `ingest`, with "(re-ingest)" in the title.
 
 ### TODOs (on `Progress Board.md`)
 The owner is `git config user.name` (also first name, initials, or "I" in their own notes); ask if it's unset.

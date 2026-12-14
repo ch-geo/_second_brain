@@ -3,6 +3,7 @@ type: source
 created: {{date}}
 updated: {{date}}
 raw: raw/<path>
+raw_hash: ""   # python3 scripts/wiki_lint.py --hash <raw path>
 sources: []
 tags: []
 ---
