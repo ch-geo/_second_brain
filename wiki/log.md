@@ -141,3 +141,9 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Obsidian turns on the Properties core plugin and shows backlinks at the bottom of each note. `sync-template.sh` now syncs `.obsidian/core-plugins.json` and `.obsidian/backlink.json`.
 - After a sync, run `/lint` to backfill the aliases. The pre-commit hook blocks the commit until then.
 - Changed: CLAUDE.md, .claude/commands/{ingest,lint}.md, _templates/wiki/*.md, scripts/{wiki_lint.py,sync-template.sh}, tests/test_wiki_lint.py, .obsidian/{core-plugins,backlink}.json, README.md, wiki/overview.md
+
+## [2026-12-15] schema | Add Home.md with Bases views
+- `Home.md` is the human's start page. `wiki/index.md` stays Claude's. It embeds 5 views from `_bases/home.base`: recently updated, sources by series, stale pages (active, 90 days, same as lint), decisions and phases.
+- `Home.md` and `_bases/` are synced schema files. Claude never edits them during ingest.
+- The template's `overview.md` embeds the Bases views instead of 2 Dataview tables. Dataview stays only for `todos.md`.
+- Changed: CLAUDE.md, README.md, scripts/sync-template.sh, tests/test_wiki_lint.py, wiki/overview.md. New: Home.md, _bases/home.base

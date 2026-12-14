@@ -17,6 +17,7 @@ and steers emphasis. You do the summarizing, cross-referencing, filing and bookk
 | Schema | `CLAUDE.md`, `.claude/commands/`, `_templates/wiki/` | Both | Co-evolved. Propose changes and don't make them silently. |
 
 The human owns `Progress Board.md` (Kanban) and `_templates/*.md` (note templates). Do not edit them unless asked, except as **TODOs** below allows.
+`Home.md` and `_bases/` are schema files: the human's Bases views over the wiki frontmatter. Never edit them during ingest.
 
 - `raw/`: `meetings/`, `daily/`, `resources/` (articles, docs, PDFs), `notes/` and `assets/` (images: read the text first, then the images it references).
 - `wiki/`: `index.md` (read it first on every query, see **Reading the index**), `log.md` (append-only), `overview.md` (goal, scope, status, timeline, people, systems, risks) and one folder per page type: `sources/`, `phases/`, `topics/`, `entities/`, `decisions/` (ADR-style), `analyses/` (query answers worth keeping). Copy new pages from `_templates/wiki/`.
