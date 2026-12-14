@@ -102,6 +102,9 @@ Each command in `.claude/commands/` holds the steps. Read it before you start, a
 - `/query`: answer from the wiki with citations.
 - `/lint`: structural and semantic health check.
 - `/refactor`: apply answers, corrections, renames and merges without a new source.
+- `/status [days]`: digest of the log, open questions, cards, stale pages and pending files.
+- `/triage`: walk the Triage cards with the human. Claude edits details blocks only, never cards.
+- `/brief [subject]`: before a meeting, report where things were left off. Read-only.
 
 ## Session start
 For a non-trivial request:
