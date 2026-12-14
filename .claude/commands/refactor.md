@@ -18,6 +18,7 @@ Input: $ARGUMENTS
    - **Rename:** `git mv` the page, then rewrite every `[[old-name]]` link across `wiki/` to the new name.
    - **Merge:** fold the content into the surviving page, take the union of their `sources:`, repoint all links and delete the absorbed page. For a source page, move its `^todo-` details blocks to the surviving page with their IDs. If an ID clashes with one on the surviving page, give the moved block a new ID.
    - **Board links (rename or merge of a source page only):** in `Progress Board.md`, rewrite each `[[wiki/sources/<old>#^todo-…|…]]` target to the new page. Do this in every lane. Change only the page path, plus the anchor if the merge gave the block a new ID. Keep the label, and change nothing else on the card. This is the only edit to existing cards that you may make.
+   - **Meeting series (rename, merge or backfill):** set the new `series:` value on every source page of the old series. List them with `python3 scripts/wiki_lint.py --series <old>`. To backfill, set `series:` on each meeting source page that the linter flags. Raw notes keep their old value, so tell me which ones to change.
    - **Split:** create the new pages from `_templates/wiki/`, move the content across and update the links.
    - Bump `updated:` on every touched page.
    - Apply **Writing style** from `CLAUDE.md` to the text you write or rewrite.
