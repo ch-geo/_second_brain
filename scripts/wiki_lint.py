@@ -32,6 +32,7 @@ LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#]+)#\^([\w-]+)")
 CODE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+COMMENT_RE = re.compile(r"(?:^|\s)#.*")  # a # inside a path is not a comment
 MAX_WORDS = 25  # ASD-STE100 limit for descriptions (procedures: 20)
 VAGUE_RE = re.compile(
     r"\b(significantly|substantially|considerably|greatly|drastically|dramatically|hugely|massively"
@@ -113,10 +114,13 @@ def load_pages():
 
 
 def skipped():
-    """Raw paths deliberately not ingested (one per line, # comments allowed)."""
+    """Raw paths deliberately not ingested (one per line, # comments allowed).
+
+    A comment starts with # at the start of a line or after whitespace, so raw/notes/b#1.md is a path.
+    """
     if not SKIP_FILE.exists():
         return set()
-    lines = (l.split("#", 1)[0].strip() for l in read_text(SKIP_FILE)[0].splitlines())
+    lines = (COMMENT_RE.sub("", l).strip() for l in read_text(SKIP_FILE)[0].splitlines())
     return {l for l in lines if l}
 
 
