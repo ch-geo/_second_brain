@@ -6,13 +6,14 @@ Brief me before a meeting: where we left off, what is still open and what change
 
 Subject: $ARGUMENTS
 
-1. Find the subject:
-   - **Blank:** take the newest source page with `**Kind:** meeting`. Its series is the slug without the date, e.g. `2026-11-05-arch-review` → `arch-review`.
-   - **An entity or topic:** the argument matches a page name in `wiki/index.md`, or `qmd query` finds one.
-   - **A meeting series:** otherwise, match the argument against the source page slugs (without the date) and titles.
+1. Find the subject. Run `python3 scripts/wiki_lint.py --series` to list the meeting series, newest last meeting first.
+   - **Blank:** take the first series in that list.
+   - **A meeting series:** the argument matches a series name. The match ignores case, `-` and spaces, e.g. "arch review" → `arch-review`.
+   - **An entity or topic:** otherwise, the argument matches a page name in `wiki/index.md`, or `qmd query` finds one.
    - If more than one subject matches, list the candidates and ask me.
+   - If a meeting source page has no `series:`, the linter warns about it. Tell me, and suggest `/refactor` to set it.
 2. Find the related source pages, sorted by date:
-   - **Series:** every source page of that series.
+   - **Series:** the pages that `python3 scripts/wiki_lint.py --series <name>` lists.
    - **Entity or topic:** the pages in its `sources:`, plus the source pages that link to it (`grep -rl "\[\[<name>" wiki/sources/`).
    - The **last meeting** is the newest related meeting source page. Its date is the **cut-off**.
 3. Collect, with a `[[page]]` citation for each item:
