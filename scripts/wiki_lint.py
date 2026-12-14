@@ -29,6 +29,8 @@ SPECIAL = {"index", "log", "todos"}  # todos.md is a Dataview view, not a conten
 BOARD = ROOT / "Progress Board.md"
 TYPES = {"source", "entity", "topic", "phase", "decision", "analysis", "overview"}
 REQUIRED = ("type", "created", "updated", "sources")
+KEBAB_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SOURCE_NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 STATUS_TYPES = ("entity", "phase", "decision", "overview")  # These page types need a 'status' key.
 # [[target#heading|alias]]. In a table the alias pipe is escaped: [[target\|alias]].
 LINK_RE = re.compile(r"\[\[([^\]|#\\]+)(?:#[^\]|]*?)?(?:\\?\|[^\]]*)?\]\]")
@@ -324,6 +326,10 @@ def lint(pages, stale_days):
                 errors.append(f"{rel(p)}: frontmatter missing '{key}'")
         if fm.get("type") and fm["type"] not in TYPES:
             errors.append(f"{rel(p)}: unknown type '{fm['type']}'")
+        if not KEBAB_RE.match(name):
+            warnings.append(f"{rel(p)}: file name is not kebab-case (use a-z, 0-9 and -)")
+        elif fm.get("type") == "source" and not SOURCE_NAME_RE.match(name):
+            warnings.append(f"{rel(p)}: source file name is not YYYY-MM-DD-<slug>.md")
         if fm.get("type") in STATUS_TYPES and "status" not in fm:
             errors.append(f"{rel(p)}: frontmatter missing 'status' (required on {fm['type']} pages)")
         for target in source_links(fm):
