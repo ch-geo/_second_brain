@@ -127,8 +127,9 @@ Optional: to stop whisper inventing text during long silences, download the [Sil
 
 ### Use
 1. Press Cmd+N and pick **Meeting** (see [New notes](#new-notes)), then put the cursor where the recording should go.
-2. Join the call and press the plugin's mic icon (or **Start/stop recording**). Press it again when the call ends.
-3. The audio embed and then the transcript are inserted into that note. Fill in the attendees and run `/ingest pending`.
+2. Join the call and ask all participants for consent to record. If one participant says no, do not record.
+3. Press the plugin's mic icon (or **Start/stop recording**). Press it again when the call ends.
+4. The audio embed and then the transcript are inserted into that note. Fill in the attendees and run `/ingest pending`.
 
 Caveats:
 - The transcript has no speaker labels. Mic and call audio are mixed into one file, and the local engine cannot tell speakers apart.
