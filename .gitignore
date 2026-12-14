@@ -1,9 +1,10 @@
 # Obsidian cache
 .obsidian/cache/
 
-# UI layout (not needed for sync)
+# UI layout and bookmarks: personal, change on each click
 .obsidian/workspace
-.obsidian/workspace.json
+.obsidian/workspace*.json
+.obsidian/bookmarks.json
 
 # Local backups (if a plugin creates them)
 .obsidian/backups/
