@@ -113,3 +113,10 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Reject means archive, so ingest dedupes against the card later.
 - Changed: CLAUDE.md (Workflows), README.md (Layout, Daily use)
 - Created: .claude/commands/triage.md
+
+## [2026-12-14] schema | Add /brief
+- `/brief <meeting series | entity | topic>` reports where things were left off before a meeting. Without an argument, it uses the most recent meeting series.
+- It reports the last meeting, the decisions since, open actions and cards (owner and lane), open questions, changes in other sources since the last meeting, related pending raw files and a suggested agenda.
+- It is read-only. On request, it files the brief as an analysis and logs it as `query`.
+- Changed: CLAUDE.md (Workflows), README.md (Layout, Daily use)
+- Created: .claude/commands/brief.md

@@ -17,7 +17,7 @@ The wiki keeps what Claude learns. Thus Claude does not read all raw files again
 | `raw/` | you | Your sources, in `meetings/`, `daily/`, `resources/`, `notes/` and `assets/`. Claude reads them but never changes them. |
 | `wiki/` | Claude | `index.md`, `log.md` and `overview.md`, plus the folders `sources/`, `phases/`, `topics/`, `entities/`, `decisions/` and `analyses/` |
 | `CLAUDE.md` | both | The schema: the conventions that Claude follows, with a pointer to each command. Change it when your needs change. |
-| `.claude/commands/` | both | The slash commands `/ingest`, `/query`, `/lint`, `/refactor`, `/status` and `/triage` |
+| `.claude/commands/` | both | The slash commands `/ingest`, `/query`, `/lint`, `/refactor`, `/status`, `/triage` and `/brief` |
 | `.claude/project.md` | you | The project name, the qmd collection and a short description. `CLAUDE.md` imports this file. `scripts/setup-qmd.sh` fills the name and the collection. |
 | `.claude/settings.json` | both | Shared Claude Code permissions and hooks. They allow the lint script, qmd search, the qmd index refresh and read-only git commands without a prompt. They deny edits to `raw/` and reads of `.env` files (see [Claude Code guardrails](#claude-code-guardrails)). Put your own permissions in `.claude/settings.local.json`, which git ignores. |
 | `.claude/hooks/` | both | The Claude Code hooks: `guard_raw.py` and `lint_on_stop.py` |
@@ -100,6 +100,7 @@ Add sources to `raw/`, then run a slash command in Claude Code. Each row shows o
 | Answer open questions, correct a fact, or rename or merge pages | `/refactor <what changed>`. Without an argument, Claude asks you the open questions. |
 | Want a health check (once a week) | `/lint` |
 | Want a digest of the last days: changes, open questions, cards and pending files | `/status`, or `/status 30` for 30 days. Claude can save the digest in `wiki/analyses/`. |
+| Prepare for a meeting | `/brief <meeting series, entity or topic>`, for example `/brief steerco`. Without an argument, Claude uses the most recent meeting series. |
 | Have cards in the Triage lane | `/triage`. Claude shows each card and its details. You accept, reject or edit it, and then you drag it. |
 
 Useful commands:
