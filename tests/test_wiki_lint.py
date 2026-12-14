@@ -1,0 +1,451 @@
+"""Fixture tests for scripts/wiki_lint.py.
+
+Each test builds a small wiki repo in a temporary folder and runs the linter on it with --root.
+Run them with: python3 -m unittest discover -s tests
+"""
+import datetime as dt
+import subprocess
+import sys
+import tempfile
+import unicodedata
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+LINTER = REPO / "scripts" / "wiki_lint.py"
+TODAY = dt.date.today().isoformat()
+
+INDEX = """# Index
+
+## Overview
+- [[overview]] — project synthesis
+
+## Sources
+{sources}
+## Phases
+
+## Topics
+{topics}
+## Entities
+{entities}
+## Decisions
+{decisions}
+## Analyses
+"""
+
+BOARD = """---
+
+kanban-plugin: board
+
+---
+
+## Triage
+
+{triage}
+
+## TODO
+
+{todo}
+
+## In Progress
+
+
+
+## Done
+
+**Complete**
+{done}
+
+%% kanban:settings
+```
+{{"kanban-plugin":"board"}}
+```
+%%
+"""
+
+
+class Wiki:
+    """A small wiki repo in a temporary folder. The default content lints with 0 errors and 0 warnings."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+        self.index = {"sources": [], "topics": [], "entities": [], "decisions": []}
+        self.lanes = {"triage": [], "todo": [], "done": []}
+        for folder in ("sources", "topics", "entities", "decisions", "phases", "analyses"):
+            (self.root / "wiki" / folder).mkdir(parents=True)
+        for folder in ("meetings", "notes", "assets"):
+            (self.root / "raw" / folder).mkdir(parents=True)
+        (self.root / "scripts").mkdir()
+        self.write("wiki/log.md", "# Log\n")
+        self.write("wiki/todos.md", "# TODOs\n\nView of [[Progress Board]].\n")
+        self.write("wiki/overview.md", self.frontmatter("overview", status="active") + "# Overview\n")
+
+    def write(self, rel, text, encoding="utf-8"):
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(text, bytes):
+            path.write_bytes(text)
+        else:
+            path.write_text(text, encoding=encoding)
+        return path
+
+    @staticmethod
+    def frontmatter(type_, sources=(), **extra):
+        lines = [f"type: {type_}", f"created: {TODAY}", f"updated: {TODAY}"]
+        lines.append("sources: [" + ", ".join(f'"[[{s}]]"' for s in sources) + "]")
+        lines.append("tags: []")
+        lines += [f"{k}: {v}" for k, v in extra.items()]
+        return "---\n" + "\n".join(lines) + "\n---\n"
+
+    def source(self, name, body="See [[overview]].\n", raw=None, index=True, **extra):
+        """Add a source page and its raw file."""
+        raw = raw or f"raw/meetings/{name}.md"
+        if not (self.root / raw).exists():
+            self.write(raw, "raw text\n")
+        extra.setdefault("raw", raw)
+        self.write(f"wiki/sources/{name}.md", self.frontmatter("source", **extra) + f"# {name}\n" + body)
+        if index:
+            self.index["sources"].append(f"- [[{name}]] — summary (meeting; Dec 2026)")
+
+    def page(self, name, type_="topic", sources=(), body="See [[overview]].\n", count=None, fm=None, index=True):
+        """Add a non-source page. count overrides the '(N sources)' text on its index line."""
+        folder = {"topic": "topics", "entity": "entities", "decision": "decisions"}.get(type_, "topics")
+        if fm is None:
+            extra = {"status": "active"} if type_ in ("entity", "phase", "overview") else {}
+            if type_ == "decision":
+                extra = {"status": "accepted"}
+            fm = self.frontmatter(type_, sources, **extra)
+        self.write(f"wiki/{folder}/{name}.md", fm + f"# {name}\n" + body)
+        if index:
+            n = len(sources) if count is None else count
+            suffix = f" ({n} sources)" if n != "" else ""
+            self.index[folder if folder in self.index else "topics"].append(f"- [[{name}]] — summary{suffix}")
+
+    def card(self, lane, text):
+        self.lanes[lane].append(text)
+
+    def finish(self, index=None, board=None):
+        self.write("wiki/index.md", index or INDEX.format(**{k: "\n".join(v) for k, v in self.index.items()}))
+        self.write("Progress Board.md", board or BOARD.format(**{k: "\n".join(v) for k, v in self.lanes.items()}))
+
+    def lint(self, *args):
+        """Run the linter. Return (exit code, ERROR lines, WARN lines, full output)."""
+        run = subprocess.run(
+            [sys.executable, str(LINTER), "--root", str(self.root), *args],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        out = run.stdout + run.stderr
+        errors = [l for l in out.splitlines() if l.startswith("ERROR")]
+        warns = [l for l in out.splitlines() if l.startswith("WARN")]
+        return run.returncode, errors, warns, out
+
+
+class LintTestCase(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.wiki = Wiki(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def lint(self, *args):
+        self.wiki.finish()
+        code, errors, warns, out = self.wiki.lint(*args)
+        self.assertNotIn("Traceback", out)
+        return code, errors, warns
+
+    def assertHas(self, lines, *parts):
+        """Assert that one line holds all parts."""
+        self.assertTrue(any(all(p in l for p in parts) for l in lines), f"no line with {parts} in {lines}")
+
+    def assertHasNot(self, lines, *parts):
+        self.assertFalse(any(all(p in l for p in parts) for l in lines), f"a line with {parts} in {lines}")
+
+
+class BaselineTest(LintTestCase):
+    def test_minimal_wiki_is_clean(self):
+        self.wiki.source("2026-12-01-kickoff")
+        self.wiki.page("pipeline", sources=["2026-12-01-kickoff"], body="See [[2026-12-01-kickoff]].\n")
+        self.wiki.write("wiki/overview.md", Wiki.frontmatter("overview", status="active") + "[[pipeline]]\n")
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors, warns), (0, [], []))
+
+    def test_real_repo_has_no_errors(self):
+        run = subprocess.run([sys.executable, str(LINTER)], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+
+class OrphanTest(LintTestCase):  # item 5
+    def test_links_from_special_pages_do_not_count(self):
+        self.wiki.page("lonely")
+        self.wiki.write("wiki/log.md", "# Log\n- [[lonely]]\n")
+        self.wiki.write("wiki/todos.md", "# TODOs\n[[lonely]] [[Progress Board]]\n")
+        _, _, warns = self.lint()
+        self.assertHas(warns, "lonely.md", "orphan")
+
+    def test_link_from_content_page_counts(self):
+        self.wiki.page("lonely")
+        self.wiki.page("friend", body="See [[lonely]].\n")
+        self.wiki.write("wiki/overview.md", Wiki.frontmatter("overview", status="active") + "[[friend]]\n")
+        _, _, warns = self.lint()
+        self.assertHasNot(warns, "orphan")
+
+
+class ParsingTest(LintTestCase):  # item 6
+    def topic(self, created=TODAY, updated=TODAY, type_="topic"):
+        fm = f"---\ntype: {type_}\ncreated: {created}\nupdated: {updated}\nsources: []\ntags: []\n---\n"
+        self.wiki.page("dated", fm=fm)
+        self.wiki.write("wiki/overview.md", Wiki.frontmatter("overview", status="active") + "[[dated]]\n")
+
+    def test_invalid_updated_date_is_an_error(self):
+        self.topic(updated="2026-13-45")
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "dated.md", "'updated' is not a valid", "2026-13-45")
+
+    def test_invalid_created_date_is_an_error(self):
+        self.topic(created="2026-02-30")
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "'created' is not a valid", "2026-02-30")
+
+    def test_updated_before_created_is_a_warning(self):
+        self.topic(created=TODAY, updated="2020-01-01")
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHas(warns, "earlier than 'created'")
+
+    def test_yaml_quotes_are_removed(self):
+        self.topic(created=f'"{TODAY}"', updated=f"'{TODAY}'", type_="'topic'")
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors, warns), (0, [], []))
+
+    def test_bom_before_frontmatter(self):
+        self.topic()
+        path = self.wiki.root / "wiki/topics/dated.md"
+        path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())
+        code, errors, _ = self.lint()
+        self.assertEqual((code, errors), (0, []))
+
+    def test_invalid_utf8_is_an_error(self):
+        self.topic()
+        self.wiki.write("wiki/topics/broken.md", b"---\ntype: topic\n\xff\xfe\n---\n")
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "broken.md", "not valid UTF-8")
+
+    def test_nfd_raw_name_matches_nfc_source(self):
+        nfc = unicodedata.normalize("NFC", "raw/notes/café.md")
+        self.wiki.write(unicodedata.normalize("NFD", nfc), "x\n")
+        self.wiki.source("2026-12-01-cafe", raw=nfc)
+        self.wiki.finish()
+        _, _, _, out = self.wiki.lint("--pending")
+        self.assertIn("No pending raw files.", out)
+
+    def test_hash_in_skip_path_is_not_a_comment(self):
+        self.wiki.write("raw/notes/b#1.md", "x\n")
+        self.wiki.write("raw/notes/c.md", "x\n")
+        self.wiki.write("scripts/ingest-skip.txt", "# header\nraw/notes/b#1.md\nraw/notes/c.md  # why\n")
+        self.wiki.finish()
+        _, _, _, out = self.wiki.lint("--pending")
+        self.assertIn("No pending raw files.", out)
+
+
+class LinkTest(LintTestCase):  # item 7
+    def body(self, body):
+        self.wiki.page("host", body=body)
+        self.wiki.write("wiki/overview.md", Wiki.frontmatter("overview", status="active") + "[[host]]\n")
+
+    def test_links_in_fences_and_comments_are_ignored(self):
+        self.body("~~~\n[[a]]\n~~~\n```\n[[b]]\n```\n%% [[c]] %%\n<!-- [[d]]\n-->\n`[[e]]`\n")
+        code, errors, _ = self.lint()
+        self.assertEqual((code, errors), (0, []))
+
+    def test_escaped_alias_in_table(self):
+        self.body("| a | [[overview\\|Ov]] | [[overview#Goal\\|G]] |\n")
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors, warns), (0, [], []))
+
+    def test_attachment_found_by_name(self):
+        self.wiki.write("raw/assets/diagram.png", "png")
+        self.body("![[diagram.png]] ![[assets/diagram.png]] [[spec.pdf]]\n")
+        self.wiki.write("raw/resources/spec.pdf", "pdf")
+        self.wiki.write("scripts/ingest-skip.txt", "raw/resources/spec.pdf\n")
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors, warns), (0, [], []))
+
+    def test_missing_attachment_is_an_error(self):
+        self.body("![[missing.png]]\n")
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "missing attachment [[missing.png]]")
+        self.assertHasNot(errors, "broken link")
+
+    def test_attachment_case_mismatch_is_a_warning(self):
+        self.wiki.write("raw/assets/Diagram.png", "png")
+        self.body("![[diagram.png]]\n")
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHas(warns, "case mismatch [[diagram.png]]")
+
+    def test_page_case_mismatch_is_a_warning(self):
+        self.body("[[Overview]]\n")
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHas(warns, "case mismatch [[Overview]]", "page is overview")
+
+    def test_broken_link_is_an_error(self):
+        self.body("[[nowhere]]\n")
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "broken link [[nowhere]]")
+
+
+class RulesTest(LintTestCase):  # item 8
+    TODO = "## Decisions & actions\n- #todo Do it ^todo-do-it\n\t- **Why:** x\n"
+    CARD = "- [ ] Do it [[wiki/sources/2026-12-01-kickoff#^todo-do-it|kickoff]]"
+
+    def test_duplicate_todo_id_is_an_error(self):
+        self.wiki.source("2026-12-01-kickoff", body=self.TODO + "- #todo Again ^todo-do-it\n")
+        self.wiki.card("todo", self.CARD)
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "^todo-do-it is not unique")
+
+    def test_card_with_matching_block_is_clean(self):
+        self.wiki.source("2026-12-01-kickoff", body="[[overview]]\n" + self.TODO)
+        self.wiki.card("todo", self.CARD)
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHasNot(warns, "Progress Board")
+        self.assertHasNot(warns, "no card")
+
+    def test_card_in_todo_with_missing_block_is_an_error(self):
+        self.wiki.source("2026-12-01-kickoff")
+        self.wiki.card("todo", self.CARD)
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "#^todo-do-it]] has no such block", "lane TODO")
+
+    def test_card_in_done_with_missing_block_is_a_warning(self):
+        self.wiki.source("2026-12-01-kickoff")
+        self.wiki.card("done", self.CARD.replace("[ ]", "[x]"))
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHas(warns, "has no such block", "lane Done")
+
+    def test_todo_block_without_card_is_a_warning(self):
+        self.wiki.source("2026-12-01-kickoff", body=self.TODO)
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHas(warns, "^todo-do-it has no card")
+
+    def test_card_tags_must_match_the_lane(self):
+        self.wiki.source("2026-12-01-kickoff", body=self.TODO + "- #todo Two ^todo-two\n")
+        self.wiki.card("triage", self.CARD)
+        self.wiki.card("todo", "- [ ] Two #suggested [[wiki/sources/2026-12-01-kickoff#^todo-two|kickoff]]")
+        _, _, warns = self.lint()
+        self.assertHas(warns, "card in Triage without #suggested: Do it")
+        self.assertHas(warns, "#suggested card outside Triage (lane TODO): Two")
+
+    def test_bare_board_link_is_an_error(self):
+        self.wiki.source("2026-12-01-kickoff", body=self.TODO)
+        self.wiki.card("todo", "- [ ] Do it [[2026-12-01-kickoff#^todo-do-it|kickoff]]")
+        _, errors, _ = self.lint()
+        self.assertHas(errors, "use the full wiki/sources/... path")
+
+    def test_index_count_missing_is_an_error(self):
+        self.wiki.page("topic-a", count="")
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "[[topic-a]] line does not end with '(0 sources)'")
+
+    def test_index_count_mismatch_is_a_warning(self):
+        self.wiki.source("2026-12-01-kickoff")
+        self.wiki.page("topic-a", sources=["2026-12-01-kickoff"], count=3)
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHas(warns, "[[topic-a]] says 3 sources, the page lists 1")
+
+    def test_block_list_sources_are_counted(self):
+        self.wiki.source("2026-12-01-kickoff")
+        fm = Wiki.frontmatter("topic").replace("sources: []", 'sources:\n  - "[[2026-12-01-kickoff]]"')
+        self.wiki.page("topic-a", fm=fm, count=1)
+        _, errors, warns = self.lint()
+        self.assertEqual(errors, [])
+        self.assertHasNot(warns, "sources, the page lists")
+
+    def test_index_sections_out_of_order_is_a_warning(self):
+        index = INDEX.format(sources="", topics="", entities="", decisions="")
+        index = index.replace("## Phases", "## Topics-x").replace("## Topics\n", "## Phases\n")
+        index = index.replace("## Topics-x", "## Topics")
+        self.wiki.finish(index=index)
+        code, errors, warns, _ = self.wiki.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHas(warns, "sections are not in the order")
+
+    def test_sources_must_link_to_source_pages(self):
+        self.wiki.page("topic-a", sources=["overview"])
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "sources: [[overview]] is not a page of type source")
+
+    def test_status_is_required(self):
+        for type_ in ("entity", "decision"):
+            self.wiki.page(f"no-status-{type_}", type_=type_, fm=Wiki.frontmatter(type_))
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "no-status-entity.md", "missing 'status'")
+        self.assertHas(errors, "no-status-decision.md", "missing 'status'")
+
+    def test_file_names(self):
+        self.wiki.page("Bad Name")
+        self.wiki.source("kickoff-notes")
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHas(warns, "Bad Name.md", "not kebab-case")
+        self.assertHas(warns, "kickoff-notes.md", "not YYYY-MM-DD-<slug>.md")
+
+
+class PendingTest(LintTestCase):
+    def pending(self):
+        self.wiki.finish()
+        _, _, _, out = self.wiki.lint("--pending")
+        return out
+
+    def test_new_raw_file_is_pending(self):
+        self.wiki.write("raw/notes/new.md", "x\n")
+        self.assertIn("raw/notes/new.md", self.pending())
+
+    def test_pending_is_a_warning_in_the_full_check(self):
+        self.wiki.write("raw/notes/new.md", "x\n")
+        code, _, warns = self.lint()
+        self.assertEqual(code, 0)
+        self.assertHas(warns, "raw/notes/new.md: not ingested yet")
+
+    def test_ingested_skipped_assets_and_dotfiles_are_not_pending(self):
+        self.wiki.source("2026-12-01-kickoff")
+        self.wiki.write("raw/notes/skip.md", "x\n")
+        self.wiki.write("scripts/ingest-skip.txt", "raw/notes/skip.md\n")
+        self.wiki.write("raw/assets/pic.png", "png")
+        self.wiki.write("raw/notes/.gitkeep", "")
+        self.assertIn("No pending raw files.", self.pending())
+
+    def test_multi_file_source_covers_all_raw_files(self):
+        self.wiki.write("raw/notes/a.md", "a\n")
+        self.wiki.write("raw/notes/b.md", "b\n")
+        self.wiki.source("2026-12-01-pair", raw="raw/notes/a.md", index=True)
+        text = (self.wiki.root / "wiki/sources/2026-12-01-pair.md").read_text()
+        text = text.replace("raw: raw/notes/a.md", "raw:\n  - raw/notes/a.md\n  - raw/notes/b.md")
+        self.wiki.write("wiki/sources/2026-12-01-pair.md", text)
+        self.assertIn("No pending raw files.", self.pending())
+
+    def test_missing_raw_file_is_an_error(self):
+        self.wiki.source("2026-12-01-kickoff")
+        (self.wiki.root / "raw/meetings/2026-12-01-kickoff.md").unlink()
+        code, errors, _ = self.lint()
+        self.assertEqual(code, 1)
+        self.assertHas(errors, "raw file not found")
+
+
+if __name__ == "__main__":
+    unittest.main()
