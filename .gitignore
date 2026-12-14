@@ -30,3 +30,5 @@ raw/assets/recordings/
 
 # Claude Code: local code-index state (coderlm plugin), rebuilt per machine
 .claude/coderlm_state/
+# Claude Code: git worktrees for isolated agents
+.claude/worktrees/
