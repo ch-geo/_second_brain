@@ -20,6 +20,29 @@ Knowledge compounds instead of being re-derived from raw files on every question
 | `scripts/` | — | `wiki_lint.py` (health check) and `setup-qmd.sh` (search index) |
 | `Progress Board.md` | you (Claude appends to Triage/TODO) | Kanban board. Ingest adds TODO cards here; see [TODOs](#todos). |
 
+## Prerequisites
+
+Install these tools before you do the steps in [After cloning](#after-cloning). Only whisper.cpp is optional.
+
+| Tool | Needed for | Install |
+|---|---|---|
+| [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup) | Runs `/ingest`, `/query`, `/lint` and `/refactor` | Follow the [setup guide](https://docs.anthropic.com/en/docs/claude-code/setup) |
+| [Git](https://git-scm.com/downloads) | Version control. `/ingest` uses `git config user.name` as the owner of TODO cards (see [TODOs](#todos)). | Set your name once: `git config --global user.name "<your name>"` |
+| [Python](https://www.python.org/) 3.9 or newer | `scripts/wiki_lint.py`, which `/ingest`, `/lint` and `/refactor` run. It uses the standard library only. | [python.org](https://www.python.org/downloads/) or your package manager |
+| [Node.js](https://nodejs.org/) with [npm](https://www.npmjs.com/) | Installs [qmd](https://github.com/tobi/qmd), the search index for `wiki/` | [nodejs.org](https://nodejs.org/), then `npm i -g @tobilu/qmd` |
+| [Perl](https://www.perl.org/) | `scripts/setup-qmd.sh` uses it to fill the placeholders in `CLAUDE.md` and the commands | Preinstalled on macOS |
+| [Obsidian](https://obsidian.md/download) 1.14.4 or newer | Reads the vault. Advanced Audio Recorder needs 1.14.4; the other vendored plugins need less. | [obsidian.md/download](https://obsidian.md/download) |
+| [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and a speech model (optional) | Local transcription of recorded meetings only | See [Recording meetings](#recording-meetings) |
+
+### Platforms
+
+The template is tested on macOS. On Windows and Linux, these points differ:
+- **New-note hotkey.** Press Ctrl+N where this README says Cmd+N.
+- **Setup script.** `scripts/setup-qmd.sh` is a bash script. On Windows, run it in [WSL](https://learn.microsoft.com/windows/wsl/install) or [Git Bash](https://gitforwindows.org/). Install qmd in the same environment.
+- **Python command.** The commands call `python3`. On Windows, this name can open the Microsoft Store instead of Python. Run Claude Code in WSL, or make sure `python3` starts Python.
+- **whisper.cpp paths.** The vault presets macOS paths for the binary and the model. Replace them as step 4 of [One-time setup](#one-time-setup) describes.
+- **System audio on Linux.** The recorder captures only the microphone, unless you select a loopback input device. See the note after [One-time setup](#one-time-setup).
+
 ## After cloning
 
 1. Rename the folder to the project, e.g. `acme-data-platform`.
@@ -81,7 +104,7 @@ Requires the per-device trigger from [After cloning](#after-cloning) step 3. Can
 - New notes go to `raw/notes/` (then routed, see [New notes](#new-notes)), daily notes to `raw/daily/` and attachments to `raw/assets/`.
 - Templates use the `YYYY-MM-DD` date format.
 - The graph view shows `wiki/` only, color-coded by page type.
-- Plugins: Kanban, Excalidraw, Dataview, Advanced Audio Recorder, Templater, Smart Connections and Smart Lookup. `overview.md` uses Dataview tables for recent changes and decisions.
+- Plugins: [Kanban](https://github.com/community-archive/obsidian-kanban), [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin), [Dataview](https://github.com/blacksmithgu/obsidian-dataview), [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder), [Templater](https://github.com/SilentVoid13/Templater), [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian). `overview.md` uses Dataview tables for recent changes and decisions.
 - Semantic search: [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) shows notes related to the open one, and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian) finds notes by meaning from a natural-language query. Both use a local embedding model (`TaylorAI/bge-micro-v2`). The model downloads once from Hugging Face; after that, no note content leaves your machine. The index lives in `.smart-env/`, which is git-ignored and rebuilt on each machine on first open. The settings file `.smart-env/smart_env.json` is tracked; it excludes `_templates/` from the index. Don't add an API-based model or chat key in the plugin settings: the key would land in that tracked file.
 - Tip: bind *Download attachments for current file* to a hotkey, so clipped images land in `raw/assets/`.
 
@@ -99,7 +122,7 @@ Requires the per-device trigger from [After cloning](#after-cloning) step 3. Can
 1. **Install whisper.cpp.** The plugin runs its `whisper-cli` binary.
    | OS | Install |
    |---|---|
-   | macOS | `brew install whisper-cpp` (Metal-accelerated on Apple Silicon) |
+   | macOS | `brew install whisper-cpp` with [Homebrew](https://brew.sh/) (Metal-accelerated on Apple Silicon) |
    | Windows | Download `whisper-bin-x64.zip` (or the BLAS/CUDA build) from the [whisper.cpp releases](https://github.com/ggml-org/whisper.cpp/releases) and unzip it to a folder you keep, e.g. `C:\Tools\whisper.cpp\` |
    | Linux | Build from source: `git clone https://github.com/ggml-org/whisper.cpp && cd whisper.cpp && cmake -B build && cmake --build build --config Release`. The binary is `build/bin/whisper-cli` |
 2. **Download the model** [`ggml-large-v3-turbo-q5_0.bin`](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin) (~550 MB, multilingual). On macOS put it in `/Users/Shared/whisper.cpp/`, the path the vault's settings expect:
