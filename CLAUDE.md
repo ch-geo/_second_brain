@@ -44,6 +44,12 @@ Page skeletons for each type live in `_templates/wiki/`. Copy the matching one w
 ## Page conventions
 
 - **Filenames**: kebab-case, unique across the whole wiki. Sources: `YYYY-MM-DD-<slug>.md`, where the date is the source's own date (meeting date, publish date) or else the ingest date.
+- **Page type**: pick the type by what the thing is.
+  - Entity: a named thing you can point at (person, team, system, repo).
+  - Topic: an idea, pattern or recurring theme.
+  - Decision: a choice between alternatives, with a reason.
+  - Create a page at the 2nd mention of a thing, or when a source records its 1st decision. Until then, keep the point as a bullet on the source page.
+- **Multi-file sources**: group raw files into one source page when they record one event, for example a meeting note and its transcript. List each file under `raw:`.
 - **Links**: `[[page-name]]` with no folder prefix and no `.md`. Link generously: the first mention of any entity, topic, phase or decision on a page gets a link.
 - **Frontmatter** (required on every page except `index.md` and `log.md`):
   ```yaml
@@ -66,6 +72,7 @@ Page skeletons for each type live in `_templates/wiki/`. Copy the matching one w
   Source pages also carry `raw: raw/<path>` (the raw file they summarize; repeat as a list for multi-file sources).
   They also carry `raw_hash: sha256:<12 hex>`, the output of `python3 scripts/wiki_lint.py --hash <path>`. For a multi-file source, give a list in the same order as `raw:`.
 - **Traceability**: every non-obvious claim cites a source page inline, e.g. `… moved to BigQuery ([[2026-02-03-arch-review]])`.
+  An answer from the human also satisfies this rule. Cite it inline as `(confirmed by <who>, YYYY-MM-DD)`, and record it in the `refactor` log entry.
 - **Contradictions**: when a new source conflicts with an existing claim, update the claim to the best current understanding and keep the history visible:
   ```markdown
   > [!warning] Contradiction
