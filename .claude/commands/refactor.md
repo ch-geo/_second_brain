@@ -16,7 +16,8 @@ Input: $ARGUMENTS
 4. Apply it:
    - **Answers and corrections:** update the claim on every page that states it. Strike through each resolved open question and append "confirmed by <who>, YYYY-MM-DD" (me, or whoever I say confirmed it). Where a correction overturns something a source said, add a `> [!warning] Contradiction` callout.
    - **Rename:** `git mv` the page, then rewrite every `[[old-name]]` link across `wiki/` to the new name.
-   - **Merge:** fold the content into the surviving page, take the union of their `sources:`, repoint all links and delete the absorbed page.
+   - **Merge:** fold the content into the surviving page, take the union of their `sources:`, repoint all links and delete the absorbed page. For a source page, move its `^todo-` details blocks to the surviving page with their IDs. If an ID clashes with one on the surviving page, give the moved block a new ID.
+   - **Board links (rename or merge of a source page only):** in `Progress Board.md`, rewrite each `[[wiki/sources/<old>#^todo-…|…]]` target to the new page. Do this in every lane. Change only the page path, plus the anchor if the merge gave the block a new ID. Keep the label, and change nothing else on the card. This is the only edit to existing cards that you may make.
    - **Split:** create the new pages from `_templates/wiki/`, move the content across and update the links.
    - Bump `updated:` on every touched page.
    - Apply **Writing style** from `CLAUDE.md` to the text you write or rewrite.

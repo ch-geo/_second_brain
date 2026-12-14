@@ -52,3 +52,8 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Only `scripts/setup-qmd.sh` ran `qmd embed`, so `/query` missed new pages. Ingest and refactor now run `qmd update && qmd embed -c <collection>` before the lint step. They skip it when qmd isn't installed.
 - `.claude/settings.json` allows `qmd update` and `qmd embed` without a prompt.
 - Changed: CLAUDE.md, .claude/commands/{ingest,refactor}.md, .claude/settings.json
+
+## [2026-12-14] schema | Rewrite board links on a source page rename or merge
+- Board cards link to `[[wiki/sources/<page>#^todo-…|…]]`, and `/refactor` rewrote links only in `wiki/`. A rename or merge broke those card links.
+- One narrow exception to "never edit a card": on a rename or merge of a source page, refactor rewrites the page path in the card links. It keeps the anchor and the label, and changes nothing else.
+- Changed: CLAUDE.md, .claude/commands/refactor.md
