@@ -18,7 +18,8 @@ The wiki keeps what Claude learns. Thus Claude does not read all raw files again
 | `wiki/` | Claude | `index.md`, `log.md` and `overview.md`, plus the folders `sources/`, `phases/`, `topics/`, `entities/`, `decisions/` and `analyses/` |
 | `CLAUDE.md` | both | The schema: the conventions and workflows that Claude follows. Change it when your needs change. |
 | `.claude/commands/` | both | The slash commands `/ingest`, `/query`, `/lint` and `/refactor` |
-| `.claude/settings.json` | both | Shared Claude Code permissions. They allow the lint script, qmd search and read-only git commands without a prompt. Put your own permissions in `.claude/settings.local.json`, which git ignores. |
+| `.claude/settings.json` | both | Shared Claude Code permissions and hooks. They allow the lint script, qmd search and read-only git commands without a prompt. They deny edits to `raw/` and reads of `.env` files (see [Claude Code guardrails](#claude-code-guardrails)). Put your own permissions in `.claude/settings.local.json`, which git ignores. |
+| `.claude/hooks/` | both | The Claude Code hooks: `guard_raw.py` and `lint_on_stop.py` |
 | `_templates/` | you | Note templates: `New Note` (the Cmd+N router), Meeting, Standup, Note, Resource and Daily. `_templates/wiki/` holds the page skeletons that Claude uses. |
 | `scripts/` | — | `wiki_lint.py` (health check), `check_secrets.py` (secret check) and `setup-qmd.sh` (search index) |
 | `tests/` | — | Fixture tests for `wiki_lint.py`. Run `python3 -m unittest discover -s tests`. |
@@ -95,6 +96,18 @@ Two layers of checks keep the wiki valid and keep keys out of git.
 | [gitleaks](https://github.com/gitleaks/gitleaks) | No | All commits |
 
 CI runs on each push and each pull request. It installs the gitleaks CLI, pinned to a version and a SHA-256, because the CLI needs no licence key. In your own repo, change the badge URL at the top of this README to your repo.
+
+### Claude Code guardrails
+
+`.claude/settings.json` keeps Claude from changing `raw/` and makes Claude fix lint errors before it finishes.
+
+| Guardrail | What it does |
+|---|---|
+| `permissions.deny` | Stops the Edit, Write and NotebookEdit tools on `raw/**`. Stops the Read tool on `.env` and `.env.*` files. |
+| PreToolUse hook `guard_raw.py` | Stops Bash commands that change `raw/`: `rm`, `mv`, `cp` onto `raw/`, `sed -i`, `>` or `>>` into `raw/`, `git rm` and `git mv`. Claude gets the reason. The hook allows reads, such as `cat` and `grep`, and commands that it cannot parse. |
+| Stop hook `lint_on_stop.py` | Runs `python3 scripts/wiki_lint.py` when `git status --porcelain wiki/` shows changes. On lint errors, Claude gets the errors and must fix them before it stops. If Claude already continued once because of this hook, the hook lets Claude stop. Thus it cannot loop. |
+
+The hooks need `python3`. To change `raw/` yourself, use Obsidian or your own shell. The guardrails apply to Claude only.
 
 ## TODOs
 
