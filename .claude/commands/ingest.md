@@ -19,7 +19,7 @@ Target: $ARGUMENTS
    - Update `wiki/overview.md` if status, scope, timeline or risks changed.
    - Add new pages to `wiki/index.md` and refresh the source counts.
    - Append `## [YYYY-MM-DD] ingest | <source title>` to `wiki/log.md` with the pages created and updated, plus `Cards added: N` and their titles.
-4. Refresh the search index: run `qmd update && qmd embed -c {{QMD_COLLECTION}}`. If `command -v qmd` finds nothing, skip this step.
+4. Refresh the search index: run `qmd update && qmd embed -c <collection>` with the collection in `.claude/project.md`. If `command -v qmd` finds nothing, skip this step.
 5. Run `python3 scripts/wiki_lint.py` and fix every error you introduced.
 6. Finish with a short summary: pages created and updated, open questions raised, TODO cards added or deduped, and any "Looks done: <card> per [[source]]" notices.
 

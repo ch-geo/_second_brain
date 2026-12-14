@@ -18,10 +18,11 @@ The wiki keeps what Claude learns. Thus Claude does not read all raw files again
 | `wiki/` | Claude | `index.md`, `log.md` and `overview.md`, plus the folders `sources/`, `phases/`, `topics/`, `entities/`, `decisions/` and `analyses/` |
 | `CLAUDE.md` | both | The schema: the conventions and workflows that Claude follows. Change it when your needs change. |
 | `.claude/commands/` | both | The slash commands `/ingest`, `/query`, `/lint` and `/refactor` |
+| `.claude/project.md` | you | The project name, the qmd collection and a short description. `CLAUDE.md` imports this file. `scripts/setup-qmd.sh` fills the name and the collection. |
 | `.claude/settings.json` | both | Shared Claude Code permissions and hooks. They allow the lint script, qmd search, the qmd index refresh and read-only git commands without a prompt. They deny edits to `raw/` and reads of `.env` files (see [Claude Code guardrails](#claude-code-guardrails)). Put your own permissions in `.claude/settings.local.json`, which git ignores. |
 | `.claude/hooks/` | both | The Claude Code hooks: `guard_raw.py` and `lint_on_stop.py` |
 | `_templates/` | you | Note templates: `New Note` (the Cmd+N router), Meeting, Standup, Note, Resource and Daily. `_templates/wiki/` holds the page skeletons that Claude uses. |
-| `scripts/` | — | `wiki_lint.py` (health check), `check_secrets.py` (secret check) and `setup-qmd.sh` (search index) |
+| `scripts/` | — | `init.sh` (first run), `sync-template.sh` (template updates), `wiki_lint.py` (health check), `check_secrets.py` (secret check) and `setup-qmd.sh` (search index) |
 | `tests/` | — | Fixture tests for `wiki_lint.py`. Run `python3 -m unittest discover -s tests`. |
 | `.githooks/` | — | Git hooks. `pre-commit` runs the secret check on the staged files and the wiki linter (see [Checks](#checks)). |
 | `.github/workflows/` | — | CI: `ci.yml` runs the linter, the tests, the secret check and gitleaks (see [Checks](#checks)). |
@@ -37,7 +38,6 @@ Install these tools before you do the steps in [After cloning](#after-cloning). 
 | [Git](https://git-scm.com/downloads) | Version control. `/ingest` uses `git config user.name` as the owner of TODO cards (see [TODOs](#todos)). | Set your name once: `git config --global user.name "<your name>"` |
 | [Python](https://www.python.org/) 3.9 or newer | `scripts/wiki_lint.py`, which `/ingest`, `/lint` and `/refactor` run. It uses the standard library only. | [python.org](https://www.python.org/downloads/) or your package manager |
 | [Node.js](https://nodejs.org/) with [npm](https://www.npmjs.com/) | Installs [qmd](https://github.com/tobi/qmd), the search index for `wiki/` | [nodejs.org](https://nodejs.org/), then `npm i -g @tobilu/qmd` |
-| [Perl](https://www.perl.org/) | `scripts/setup-qmd.sh` uses it to fill the placeholders in `CLAUDE.md` and the commands | Preinstalled on macOS |
 | [Obsidian](https://obsidian.md/download) 1.14.4 or newer | Shows the vault. Advanced Audio Recorder needs 1.14.4 or newer. | [obsidian.md/download](https://obsidian.md/download) |
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and a speech model (optional) | Transcribes recorded meetings on your computer | See [Recording meetings](#recording-meetings) |
 
@@ -45,7 +45,7 @@ Install these tools before you do the steps in [After cloning](#after-cloning). 
 
 The author tests the template on macOS. On Windows and Linux, these points are different:
 - **New-note hotkey.** Press Ctrl+N where this README says Cmd+N.
-- **Setup script.** `scripts/setup-qmd.sh` is a bash script. On Windows, run it in [WSL](https://learn.microsoft.com/windows/wsl/install) or [Git Bash](https://gitforwindows.org/). Install qmd in the same environment.
+- **Setup scripts.** `scripts/init.sh`, `scripts/setup-qmd.sh` and `scripts/sync-template.sh` are bash scripts. On Windows, run it in [WSL](https://learn.microsoft.com/windows/wsl/install) or [Git Bash](https://gitforwindows.org/). Install qmd in the same environment.
 - **Python command.** The commands call `python3`. On Windows, this name can open the Microsoft Store instead of Python. Run Claude Code in WSL, or make sure `python3` starts Python.
 - **whisper.cpp paths.** The vault presets macOS paths for the binary and the model. Replace them as step 4 of [One-time setup](#one-time-setup) describes.
 - **System audio on Linux.** The recorder captures only the microphone, unless you select a loopback input device. See **System audio** after [One-time setup](#one-time-setup).
@@ -54,16 +54,40 @@ The author tests the template on macOS. On Windows and Linux, these points are d
 
 Do these steps once for each new project.
 
-1. Rename the folder to the project name, for example `acme-data-platform`.
-2. Enable the git hooks: run `git config core.hooksPath .githooks`. The pre-commit hook runs `scripts/check_secrets.py` on the staged files. It stops the commit if a file holds an API key, a token or a password.
-3. Run `scripts/setup-qmd.sh`. To use a collection name other than the folder name, give it as an argument.
-   The script registers `wiki/` with [qmd](https://github.com/tobi/qmd). It also replaces the `{{PROJECT}}` and `{{QMD_COLLECTION}}` placeholders in `CLAUDE.md` and the commands.
-   If a different folder already uses the collection name, the script stops. Run it again with a different name. On a second run, the script re-indexes all your qmd collections, because `qmd update` has no collection filter.
-4. Open the folder as an Obsidian vault. If Obsidian asks, enable community plugins. The vault includes all seven plugins (see [Obsidian setup](#obsidian-setup-preconfigured)).
-5. Enable **Settings > Templater > Trigger Templater on new file creation**. Do this step on each computer.
+1. Create your project repo from the template. On GitHub, click **Use this template** > **Create a new repository**. Then clone your new repo into a folder with the project name, for example `acme-data-platform`.
+   Do not `git clone` the template repo itself. A clone keeps `origin` pointed at the template, and `scripts/init.sh` stops.
+2. Run `scripts/init.sh --dry-run` to see the changes. Then run `scripts/init.sh`. To use a collection name other than the folder name, give it as an argument.
+   The script does these steps:
+   - It stops if `origin` is the template repo or if `git config user.name` is not set. It tells you how to fix each problem.
+   - It enables the git hooks (`git config core.hooksPath .githooks`). The pre-commit hook stops a commit if a staged file holds an API key, a token or a password. It also stops a commit on wiki lint errors.
+   - It resets `wiki/log.md` to one `init` entry and removes the sample cards from `Progress Board.md`. It does this only when the wiki has no source pages and no `ingest` entries.
+   - It adds a `template` remote for [template updates](#update-from-the-template).
+   - It runs `scripts/setup-qmd.sh` if qmd is installed. This script registers `wiki/` with [qmd](https://github.com/tobi/qmd) and fills the project and the collection in `.claude/project.md`.
+
+   A second run of `init.sh` changes nothing that the first run did.
+   If a different folder already uses the collection name, `setup-qmd.sh` stops. Run it again with a different name. On a second run, `setup-qmd.sh` re-indexes all your qmd collections, because `qmd update` has no collection filter.
+3. Write a one-line description of the project in `.claude/project.md`.
+4. Review the changes with `git status` and `git diff`, then commit them.
+5. Open the folder as an Obsidian vault. If Obsidian asks, enable community plugins. The vault includes all seven plugins (see [Obsidian setup](#obsidian-setup-preconfigured)).
+6. Enable **Settings > Templater > Trigger Templater on new file creation**. Do this step on each computer.
    Templater keeps this setting in the local storage of Obsidian, not in `data.json`. Thus the vault cannot include it. Without it, Cmd+N creates an empty `Untitled` note (see [New notes](#new-notes)).
-6. Optional: configure local recording and transcription of meetings (see [Recording meetings](#recording-meetings)).
-7. Ask Claude: *"fill in wiki/overview.md with me"*. Claude asks you for the goal, client, role, dates and scope.
+7. Optional: configure local recording and transcription of meetings (see [Recording meetings](#recording-meetings)).
+8. Ask Claude: *"fill in wiki/overview.md with me"*. Claude asks you for the goal, client, role, dates and scope.
+
+## Update from the template
+
+`scripts/sync-template.sh` copies the newest schema from the template repo into your project. It never commits.
+
+1. Run `scripts/sync-template.sh --dry-run`. The script fetches the `template` remote and shows a diffstat of the schema paths.
+2. Run `scripts/sync-template.sh`. The script checks out the schema paths from `template/main` and stages them.
+3. Review the changes with `git diff --staged`. Keep your own changes where you need them.
+4. Commit the changes.
+
+| Synced (schema) | Never synced (your project) |
+|---|---|
+| `CLAUDE.md`, `.claude/commands/`, `.claude/hooks/`, `_templates/wiki/`, `scripts/`, `.githooks/`, `.github/` | `.claude/project.md`, `wiki/`, `raw/`, `Progress Board.md`, `scripts/ingest-skip.txt` |
+
+The script stops if a schema path has uncommitted changes. It does not delete files that the template removed. Delete them yourself after you read the diffstat. If you changed `CLAUDE.md` for your project, merge your changes again after the sync.
 
 ## Daily use
 
@@ -160,7 +184,7 @@ Press **Cmd+N**, select **Meeting**, **Standup**, **Note** or **Resource**, and 
 | Resource | `raw/resources/YYYY-MM-DD-<title>.md` | `_templates/Resource Template.md` |
 | Daily (*Open today's daily note*) | `raw/daily/YYYY-MM-DD.md` | `_templates/Daily Note Template.md` |
 
-The router needs the Templater trigger from step 5 of [After cloning](#after-cloning). If you cancel the prompts, an empty `Untitled` note stays in `raw/notes/`. Delete it.
+The router needs the Templater trigger from step 6 of [After cloning](#after-cloning). If you cancel the prompts, an empty `Untitled` note stays in `raw/notes/`. Delete it.
 
 **How the router works**
 1. Cmd+N creates an empty note in `raw/notes/`.
@@ -193,7 +217,7 @@ The vault includes these settings. You do not have to change them.
   - `.obsidian/plugins/advanced-audio-recorder/data.json`: the `*ApiKey` and `*ApiKeySecret` fields of the cloud transcription and LLM engines. Use the local whisper.cpp engine.
   - `.obsidian/plugins/obsidian-excalidraw-plugin/data.json`: the `openAIAPIToken` and `taskboneAPIkey` fields.
 
-  The pre-commit hook (step 2 of [After cloning](#after-cloning)) stops a commit that puts a value in one of these fields. Run `python3 scripts/check_secrets.py` to check all tracked files.
+  The pre-commit hook (step 2 of [After cloning](#after-cloning), `scripts/init.sh`) stops a commit that puts a value in one of these fields. Run `python3 scripts/check_secrets.py` to check all tracked files.
 - **Tip.** Give *Download attachments for current file* a hotkey. Then clipped images go to `raw/assets/`.
 
 ## Recording meetings

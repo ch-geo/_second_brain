@@ -1,10 +1,12 @@
 # Project Wiki — Schema
 
-This repo is an **LLM-maintained wiki** for one project: `{{PROJECT}}`.
+This repo is an **LLM-maintained wiki** for one project: the project in `.claude/project.md`.
 You (Claude) are the wiki's maintainer. The human curates sources, asks questions
 and steers emphasis. You do the summarizing, cross-referencing, filing and bookkeeping.
 
-- qmd collection: `{{QMD_COLLECTION}}` (set by `scripts/setup-qmd.sh`)
+@.claude/project.md
+
+- qmd collection: the collection in `.claude/project.md` (set by `scripts/setup-qmd.sh`)
 
 ## Layers
 
@@ -148,7 +150,7 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
 6. Extract TODOs (see **TODOs** below): write a details block for each one under the source page's `## Decisions & actions`, then append a card linking to it on the board (`#suggested` cards go to `## Triage`, the rest to `## TODO`). Do this automatically; no steer is needed.
 7. Update `overview.md` if the big picture changed (status, scope, timeline, risks).
 8. Update `index.md` and append to `log.md`, including the cards added.
-9. Refresh the search index: run `qmd update && qmd embed -c {{QMD_COLLECTION}}`. Skip this step when qmd isn't installed.
+9. Refresh the search index: run `qmd update && qmd embed -c <collection>` with the collection in `.claude/project.md`. Skip this step when qmd isn't installed.
 10. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
 
 ### Re-ingest (a `(changed)` file)
@@ -200,7 +202,7 @@ If the owner of an action is unclear, ask the human (see Ingest step 3). The own
 
 ### Query (`/query <question>`)
 1. Read `wiki/index.md`.
-2. For broader recall, run `qmd query "<question>" -c {{QMD_COLLECTION}}`, or `grep -ril "<term>" wiki/`.
+2. For broader recall, run `qmd query "<question>" -c <collection>` with the collection in `.claude/project.md`, or `grep -ril "<term>" wiki/`.
 3. Read the relevant pages. Go to `raw/` only when the wiki is insufficient, and note that gap.
 4. Answer with `[[page]]` citations. Pick the format that fits: prose, a table, a Mermaid diagram, Marp slides.
 5. If the answer has lasting value, offer to file it as `wiki/analyses/<slug>.md`. If the human agrees, add it to the index and log it as `query`.
@@ -224,7 +226,7 @@ When the human answers an open question, corrects a fact or asks for a restructu
 - Strike through the open questions that are now resolved, citing the human as the source ("confirmed by <who>, YYYY-MM-DD").
 - Fix the links and the index.
 - On a rename or merge of a source page, also rewrite the link targets to it on `Progress Board.md`, in every lane. Change only the `wiki/sources/<page>` part, plus the `#^todo-…` anchor if the merge gave the block a new ID. Change nothing else on the card.
-- Refresh the search index: run `qmd update && qmd embed -c {{QMD_COLLECTION}}`. Skip this step when qmd isn't installed.
+- Refresh the search index: run `qmd update && qmd embed -c <collection>` with the collection in `.claude/project.md`. Skip this step when qmd isn't installed.
 - Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
 - Log it as `refactor`, recording what was resolved and anything still pending.
 
