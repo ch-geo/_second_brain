@@ -46,28 +46,34 @@ The template is tested on macOS. On Windows and Linux, these points differ:
 
 ## After cloning
 
-1. Rename the folder to the project, e.g. `acme-data-platform`.
-2. Run `scripts/setup-qmd.sh` (optionally passing a collection name). It registers `wiki/` with [qmd](https://github.com/tobi/qmd) and fills the `{{PROJECT}}` and `{{QMD_COLLECTION}}` placeholders in `CLAUDE.md` and the commands.
-3. Open the folder as an Obsidian vault. Kanban, Excalidraw, Dataview, Advanced Audio Recorder, Templater, Smart Connections and Smart Lookup are vendored, so turn on community plugins if Obsidian asks.
-   Then turn on **Settings > Templater > Trigger Templater on new file creation**. Templater stores this switch per device (in Obsidian's local storage, not `data.json`), so it can't ship with the vault: repeat it on every machine. Without it, Cmd+N creates a plain `Untitled` note (see [New notes](#new-notes)).
-   Optional: set up local meeting recording and transcription (see [Recording meetings](#recording-meetings)).
-4. Ask Claude: *"fill in wiki/overview.md with me"* (goal, client, role, dates, scope).
+Do these steps once for each new project.
+
+1. Rename the folder to the project name, for example `acme-data-platform`.
+2. Run `scripts/setup-qmd.sh`. To use a collection name other than the folder name, give it as an argument.
+   The script registers `wiki/` with [qmd](https://github.com/tobi/qmd). It also replaces the `{{PROJECT}}` and `{{QMD_COLLECTION}}` placeholders in `CLAUDE.md` and the commands.
+3. Open the folder as an Obsidian vault. If Obsidian asks, enable community plugins. The vault includes all seven plugins (see [Obsidian setup](#obsidian-setup-preconfigured)).
+4. Enable **Settings > Templater > Trigger Templater on new file creation**. Do this step on each computer.
+   Templater keeps this setting in the local storage of Obsidian, not in `data.json`. Thus the vault cannot include it. Without it, Cmd+N creates an empty `Untitled` note (see [New notes](#new-notes)).
+5. Optional: configure local recording and transcription of meetings (see [Recording meetings](#recording-meetings)).
+6. Ask Claude: *"fill in wiki/overview.md with me"*. Claude asks you for the goal, client, role, dates and scope.
 
 ## Daily use
 
-| You do | Then run |
+Add sources to `raw/`, then run a slash command in Claude Code. Each row shows one task.
+
+| When you | Run |
 |---|---|
-| Record a call into a meeting note with Advanced Audio Recorder (see [Recording meetings](#recording-meetings)), save a meeting note to `raw/meetings/`, clip an article to `raw/resources/`, paste a thread into `raw/notes/` | `/ingest pending` (or `/ingest raw/meetings/<file>.md`) |
-| Have a question about the project | `/query <question>`. Good answers can be filed into `wiki/analyses/`. |
-| Answer open questions, correct a fact, rename or merge pages | `/refactor <what changed>` (no arguments: Claude asks you the open questions) |
-| Every week or so | `/lint` |
+| Add a source: record a call (see [Recording meetings](#recording-meetings)), save a meeting note to `raw/meetings/`, clip an article to `raw/resources/` or paste a thread into `raw/notes/` | `/ingest pending`. To ingest one file, run `/ingest raw/meetings/<file>.md`. |
+| Have a question about the project | `/query <question>`. Claude can save good answers in `wiki/analyses/`. |
+| Answer open questions, correct a fact, or rename or merge pages | `/refactor <what changed>`. Without an argument, Claude asks you the open questions. |
+| Want a health check (once a week) | `/lint` |
 
 Useful commands:
 ```bash
-python3 scripts/wiki_lint.py --pending     # what's not ingested yet (minus scripts/ingest-skip.txt)
+python3 scripts/wiki_lint.py --pending     # raw files not ingested (except those in scripts/ingest-skip.txt)
 python3 scripts/wiki_lint.py               # structural health check
-python3 scripts/wiki_lint.py --style       # plus writing-style warnings (long sentences, vague words)
-grep "^## \[" wiki/log.md | tail -5        # recent activity
+python3 scripts/wiki_lint.py --style       # health check plus writing-style warnings
+grep "^## \[" wiki/log.md | tail -5        # 5 most recent log entries
 ```
 
 ## TODOs
