@@ -79,6 +79,7 @@ Useful commands:
 python3 scripts/wiki_lint.py --pending     # raw files not ingested (except those in scripts/ingest-skip.txt)
 python3 scripts/wiki_lint.py               # structural health check
 python3 scripts/wiki_lint.py --style       # health check plus writing-style warnings
+python3 scripts/wiki_lint.py --root <dir>  # check a wiki repo in another folder
 grep "^## \[" wiki/log.md | tail -5        # 5 most recent log entries
 ```
 
