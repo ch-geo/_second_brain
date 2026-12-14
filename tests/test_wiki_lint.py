@@ -5,6 +5,7 @@ Run them with: python3 -m unittest discover -s tests
 """
 import datetime as dt
 import hashlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -678,6 +679,24 @@ class IndexMapTest(LintTestCase):
             first, last = map(int, rng.split()[1].split("-"))
             self.assertEqual(text[first - 1], f"## {name}")
             self.assertTrue(text[last - 1].strip(), f"{name} ends on a blank line")
+
+class PlaceholderTest(unittest.TestCase):
+    """Only .claude/project.md and setup-qmd.sh may hold the project placeholders."""
+
+    ALLOWED = {".claude/project.md", "scripts/setup-qmd.sh"}
+    PLACEHOLDER = re.compile(r"\{\{(PROJECT|QMD_COLLECTION|DESCRIPTION)\}\}")
+
+    def test_no_placeholders_outside_project_md(self):
+        run = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True)
+        if run.returncode != 0:
+            self.skipTest("not a git checkout")
+        found = []
+        for rel in run.stdout.splitlines():
+            if rel in self.ALLOWED or not rel.endswith((".md", ".sh", ".py", ".json", ".yml")):
+                continue
+            text = (REPO / rel).read_text(encoding="utf-8", errors="replace")
+            found += [f"{rel}:{n}" for n, line in enumerate(text.splitlines(), 1) if self.PLACEHOLDER.search(line)]
+        self.assertEqual(found, [], "use 'the collection in .claude/project.md' instead of the placeholder")
 
 if __name__ == "__main__":
     unittest.main()
