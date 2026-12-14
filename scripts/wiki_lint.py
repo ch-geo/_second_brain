@@ -36,6 +36,9 @@ BLOCK_LINK_RE = re.compile(r"\[\[([^\]|#\\]+)#\^([\w-]+)")
 CODE_RE = re.compile(r"```.*?```|~~~.*?~~~|%%.*?%%|<!--.*?-->|`[^`\n]*`", re.S)
 ATTACHMENT_RE = re.compile(r"\.[A-Za-z0-9]{1,5}$")  # [[file.png]]: a file extension that is not .md
 TODO_ID_RE = re.compile(r"\^(todo-[\w-]+)\s*$", re.M)  # block ID at the end of a line
+DETAILS_RE = re.compile(r"^\s*- #todo\b.*\^(todo-[\w-]+)\s*$", re.M)  # TODO details block on a source page
+CARD_RE = re.compile(r"^\s*- \[.\]\s*")
+AGENT_LANES = {"Triage", "TODO"}  # The only lanes that ingest writes to
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COMMENT_RE = re.compile(r"(?:^|\s)#.*")  # a # inside a path is not a comment
 MAX_WORDS = 25  # ASD-STE100 limit for descriptions (procedures: 20)
@@ -165,6 +168,59 @@ def pending(pages):
     return [f for f in files if nfc(f) not in ingested]
 
 
+def board_cards(board):
+    """Yield (lane, card line) for each card. A lane starts at a '## ' heading."""
+    lane = None
+    for line in board.splitlines():
+        heading = re.match(r"^##\s+(.+?)\s*$", line)
+        if heading:
+            lane = heading.group(1)
+        elif lane and CARD_RE.match(line):
+            yield lane, line
+
+
+def check_board(pages, errors, warnings):
+    """Check the links, block IDs and lanes of the cards on the Progress Board."""
+    if not BOARD.exists():
+        return
+    board, error = read_text(BOARD)
+    if error:
+        errors.append(f"{BOARD.name}: {error}")
+        return
+    board = CODE_RE.sub("", board)
+    # Cards use path-qualified links (wiki/sources/x): a raw file usually shares the stem.
+    board_page = lambda t: next((p for p in pages.values() if p["path"] == ROOT / f"{t.strip()}.md"), None)
+    for target in sorted(links(board)):
+        if not board_page(target):
+            hint = " (use the full wiki/sources/... path)" if target.strip() in pages else ""
+            errors.append(f"{BOARD.name}: broken link [[{target.strip()}]]{hint}")
+
+    carded = set()  # (page path, block ID) for each card link, in all lanes
+    for lane, card in board_cards(board):
+        title = re.sub(r"\[\[[^\]]*\]\]|@\{[^}]*\}", "", CARD_RE.sub("", card)).strip()[:50]
+        for target, block in BLOCK_LINK_RE.findall(card):
+            page = board_page(target)
+            if not page:
+                continue  # The broken link check above reports it.
+            carded.add((page["path"], block))
+            if not re.search(rf"\^{re.escape(block)}\s*$", page["text"], re.M):
+                msg = f"{BOARD.name}: [[{target.strip()}#^{block}]] has no such block (lane {lane})"
+                # The agent writes only to Triage and TODO. A card in a later lane can outlive its block.
+                (errors if lane in AGENT_LANES else warnings).append(msg)
+        suggested = re.search(r"(?<!\S)#suggested\b", card)
+        if lane == "Triage" and not suggested:
+            warnings.append(f"{BOARD.name}: card in Triage without #suggested: {title}")
+        elif lane != "Triage" and suggested:
+            warnings.append(f"{BOARD.name}: #suggested card outside Triage (lane {lane}): {title}")
+
+    for p in pages.values():
+        if p["fm"] and p["fm"].get("type") == "source":
+            for block in DETAILS_RE.findall(CODE_RE.sub("", p["text"])):
+                if (p["path"], block) not in carded:
+                    rel = p["path"].relative_to(ROOT).as_posix()
+                    warnings.append(f"{rel}: #todo block ^{block} has no card on {BOARD.name}")
+
+
 def lint(pages, stale_days):
     errors, warnings = [], []
     rel = lambda p: p["path"].relative_to(ROOT).as_posix()
@@ -200,22 +256,7 @@ def lint(pages, stale_days):
             elif not (name in SPECIAL and (ROOT / f"{target}.md").exists()):
                 errors.append(f"{rel(p)}: broken link [[{target}]]")
 
-    # Board cards link back to their source pages.
-    if BOARD.exists():
-        board, error = read_text(BOARD)
-        if error:
-            errors.append(f"{BOARD.name}: {error}")
-        board = CODE_RE.sub("", board)
-        # Cards use path-qualified links (wiki/sources/x): a raw file usually shares the stem.
-        board_page = lambda t: next((p for p in pages.values() if p["path"] == ROOT / f"{t.strip()}.md"), None)
-        for target in sorted(links(board)):
-            if not board_page(target):
-                hint = " (use the full wiki/sources/... path)" if target.strip() in pages else ""
-                errors.append(f"{BOARD.name}: broken link [[{target.strip()}]]{hint}")
-        for target, block in sorted(set(BLOCK_LINK_RE.findall(board))):
-            page = board_page(target)
-            if page and not re.search(rf"\^{re.escape(block)}\s*$", page["text"], re.M):
-                errors.append(f"{BOARD.name}: [[{target.strip()}#^{block}]] has no such block")
+    check_board(pages, errors, warnings)
 
     index = pages.get("index")
     indexed = {t.lower() for t in index["links"]} if index else set()
