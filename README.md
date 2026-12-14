@@ -39,6 +39,7 @@ Install these tools before you do the steps in [After cloning](#after-cloning). 
 The template is tested on macOS. On Windows and Linux, these points differ:
 - **New-note hotkey.** Press Ctrl+N where this README says Cmd+N.
 - **Setup script.** `scripts/setup-qmd.sh` is a bash script. On Windows, run it in WSL or Git Bash. Install qmd in the same environment.
+- **Python command.** The commands call `python3`. On Windows, this name can open the Microsoft Store instead of Python. Run Claude Code in WSL, or make sure `python3` starts Python.
 - **whisper.cpp paths.** The vault presets macOS paths for the binary and the model. Replace them as step 4 of [One-time setup](#one-time-setup) describes.
 - **System audio on Linux.** The recorder captures only the microphone, unless you select a loopback input device. See the note after [One-time setup](#one-time-setup).
 
