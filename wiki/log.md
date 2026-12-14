@@ -57,3 +57,8 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - Board cards link to `[[wiki/sources/<page>#^todo-…|…]]`, and `/refactor` rewrote links only in `wiki/`. A rename or merge broke those card links.
 - One narrow exception to "never edit a card": on a rename or merge of a source page, refactor rewrites the page path in the card links. It keeps the anchor and the label, and changes nothing else.
 - Changed: CLAUDE.md, .claude/commands/refactor.md
+
+## [2026-12-14] schema | Re-ingest changed raw files
+- Source pages store `raw_hash:`, the output of `wiki_lint.py --hash`. `--pending` marks a raw file `(changed)` when its hash differs.
+- Re-ingest updates the existing source page. It adds an "Updated on re-ingest" note, refreshes `raw_hash:` and propagates the changes like a normal ingest. It keeps existing `^todo-` IDs.
+- Changed: CLAUDE.md (frontmatter spec, ingest steps 1 and 4, Re-ingest), .claude/commands/ingest.md, _templates/wiki/source.md, README.md (Daily use)
