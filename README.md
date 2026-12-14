@@ -38,7 +38,7 @@ Install these tools before you do the steps in [After cloning](#after-cloning). 
 
 The template is tested on macOS. On Windows and Linux, these points differ:
 - **New-note hotkey.** Press Ctrl+N where this README says Cmd+N.
-- **Setup script.** `scripts/setup-qmd.sh` is a bash script. On Windows, run it in WSL or Git Bash. Install qmd in the same environment.
+- **Setup script.** `scripts/setup-qmd.sh` is a bash script. On Windows, run it in [WSL](https://learn.microsoft.com/windows/wsl/install) or [Git Bash](https://gitforwindows.org/). Install qmd in the same environment.
 - **Python command.** The commands call `python3`. On Windows, this name can open the Microsoft Store instead of Python. Run Claude Code in WSL, or make sure `python3` starts Python.
 - **whisper.cpp paths.** The vault presets macOS paths for the binary and the model. Replace them as step 4 of [One-time setup](#one-time-setup) describes.
 - **System audio on Linux.** The recorder captures only the microphone, unless you select a loopback input device. See the note after [One-time setup](#one-time-setup).
@@ -122,7 +122,7 @@ Requires the per-device trigger from [After cloning](#after-cloning) step 3. Can
 1. **Install whisper.cpp.** The plugin runs its `whisper-cli` binary.
    | OS | Install |
    |---|---|
-   | macOS | `brew install whisper-cpp` (Metal-accelerated on Apple Silicon) |
+   | macOS | `brew install whisper-cpp` with [Homebrew](https://brew.sh/) (Metal-accelerated on Apple Silicon) |
    | Windows | Download `whisper-bin-x64.zip` (or the BLAS/CUDA build) from the [whisper.cpp releases](https://github.com/ggml-org/whisper.cpp/releases) and unzip it to a folder you keep, e.g. `C:\Tools\whisper.cpp\` |
    | Linux | Build from source: `git clone https://github.com/ggml-org/whisper.cpp && cd whisper.cpp && cmake -B build && cmake --build build --config Release`. The binary is `build/bin/whisper-cli` |
 2. **Download the model** [`ggml-large-v3-turbo-q5_0.bin`](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin) (~550 MB, multilingual). On macOS put it in `/Users/Shared/whisper.cpp/`, the path the vault's settings expect:
