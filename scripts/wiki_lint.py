@@ -323,6 +323,10 @@ def lint(pages, stale_days):
                 errors.append(f"{rel(p)}: frontmatter missing '{key}'")
         if fm.get("type") and fm["type"] not in TYPES:
             errors.append(f"{rel(p)}: unknown type '{fm['type']}'")
+        for target in source_links(fm):
+            ref = pages.get(folded.get(target.lower()))
+            if ref and (ref["fm"] or {}).get("type") != "source":  # A missing page is a broken link above.
+                errors.append(f"{rel(p)}: sources: [[{target}]] is not a page of type source")
         if fm.get("type") == "source" and not raw_paths(fm.get("raw")):
             errors.append(f"{rel(p)}: source page without 'raw:' path")
         for raw in raw_paths(fm.get("raw")):
