@@ -120,3 +120,11 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - It is read-only. On request, it files the brief as an analysis and logs it as `query`.
 - Changed: CLAUDE.md (Workflows), README.md (Layout, Daily use)
 - Created: .claude/commands/brief.md
+
+## [2026-12-14] schema | Add the meeting series field
+- Meeting source pages carry `series:`: a kebab-case series name, or `none` for a one-off. `/brief` finds a series by this field, not by the source page slug.
+- `/ingest` sets the series from the first signal that applies: the raw note, a calendar recurrence ID, the title, then attendees and cadence. It confirms an inferred series with the human.
+- The Meeting template asks for the series. The Standup template sets `series: standup`, which replaces `meeting: standup`.
+- The linter warns on a meeting without `series:` and on near-duplicate series names. `--series` lists the series, and `--series <name>` lists the pages of one series.
+- `/refactor` renames, merges and backfills series.
+- Changed: CLAUDE.md, .claude/commands/{ingest,brief,refactor}.md, _templates/wiki/source.md, _templates/Meeting Template.md, _templates/Standup Template.md, scripts/wiki_lint.py, tests/test_wiki_lint.py, README.md

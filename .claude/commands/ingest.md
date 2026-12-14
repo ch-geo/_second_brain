@@ -11,9 +11,9 @@ Target: $ARGUMENTS
 3. For each source:
    - Read it in full (text first, then the images in `raw/assets/` it references that matter). If several raw files record one event, for example a meeting note and its transcript, ingest them together into one source page.
    - If I say to skip it, add its path to `scripts/ingest-skip.txt`, append `## [YYYY-MM-DD] skip | <title>` to the log with the reason, and move on.
-   - Give me **3–5 key takeaways**, the pages you plan to create or update (mark each one *new* or *update*, and flag any contradictions) and the TODO cards you'll add, with their tags if any. Then **stop and wait for my steer**, unless the arguments include `batch`. The cards are added either way, so the list is just for visibility.
+   - Give me **3–5 key takeaways**, the pages you plan to create or update (mark each one *new* or *update*, and flag any contradictions) and the TODO cards you'll add, with their tags if any. For a meeting, also give its series and the signal that set it (see **Meeting series** below). Then **stop and wait for my steer**, unless the arguments include `batch`. The cards are added either way, so the list is just for visibility.
    - **Unclear owner.** A transcript can have no speaker labels, or an action can have no clear owner. List those actions separately and ask me who owns each one. Add their cards only after I answer. Do not default to `#suggested`. In batch mode, hold these cards and ask at the end of the batch.
-   - Write `wiki/sources/YYYY-MM-DD-<slug>.md` from `_templates/wiki/source.md`, with `raw:` set to the raw path. Set `raw_hash:` to the output of `python3 scripts/wiki_lint.py --hash <raw path>`.
+   - Write `wiki/sources/YYYY-MM-DD-<slug>.md` from `_templates/wiki/source.md`, with `raw:` set to the raw path. Set `raw_hash:` to the output of `python3 scripts/wiki_lint.py --hash <raw path>`. For a meeting, set `series:` (see **Meeting series** below).
    - Create or update the entity, topic, phase and decision pages, using the templates in `_templates/wiki/`. A single source often touches 5–15 pages. Follow **Page type** in `CLAUDE.md`: create a page at the 2nd mention or the 1st decision, else keep a bullet on the source page. Bump `updated:`, add the source to `sources:`, cite inline, add contradiction callouts and resolve or add open questions. Apply **Writing style** from `CLAUDE.md` to every page you write or touch.
    - Extract TODOs following **TODOs** below. Do this automatically; no steer is needed.
    - Update `wiki/overview.md` if status, scope, timeline or risks changed.
@@ -22,6 +22,19 @@ Target: $ARGUMENTS
 4. Refresh the search index: run `qmd update && qmd embed -c <collection>` with the collection in `.claude/project.md`. If `command -v qmd` finds nothing, skip this step.
 5. Run `python3 scripts/wiki_lint.py` and fix every error you introduced.
 6. Finish with a short summary: pages created and updated, open questions raised, TODO cards added or deduped, and any "Looks done: <card> per [[source]]" notices.
+
+## Meeting series
+
+Every meeting source page has a `series:` value: a kebab-case series name, or `none` for a one-off. `/brief` uses it to find the meetings of a series. Run `python3 scripts/wiki_lint.py --series` to list the existing series.
+
+Set the series from the first signal that applies, in this order:
+1. **Raw note.** Use the `series:` value in the raw note's frontmatter. An older standup note has `meeting: standup` instead: use that value.
+2. **Calendar.** If the raw note holds a calendar recurrence ID, use the series of the other meetings with that ID.
+3. **Title.** Remove the date, numbers such as `#4`, and words such as weekly, sync or meeting from the title. If the result matches an existing series name, use that series.
+4. **Attendees and cadence.** Compare the attendees with each existing series. If 60% or more match, and the date fits the series cadence (about 7 or 14 days), propose that series.
+5. **No match.** Ask me: a new series (propose a name) or a one-off (`none`).
+
+Signals 1 and 2 are certain. For signals 3 and 4, say in the takeaways which signal matched and wait for my steer, also in batch mode. Use an existing series name exactly. Never make a near-duplicate, such as `arch-reviews` next to `arch-review`.
 
 ## Re-ingest
 

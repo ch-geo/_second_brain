@@ -8,6 +8,8 @@ Usage:
   python3 scripts/wiki_lint.py --style         # add writing-style warnings
   python3 scripts/wiki_lint.py --root DIR      # check the wiki repo in DIR (tests use it)
   python3 scripts/wiki_lint.py --hash raw/x.md # print the raw_hash value for each raw file
+  python3 scripts/wiki_lint.py --series        # list the meeting series: count, last date, last page
+  python3 scripts/wiki_lint.py --series NAME   # list the meeting pages of one series, oldest first
 
 Errors (exit 1): broken links and missing attachments (wiki and Progress Board cards), index drift,
   missing '(N sources)' on index lines, missing/invalid frontmatter (dates, status values, superseded_by,
@@ -15,7 +17,9 @@ Errors (exit 1): broken links and missing attachments (wiki and Progress Board c
   block does not exist, files that are not valid UTF-8.
 Warnings (exit 0): orphan pages (links from index, log and todos do not count), stale pages, pending or
   changed raw files, no raw_hash, case mismatches, wrong '(N sources)' count, index section order,
-  #todo blocks without a card, cards in the wrong lane, file names that are not kebab-case.
+  #todo blocks without a card, cards in the wrong lane, file names that are not kebab-case,
+  meeting source pages without 'series:', series names that are not kebab-case or that look like
+  another series name, 'series:' on a page that is not a source.
 Style warnings (--style, exit 0): sentences over 25 words, vague words in sentences with no number.
 Quotes, tables, headings and code are not checked.
 Raw files listed in scripts/ingest-skip.txt are never pending.
@@ -30,6 +34,8 @@ import sys
 import unicodedata
 from pathlib import Path
 
+MEETING_RE = re.compile(r"^\*\*Kind:\*\*\s*meeting\b", re.M | re.I)
+NO_SERIES = "none"  # series: none marks a one-off meeting.
 SPECIAL = {"index", "log", "todos"}  # todos.md is a Dataview view, not a content page
 
 
@@ -300,6 +306,46 @@ def check_index(pages, errors, warnings):
         warnings.append(f"wiki/index.md: sections are not in the order {', '.join(INDEX_ORDER)}")
 
 
+def is_meeting(page):
+    fm = page["fm"] or {}
+    return fm.get("type") == "source" and bool(MEETING_RE.search(page["text"]))
+
+
+def series_key(name):
+    """Fold a series name for near-duplicate detection: arch-reviews, arch_review -> archreview."""
+    key = re.sub(r"[^a-z0-9]", "", name.lower())
+    return key[:-1] if key.endswith("s") else key
+
+
+def series(pages):
+    """Return {series: [source page names, oldest first]}. Leave out one-off meetings."""
+    found = {}
+    for name in sorted(pages):
+        fm = pages[name]["fm"] or {}
+        value = fm.get("series", "").strip()
+        if fm.get("type") == "source" and value and value != NO_SERIES:
+            found.setdefault(value, []).append(name)
+    return found
+
+
+def check_series(pages, errors, warnings):
+    rel = lambda p: p["path"].relative_to(ROOT).as_posix()
+    for name, p in pages.items():
+        fm = p["fm"] or {}
+        if "series" in fm and fm.get("type") != "source":
+            warnings.append(f"{rel(p)}: 'series:' is only for source pages")
+        elif is_meeting(p) and not fm.get("series", "").strip():
+            warnings.append(f"{rel(p)}: meeting without 'series:' (give a series name, or 'none' for a one-off)")
+    names = sorted(series(pages))
+    for value in names:
+        if not KEBAB_RE.match(value):
+            warnings.append(f"series '{value}' is not kebab-case (use a-z, 0-9 and -)")
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if series_key(a) == series_key(b):
+                warnings.append(f"series '{a}' and '{b}' look like one series (merge them with /refactor)")
+
+
 def lint(pages, stale_days):
     errors, warnings = [], []
     rel = lambda p: p["path"].relative_to(ROOT).as_posix()
@@ -337,6 +383,7 @@ def lint(pages, stale_days):
 
     check_board(pages, errors, warnings)
     check_index(pages, errors, warnings)
+    check_series(pages, errors, warnings)
 
     index = pages.get("index")
     indexed = {t.lower() for t in index["links"]} if index else set()
@@ -456,6 +503,8 @@ def main():
     ap.add_argument("--style", action="store_true", help="also warn on long sentences and vague words")
     ap.add_argument("--root", type=Path, help="wiki repo to check (default: the repo that holds this script)")
     ap.add_argument("--hash", nargs="+", metavar="PATH", help="print the raw_hash of each raw file, in order")
+    ap.add_argument("--series", nargs="?", const="", metavar="NAME",
+                    help="list the meeting series, newest last meeting first; with NAME, list its pages")
     args = ap.parse_args()
     if args.root:
         set_root(args.root)
@@ -472,6 +521,22 @@ def main():
         return code
 
     pages = load_pages()
+    if args.series:  # NAME: the pages of one series. Case, '-', '_' and spaces do not matter.
+        found = series(pages)
+        match = [s for s in found if re.sub(r"[-_ ]", "", s.lower()) == re.sub(r"[-_ ]", "", args.series.lower())]
+        if not match:
+            print(f"ERROR   no meeting series '{args.series}'. Run --series to list them.", file=sys.stderr)
+            return 1
+        print("\n".join(f"[[{page}]]" for name in match for page in found[name]))
+        return 0
+    if args.series == "":
+        rows = [(members[-1][:10], name, len(members), members[-1]) for name, members in series(pages).items()]
+        for last, name, count, page in sorted(rows, reverse=True):
+            print(f"{name}\t{count} meetings\tlast {last}\t[[{page}]]")
+        if not rows:
+            print("No meeting series.")
+        return 0
+
     queue = pending(pages)
     if args.pending:
         print("\n".join(f + (" (changed)" if changed else "") for f, changed in queue) or "No pending raw files.")

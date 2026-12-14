@@ -567,5 +567,82 @@ class StatusTest(LintTestCase):  # item 12
         self.assertHas(errors, "use-redshift.md", "superseded_by:")
 
 
+class SeriesTest(LintTestCase):
+    MEETING = "**Kind:** meeting · **Date:** 2026-12-01\n\nSee [[overview]].\n"
+
+    def meeting(self, name, series=None):
+        extra = {} if series is None else {"series": series}
+        self.wiki.source(name, body=self.MEETING, **extra)
+
+    def test_meetings_with_series_are_clean(self):
+        self.meeting("2026-12-01-arch-review", "arch-review")
+        self.meeting("2026-12-08-arch-review", "arch-review")
+        self.meeting("2026-12-03-vendor-call", "none")
+        code, errors, warns = self.lint()
+        self.assertEqual((code, errors), (0, []))
+        self.assertHasNot(warns, "series")
+
+    def test_meeting_without_series_is_a_warning(self):
+        self.meeting("2026-12-01-arch-review")
+        code, _, warns = self.lint()
+        self.assertEqual(code, 0)
+        self.assertHas(warns, "2026-12-01-arch-review.md", "meeting without 'series:'")
+
+    def test_non_meeting_source_needs_no_series(self):
+        self.wiki.source("2026-12-01-design-doc", body="**Kind:** doc\n\nSee [[overview]].\n")
+        _, _, warns = self.lint()
+        self.assertHasNot(warns, "series")
+
+    def test_near_duplicate_series_names_are_a_warning(self):
+        self.meeting("2026-12-01-arch-review", "arch-review")
+        self.meeting("2026-12-08-arch-review", "arch-reviews")
+        _, _, warns = self.lint()
+        self.assertHas(warns, "'arch-review' and 'arch-reviews' look like one series")
+
+    def test_series_name_must_be_kebab_case(self):
+        self.meeting("2026-12-01-arch-review", "Arch_Review")
+        _, _, warns = self.lint()
+        self.assertHas(warns, "series 'Arch_Review' is not kebab-case")
+
+    def test_series_on_a_non_source_page_is_a_warning(self):
+        self.wiki.source("2026-12-01-kickoff")
+        fm = Wiki.frontmatter("topic", ["2026-12-01-kickoff"], series="arch-review")
+        self.wiki.page("pipeline", sources=["2026-12-01-kickoff"], fm=fm, body="See [[2026-12-01-kickoff]].\n")
+        _, _, warns = self.lint()
+        self.assertHas(warns, "pipeline.md", "'series:' is only for source pages")
+
+    def test_series_flag_lists_series_newest_first(self):
+        self.meeting("2026-11-01-steerco", "steerco")
+        self.meeting("2026-12-01-arch-review", "arch-review")
+        self.meeting("2026-12-08-arch-review", "arch-review")
+        self.meeting("2026-12-03-vendor-call", "none")
+        self.wiki.finish()
+        code, _, _, out = self.wiki.lint("--series")
+        lines = out.strip().splitlines()
+        self.assertEqual(code, 0)
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(lines[0], "arch-review\t2 meetings\tlast 2026-12-08\t[[2026-12-08-arch-review]]")
+        self.assertTrue(lines[1].startswith("steerco\t1 meetings\tlast 2026-11-01"))
+
+    def test_series_flag_with_no_meetings(self):
+        self.wiki.finish()
+        _, _, _, out = self.wiki.lint("--series")
+        self.assertIn("No meeting series.", out)
+
+    def test_series_name_lists_its_pages(self):
+        self.meeting("2026-12-01-arch-review", '"arch-review"')
+        self.meeting("2026-12-08-arch-review", "arch-review")
+        self.meeting("2026-11-01-steerco", "steerco")
+        self.wiki.finish()
+        code, _, _, out = self.wiki.lint("--series", "Arch Review")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.split(), ["[[2026-12-01-arch-review]]", "[[2026-12-08-arch-review]]"])
+
+    def test_unknown_series_name_is_an_error(self):
+        self.wiki.finish()
+        code, _, _, out = self.wiki.lint("--series", "nope")
+        self.assertEqual(code, 1)
+        self.assertIn("no meeting series 'nope'", out)
+
 if __name__ == "__main__":
     unittest.main()
