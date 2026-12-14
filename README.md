@@ -18,7 +18,8 @@ The wiki keeps what Claude learns. Thus Claude does not read all raw files again
 | `.claude/commands/` | both | The slash commands `/ingest`, `/query`, `/lint` and `/refactor` |
 | `.claude/settings.json` | both | Shared Claude Code permissions. They allow the lint script, qmd search and read-only git commands without a prompt. Put your own permissions in `.claude/settings.local.json`, which git ignores. |
 | `_templates/` | you | Note templates: `New Note` (the Cmd+N router), Meeting, Standup, Note, Resource and Daily. `_templates/wiki/` holds the page skeletons that Claude uses. |
-| `scripts/` | — | `wiki_lint.py` (health check) and `setup-qmd.sh` (search index) |
+| `scripts/` | — | `wiki_lint.py` (health check), `check_secrets.py` (secret check) and `setup-qmd.sh` (search index) |
+| `.githooks/` | — | Git hooks. `pre-commit` runs the secret check on the staged files. |
 | `Progress Board.md` | you (Claude only adds cards to Triage and TODO) | Kanban board. `/ingest` adds TODO cards to it (see [TODOs](#todos)). |
 
 ## Prerequisites
@@ -49,13 +50,14 @@ The author tests the template on macOS. On Windows and Linux, these points are d
 Do these steps once for each new project.
 
 1. Rename the folder to the project name, for example `acme-data-platform`.
-2. Run `scripts/setup-qmd.sh`. To use a collection name other than the folder name, give it as an argument.
+2. Enable the git hooks: run `git config core.hooksPath .githooks`. The pre-commit hook runs `scripts/check_secrets.py` on the staged files. It stops the commit if a file holds an API key, a token or a password.
+3. Run `scripts/setup-qmd.sh`. To use a collection name other than the folder name, give it as an argument.
    The script registers `wiki/` with [qmd](https://github.com/tobi/qmd). It also replaces the `{{PROJECT}}` and `{{QMD_COLLECTION}}` placeholders in `CLAUDE.md` and the commands.
-3. Open the folder as an Obsidian vault. If Obsidian asks, enable community plugins. The vault includes all seven plugins (see [Obsidian setup](#obsidian-setup-preconfigured)).
-4. Enable **Settings > Templater > Trigger Templater on new file creation**. Do this step on each computer.
+4. Open the folder as an Obsidian vault. If Obsidian asks, enable community plugins. The vault includes all seven plugins (see [Obsidian setup](#obsidian-setup-preconfigured)).
+5. Enable **Settings > Templater > Trigger Templater on new file creation**. Do this step on each computer.
    Templater keeps this setting in the local storage of Obsidian, not in `data.json`. Thus the vault cannot include it. Without it, Cmd+N creates an empty `Untitled` note (see [New notes](#new-notes)).
-5. Optional: configure local recording and transcription of meetings (see [Recording meetings](#recording-meetings)).
-6. Ask Claude: *"fill in wiki/overview.md with me"*. Claude asks you for the goal, client, role, dates and scope.
+6. Optional: configure local recording and transcription of meetings (see [Recording meetings](#recording-meetings)).
+7. Ask Claude: *"fill in wiki/overview.md with me"*. Claude asks you for the goal, client, role, dates and scope.
 
 ## Daily use
 
@@ -125,7 +127,7 @@ Press **Cmd+N**, select **Meeting**, **Standup**, **Note** or **Resource**, and 
 | Resource | `raw/resources/YYYY-MM-DD-<title>.md` | `_templates/Resource Template.md` |
 | Daily (*Open today's daily note*) | `raw/daily/YYYY-MM-DD.md` | `_templates/Daily Note Template.md` |
 
-The router needs the Templater trigger from step 4 of [After cloning](#after-cloning). If you cancel the prompts, an empty `Untitled` note stays in `raw/notes/`. Delete it.
+The router needs the Templater trigger from step 5 of [After cloning](#after-cloning). If you cancel the prompts, an empty `Untitled` note stays in `raw/notes/`. Delete it.
 
 **How the router works**
 1. Cmd+N creates an empty note in `raw/notes/`.
@@ -153,7 +155,12 @@ The vault includes these settings. You do not have to change them.
 - **Plugins.** The vault includes [Kanban](https://github.com/community-archive/obsidian-kanban), [Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin), [Dataview](https://github.com/blacksmithgu/obsidian-dataview), [Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder), [Templater](https://github.com/SilentVoid13/Templater), [Smart Connections](https://github.com/brianpetro/obsidian-smart-connections) and [Smart Lookup](https://github.com/brianpetro/smart-lookup-obsidian). `overview.md` uses Dataview tables to show recent changes and decisions.
 - **Semantic search.** Smart Connections shows the notes that are related to the open note. Smart Lookup finds notes that match the meaning of a question. Both plugins use a local embedding model (`TaylorAI/bge-micro-v2`). Obsidian downloads the model once from Hugging Face. After that, no note content leaves your computer.
 - **Search index.** The index is in `.smart-env/`. Git ignores this folder, and each computer builds its own index when it first opens the vault. Git tracks the settings file `.smart-env/smart_env.json`, which excludes `_templates/` from the index.
-- **API keys.** Do not add an API-based model or a chat key in the plugin settings. The key would go into the tracked file `.smart-env/smart_env.json`.
+- **API keys.** Do not add an API key in the plugin settings. Git tracks the files that keep these keys:
+  - `.smart-env/smart_env.json`: the API-based models and the chat keys of Smart Connections and Smart Lookup.
+  - `.obsidian/plugins/advanced-audio-recorder/data.json`: the `*ApiKey` and `*ApiKeySecret` fields of the cloud transcription and LLM engines. Use the local whisper.cpp engine.
+  - `.obsidian/plugins/obsidian-excalidraw-plugin/data.json`: the `openAIAPIToken` and `taskboneAPIkey` fields.
+
+  The pre-commit hook (step 2 of [After cloning](#after-cloning)) stops a commit that puts a value in one of these fields. Run `python3 scripts/check_secrets.py` to check all tracked files.
 - **Tip.** Give *Download attachments for current file* a hotkey. Then clipped images go to `raw/assets/`.
 
 ## Recording meetings
