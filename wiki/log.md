@@ -89,3 +89,8 @@ Append-only timeline of wiki operations. Entry format: `## [YYYY-MM-DD] <op> | <
 - **Multi-file sources**: raw files that record one event share one source page.
 - **Traceability**: a human answer, cited inline as "(confirmed by <who>, YYYY-MM-DD)", satisfies the rule. The `refactor` log entry records it.
 - Changed: CLAUDE.md (Page conventions), .claude/commands/{ingest,refactor}.md
+
+## [2026-12-14] schema | Ask the human when an action has no clear owner
+- Recorded meetings have transcripts without speaker labels, so the owner of an action can be unclear. Ingest now lists those actions in the takeaways step and asks the human who owns each one. It adds their cards only after the answer and does not default to `#suggested`.
+- Batch mode holds these cards and asks at the end of the batch.
+- Changed: CLAUDE.md (Ingest step 3, TODOs), .claude/commands/ingest.md

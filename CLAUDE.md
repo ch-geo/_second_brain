@@ -142,6 +142,7 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
    - A file marked `(changed)` has a source page already, but its hash changed. Re-ingest it: update that source page and do not create a new one. See **Re-ingest** below.
 2. Read the source in full (text first, then images that matter).
 3. Give the human **3–5 key takeaways**, the pages you plan to create or update and the TODO cards you'll add. Wait for their steer, unless they asked for batch mode.
+   - Some actions have no clear owner, for example in a transcript without speaker labels. List them and ask the human who owns each one. Add their cards only after the answer, and do not default to `#suggested`.
 4. Write `wiki/sources/<date>-<slug>.md`. Set `raw_hash:` from `python3 scripts/wiki_lint.py --hash <path>`.
 5. Create or update every affected entity, topic, phase and decision page. A single source often touches 5–15 pages. Flag contradictions and update open questions. Apply **Writing style** to every page you write or touch.
 6. Extract TODOs (see **TODOs** below): write a details block for each one under the source page's `## Decisions & actions`, then append a card linking to it on the board (`#suggested` cards go to `## Triage`, the rest to `## TODO`). Do this automatically; no steer is needed.
@@ -161,6 +162,7 @@ A changed raw file updates its existing source page. Do not create a second page
 ### TODOs (on `Progress Board.md`)
 The owner is `git config user.name` (also first name, initials, or "I" in their own notes); ask if it's unset.
 Add a card only for concrete, still-open work: a verb, a deliverable and a clear done-state.
+If the owner of an action is unclear, ask the human (see Ingest step 3). The owner's answer sets the tag.
 
 | Tag | When |
 |---|---|
