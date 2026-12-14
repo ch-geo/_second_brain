@@ -8,7 +8,7 @@ Usage:
   python3 scripts/wiki_lint.py --style         # add writing-style warnings
 
 Errors (exit 1): broken links (wiki and Progress Board cards), index drift, missing/invalid frontmatter.
-Warnings (exit 0): orphan pages, stale pages, pending raw files.
+Warnings (exit 0): orphan pages (links from index, log and todos do not count), stale pages, pending raw files.
 Style warnings (--style, exit 0): sentences over 25 words, vague words in sentences with no number.
 Quotes, tables, headings and code are not checked.
 Raw files listed in scripts/ingest-skip.txt are never pending.
@@ -148,8 +148,9 @@ def lint(pages, stale_days):
             continue
         if name not in indexed:
             errors.append(f"{rel(p)}: not listed in index.md")
-        if name != "overview" and not inbound[name] - {"index"}:
-            warnings.append(f"{rel(p)}: orphan (no inbound links besides index)")
+        # Links from index, log and todos do not count. Each ingest adds them to every page.
+        if name != "overview" and not inbound[name] - SPECIAL:
+            warnings.append(f"{rel(p)}: orphan (no inbound links besides index, log and todos)")
 
         fm = p["fm"]
         if fm is None:
