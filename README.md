@@ -161,7 +161,12 @@ The vault includes these settings. You do not have to change them.
 > [!IMPORTANT]
 > Ask all participants for consent before you record a meeting. Laws such as the GDPR in the EU apply to recordings of people. Tell the participants that the transcript goes into a git repository. Also obey the recording rules of your employer and your client.
 
-[Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder) records your microphone together with the computer's own output, meaning the other participants. No virtual audio driver is needed. The recording is transcribed locally with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), straight into the note you started recording from. Nothing leaves your machine. The settings are preconfigured in `.obsidian/plugins/advanced-audio-recorder/data.json`: English, transcribe after recording, LLM post-processing, chapters and quick notes off.
+[Advanced Audio Recorder](https://github.com/akhmialeuski/advanced-audio-recorder) records your microphone and the sound output of your computer, which contains the other participants. You do not need a virtual audio driver. [whisper.cpp](https://github.com/ggml-org/whisper.cpp) transcribes the recording on your computer. The plugin writes the transcript into the note where you started the recording. No audio or text leaves your computer.
+
+The vault includes the plugin settings in `.obsidian/plugins/advanced-audio-recorder/data.json`:
+- Language: English.
+- Transcription: starts after each recording.
+- LLM post-processing, chapters and quick notes: off.
 
 | What | Where |
 |---|---|
@@ -173,39 +178,45 @@ The vault includes these settings. You do not have to change them.
 1. **Install whisper.cpp.** The plugin runs its `whisper-cli` binary.
    | OS | Install |
    |---|---|
-   | macOS | `brew install whisper-cpp` with [Homebrew](https://brew.sh/) (Metal-accelerated on Apple Silicon) |
-   | Windows | Download `whisper-bin-x64.zip` (or the BLAS/CUDA build) from the [whisper.cpp releases](https://github.com/ggml-org/whisper.cpp/releases) and unzip it to a folder you keep, e.g. `C:\Tools\whisper.cpp\` |
-   | Linux | Build from source: `git clone https://github.com/ggml-org/whisper.cpp && cd whisper.cpp && cmake -B build && cmake --build build --config Release`. The binary is `build/bin/whisper-cli` |
-2. **Download the model** [`ggml-large-v3-turbo-q5_0.bin`](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin) (~550 MB, multilingual). On macOS put it in `/Users/Shared/whisper.cpp/`, the path the vault's settings expect:
+   | macOS | Run `brew install whisper-cpp` with [Homebrew](https://brew.sh/). On Apple Silicon, whisper.cpp uses Metal acceleration. |
+   | Windows | Download `whisper-bin-x64.zip`, or the BLAS or CUDA build, from the [whisper.cpp releases](https://github.com/ggml-org/whisper.cpp/releases). Unzip it to a permanent folder, for example `C:\Tools\whisper.cpp\`. |
+   | Linux | Build it from source: `git clone https://github.com/ggml-org/whisper.cpp && cd whisper.cpp && cmake -B build && cmake --build build --config Release`. The binary is `build/bin/whisper-cli`. |
+2. **Download the model** [`ggml-large-v3-turbo-q5_0.bin`](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin) (~550 MB, multilingual). On macOS, put it in `/Users/Shared/whisper.cpp/`. The vault settings use this path:
    ```bash
    mkdir -p /Users/Shared/whisper.cpp && cd /Users/Shared/whisper.cpp
    curl -LO https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
    ```
-3. **Update Obsidian** to 1.14.4 or newer (**Settings > General > Check for updates**). The plugin (2.5.0) is vendored and enabled by `community-plugins.json`, and its settings come from the vault's `data.json`.
-4. **Check the engine paths.** `data.json` presets **Settings > Advanced Audio Recorder > Transcription > Engines > Local whisper.cpp** for macOS with Apple Silicon Homebrew, the same for every user:
-   - **whisper.cpp binary path**: `/opt/homebrew/bin/whisper-cli` (Intel Homebrew: `/usr/local/bin/whisper-cli`). It must be absolute: Obsidian does not search your shell `PATH` or expand `~`.
+3. **Update Obsidian** to 1.14.4 or newer (**Settings > General > Check for updates**). The vault includes the plugin (2.5.0), and `community-plugins.json` enables it. The plugin reads its settings from `data.json` in the vault.
+4. **Check the engine paths.** `data.json` sets the values in **Settings > Advanced Audio Recorder > Transcription > Engines > Local whisper.cpp**. The values are for macOS with Homebrew on Apple Silicon. They are the same for each user:
+   - **whisper.cpp binary path**: `/opt/homebrew/bin/whisper-cli`. With Homebrew on Intel, use `/usr/local/bin/whisper-cli`. The path must be absolute, because Obsidian does not search your shell `PATH` or expand `~`.
    - **Model path**: `/Users/Shared/whisper.cpp/ggml-large-v3-turbo-q5_0.bin`.
-   - **Extra arguments**: empty. Anything here is appended after the plugin's own flags, so a `-l` here would override **Language**.
+   - **Extra arguments**: empty. The plugin adds these arguments after its own flags. Thus a `-l` argument here overrides **Language**.
 
-   On Windows or Linux, replace the two paths with your own. The change stays in your copy of `data.json`, so don't commit it.
-5. **macOS only:** allow **Obsidian** under **System Settings > Privacy & Security > Screen & System Audio Recording**, adding it with **+** if it is not listed, then quit and reopen Obsidian. Allow the microphone when asked on the first recording.
+   On Windows or Linux, replace the two paths with your own paths. Do not commit this change to `data.json`.
+5. **macOS only: give Obsidian permission to record.** Open **System Settings > Privacy & Security > Screen & System Audio Recording** and allow **Obsidian**. If Obsidian is not in the list, add it with **+**. Then quit Obsidian and open it again. On the first recording, allow the microphone when macOS asks.
 
-System audio (the other participants) is captured on macOS 14.2+ and Windows. On Linux the plugin records the microphone only, unless you select a loopback/monitor input device. If the other participants are missing from a recording, open the plugin's **System info** (in its settings). It says whether system audio can be captured and, if not, why.
+**System audio.** The plugin records system audio (the other participants) on macOS 14.2 or newer and on Windows. On Linux, it records only the microphone, unless you select a loopback or monitor input device. If a recording does not contain the other participants, open **System info** in the plugin settings. It shows if the plugin can record system audio and, if not, why.
 
-Optional: to stop whisper inventing text during long silences, download the [Silero VAD model](https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin) next to the speech model and set Extra arguments to `--vad --vad-model <absolute path to ggml-silero-v5.1.2.bin>`. This needs a recent whisper.cpp: check that `whisper-cli --help` lists `--vad`.
+**Silence (optional).** whisper.cpp can write invented text during long silences. To prevent this, follow these steps:
+1. Download the [Silero VAD model](https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin) to the folder of the speech model.
+2. Make sure that `whisper-cli --help` shows `--vad`. If it does not, install a newer whisper.cpp.
+3. Set **Extra arguments** to `--vad --vad-model <absolute path to ggml-silero-v5.1.2.bin>`.
 
-**Language.** Transcription defaults to English (**Settings > Advanced Audio Recorder > Transcription > Language** = `en`). Don't use `auto` with the local engine. whisper.cpp guesses the language once, from the first 30 seconds, and writes the whole transcript in that language. Accented English can come out "translated" into another language that way. For a meeting in another language, open the recording, run **Transcribe audio** and set the language (e.g. `nl`) for that run in the dialog.
+**Language.** The default transcription language is English (**Settings > Advanced Audio Recorder > Transcription > Language** = `en`). Do not use `auto` with the local engine. whisper.cpp detects the language once, from the first 30 seconds, and uses it for the full transcript. Thus it can translate accented English into a different language by mistake. For a meeting in a different language, open the recording and run **Transcribe audio**. In the dialog, set the language for that run, for example `nl`.
 
 ### Use
-1. Press Cmd+N and pick **Meeting** (see [New notes](#new-notes)), then put the cursor where the recording should go.
-2. Join the call and ask all participants for consent to record. If one participant says no, do not record.
-3. Press the plugin's mic icon (or **Start/stop recording**). Press it again when the call ends.
-4. The audio embed and then the transcript are inserted into that note. Fill in the attendees and run `/ingest pending`.
+1. Press Cmd+N and select **Meeting** (see [New notes](#new-notes)).
+2. Put the cursor where the recording must go.
+3. Join the call and ask all participants for consent to record. If one participant says no, do not record.
+4. Press the mic icon of the plugin, or run **Start/stop recording**.
+5. When the call ends, press the mic icon again. The plugin inserts the audio embed and then the transcript into the note.
+6. Add the attendees to the note and run `/ingest pending`.
 
-Caveats:
-- The transcript has no speaker labels. Mic and call audio are mixed into one file, and the local engine cannot tell speakers apart.
-- Everything the computer plays during the call (notifications, videos) is recorded too.
-- Start recording with the meeting note open in editing view. The transcript goes to the note the recording was embedded in, even if you switch notes meanwhile. Without such a note it is written as a file next to the audio, which is git-ignored and not picked up by `/ingest`.
+**Limits**
+- The transcript has no speaker labels. The file mixes the microphone and the call audio, and the local engine cannot identify the speakers.
+- The recording also contains all other sounds that the computer plays during the call, for example notifications and videos.
+- Start the recording with the meeting note open in editing view. The plugin writes the transcript to the note that contains the recording embed, even if you open a different note during the call.
+- Without such a note, the plugin writes the transcript to a file next to the audio. Git ignores that file, and `/ingest` does not read it.
 
 ## Licence
 
