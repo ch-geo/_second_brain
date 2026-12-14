@@ -10,6 +10,8 @@
       "Bash(qmd get:*)",
       "Bash(qmd multi-get:*)",
       "Bash(qmd status)",
+      "Bash(qmd update)",
+      "Bash(qmd embed:*)",
       "Bash(git status:*)",
       "Bash(git log:*)",
       "Bash(git diff:*)",

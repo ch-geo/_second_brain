@@ -130,7 +130,8 @@ The slash commands in `.claude/commands/` hold the step-by-step version of each 
 6. Extract TODOs (see **TODOs** below): write a details block for each one under the source page's `## Decisions & actions`, then append a card linking to it on the board (`#suggested` cards go to `## Triage`, the rest to `## TODO`). Do this automatically; no steer is needed.
 7. Update `overview.md` if the big picture changed (status, scope, timeline, risks).
 8. Update `index.md` and append to `log.md`, including the cards added.
-9. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
+9. Refresh the search index: run `qmd update && qmd embed -c {{QMD_COLLECTION}}`. Skip this step when qmd isn't installed.
+10. Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
 
 ### TODOs (on `Progress Board.md`)
 The owner is `git config user.name` (also first name, initials, or "I" in their own notes); ask if it's unset.
@@ -192,6 +193,8 @@ When the human answers an open question, corrects a fact or asks for a restructu
 - Bump `updated:`.
 - Strike through the open questions that are now resolved, citing the human as the source ("confirmed by <who>, YYYY-MM-DD").
 - Fix the links and the index.
+- Refresh the search index: run `qmd update && qmd embed -c {{QMD_COLLECTION}}`. Skip this step when qmd isn't installed.
+- Run `python3 scripts/wiki_lint.py` and fix anything you introduced.
 - Log it as `refactor`, recording what was resolved and anything still pending.
 
 ## Session start
